@@ -108,13 +108,18 @@ class Engine:
 
     async def _buffered_reply_segments(self, prompt: list[dict]) -> AsyncIterator[Segment]:
         # Keep reading the local LLM while TTS works, without unbounded buffering.
-        queue: asyncio.Queue[Segment | Exception | None] = asyncio.Queue(maxsize=1)
+        queue: asyncio.Queue[Segment | BaseException | None] = asyncio.Queue(maxsize=1)
+        closing = False
 
         async def produce():
             try:
                 async with aclosing(self._reply_segments(prompt)) as stream:
                     async for segment in stream:
                         await queue.put(segment)
+            except asyncio.CancelledError as exc:
+                if closing:
+                    raise
+                await queue.put(exc)
             except Exception as exc:
                 await queue.put(exc)
             else:
@@ -126,10 +131,11 @@ class Engine:
                 item = await queue.get()
                 if item is None:
                     return
-                if isinstance(item, Exception):
+                if isinstance(item, BaseException):
                     raise item
                 yield item
         finally:
+            closing = True
             producer.cancel()
             await asyncio.gather(producer, return_exceptions=True)
 
