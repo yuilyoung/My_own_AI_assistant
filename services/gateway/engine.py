@@ -106,6 +106,33 @@ class Engine:
                     break
                 yield Segment.model_validate(segment)
 
+    async def _buffered_reply_segments(self, prompt: list[dict]) -> AsyncIterator[Segment]:
+        # Keep reading the local LLM while TTS works, without unbounded buffering.
+        queue: asyncio.Queue[Segment | Exception | None] = asyncio.Queue(maxsize=1)
+
+        async def produce():
+            try:
+                async with aclosing(self._reply_segments(prompt)) as stream:
+                    async for segment in stream:
+                        await queue.put(segment)
+            except Exception as exc:
+                await queue.put(exc)
+            else:
+                await queue.put(None)
+
+        producer = asyncio.create_task(produce())
+        try:
+            while True:
+                item = await queue.get()
+                if item is None:
+                    return
+                if isinstance(item, Exception):
+                    raise item
+                yield item
+        finally:
+            producer.cancel()
+            await asyncio.gather(producer, return_exceptions=True)
+
     async def _run(self, t: Turn):
         try:
             s = self.store.session(t.session_id)
@@ -121,7 +148,7 @@ class Engine:
                 if not self._active(t):
                     return
                 segments: list[Segment] = []
-                async with aclosing(self._reply_segments(prompt)) as stream:
+                async with aclosing(self._buffered_reply_segments(prompt)) as stream:
                     async for segment in stream:
                         if not self._active(t):
                             return
