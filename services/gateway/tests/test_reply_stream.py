@@ -192,6 +192,7 @@ async def test_engine_synthesizes_before_llm_finishes_and_only_saves_complete_re
         tid = engine.start(sid, "안녕하세요")["id"]
         task = engine.turns[tid].task
         await asyncio.wait_for(body_stream.waiting.wait(), 2)
+
         async def first_audio():
             while not engine.snapshot(sid, tid)["segments"]:
                 await asyncio.sleep(0)
@@ -258,9 +259,7 @@ async def test_engine_reads_llm_while_first_tts_is_pending(tmp_path, cancel):
         return httpx.Response(200, stream=body_stream)
 
     store = Store(tmp_path / "overlap.sqlite")
-    engine = Engine(
-        store, OllamaLLM(Settings(), httpx.MockTransport(handler)), tts, timeout=5
-    )
+    engine = Engine(store, OllamaLLM(Settings(), httpx.MockTransport(handler)), tts, timeout=5)
     try:
         sid = store.create_session(SessionCreate(mode="assistant"))["id"]
         tid = engine.start(sid, "안녕하세요")["id"]
