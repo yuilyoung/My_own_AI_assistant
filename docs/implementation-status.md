@@ -1,5 +1,13 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
+## 2026-11-29 — Windows 배포 ZIP과 현재 소스의 검증 분리 (PR #47)
+
+- 이전 PR head `cdf5dae70d0797df95da03cf9d3d2e8acc4c4521`의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46086163897)는 formatter/lint/React 테스트/TypeScript·Vite 및 비공개 자산 검사에 성공했으나 동봉 ZIP 일치 검사에서 실패했다. 이후 Linux 브라우저·Docker 검사는 미실행이며 Windows 합성 검사는 기존 동봉 ZIP 기준이다. [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46086163876)는 성공했다.
+- 기존 진단 artifact ID `15239307058`의 내부 `web-dist.zip`을 내려받아 94개 항목의 CRC 및 `avatar-local` 경로 부재를 확인했다. 크기 2,963,800 bytes, SHA-256 `57bb8c82d1421bf241ca7e3043cfcdcc6561c05c34cb5a91d76b670e97915f01`. 이 ZIP은 해당 이전 실행에 한정되며 최신 main 배포본이 아니다.
+- 변경 커밋 `596d02dfa9607be8f9cc15c5b215b1dd778a6d1f`에서는 원본 ZIP 불일치가 발생해도 현재 빌드의 검증된 후보를 보존하고 Linux 브라우저/Docker 검사를 수행하도록 하며, Windows job은 동일 실행에서 받은 후보로 런처·합성 음성 검사를 진행한다. 원본 ZIP 일치 게이트는 실패를 유지하며 비공개 자산 거부도 유지한다. 새 CI 결과 및 병합은 미확정이다.
+- 최신 main 조회 SHA `092b8f9a010353993f4aa156fa450661a0375e78`; PR #47은 이 main과 분기되어 있으므로 최신 통합 검증 및 동봉 ZIP의 실제 갱신 전에는 병합하지 않는다. Cubism SDK는 선택 확장이고, 필수 인수는 자체 캐릭터 시각 품질·실제 LLM/STT/TTS·물리 장치·Windows 30분 안정성이다. 이 작업은 캐릭터 원화나 실제 음성 품질을 변경하거나 검증하지 않는다.
+
+
 최종 작업 확인일: 2026-11-28 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
 
 ## 2026-11-28 Windows 배포 빌드 불일치와 CI 복구
