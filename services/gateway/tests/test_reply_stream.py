@@ -192,7 +192,13 @@ async def test_engine_synthesizes_before_llm_finishes_and_only_saves_complete_re
         tid = engine.start(sid, "안녕하세요")["id"]
         task = engine.turns[tid].task
         await asyncio.wait_for(body_stream.waiting.wait(), 2)
-        snapshot = engine.snapshot(sid, tid)
+
+        async def first_audio():
+            while not engine.snapshot(sid, tid)["segments"]:
+                await asyncio.sleep(0)
+            return engine.snapshot(sid, tid)
+
+        snapshot = await asyncio.wait_for(first_audio(), 2)
         assert snapshot["status"] == "synthesizing"
         assert tts.texts == ["안녕"]
         aid = snapshot["segments"][0]["audio_id"]
@@ -221,6 +227,66 @@ async def test_engine_synthesizes_before_llm_finishes_and_only_saves_complete_re
             assert final["status"] == "error"
             assert store.history(sid) == []
         assert store.history(other) == []
+    finally:
+        await engine.close()
+        store.close()
+
+
+class GatedTTS(RecordingTTS):
+    def __init__(self):
+        super().__init__()
+        self.started = asyncio.Event()
+        self.release = asyncio.Event()
+        self.stopped = asyncio.Event()
+
+    async def synthesize(self, text):
+        self.started.set()
+        try:
+            await self.release.wait()
+            return await super().synthesize(text)
+        finally:
+            self.stopped.set()
+
+
+@pytest.mark.parametrize("cancel", [False, True])
+async def test_engine_reads_llm_while_first_tts_is_pending(tmp_path, cancel):
+    body_stream = GatedStream()
+    tts = GatedTTS()
+
+    def handler(request):
+        if request.url.path == "/api/show":
+            return httpx.Response(200, json={})
+        return httpx.Response(200, stream=body_stream)
+
+    store = Store(tmp_path / "overlap.sqlite")
+    engine = Engine(store, OllamaLLM(Settings(), httpx.MockTransport(handler)), tts, timeout=5)
+    try:
+        sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+        tid = engine.start(sid, "안녕하세요")["id"]
+        task = engine.turns[tid].task
+        await asyncio.wait_for(tts.started.wait(), 2)
+        await asyncio.wait_for(body_stream.waiting.wait(), 2)
+        assert engine.snapshot(sid, tid)["segments"] == []
+        assert not tts.release.is_set()
+        if cancel:
+            engine.cancel(sid, tid)
+        else:
+            body_stream.release.set()
+            tts.release.set()
+        await asyncio.wait_for(task, 2)
+        assert body_stream.closed
+        assert tts.stopped.is_set()
+        final = engine.snapshot(sid, tid)
+        if cancel:
+            assert final["status"] == "cancelled"
+            assert final["segments"] == []
+            assert engine.audio == {}
+            assert store.history(sid) == []
+        else:
+            assert final["status"] == "completed"
+            assert tts.texts == ["안녕", "반가워요"]
+            assert [s["text"] for s in final["segments"]] == tts.texts
+            assert len(store.history(sid)) == 2
     finally:
         await engine.close()
         store.close()
