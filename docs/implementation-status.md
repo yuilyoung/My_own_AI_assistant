@@ -1,6 +1,15 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
-최종 작업 확인일: 2026-11-25 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+최종 작업 확인일: 2026-11-30 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-11-30 자체 캐릭터 MVP 인수 기준 분리
+
+- 기준 main [e4458dc](https://github.com/yuilyoung/My_own_AI_assistant/commit/e4458dc175cf9060b810fe769154bc657a36275f)은 PR #49의 제한된 LLM/TTS 병렬 처리를 포함한다. 실제 발화 지연은 미측정이다.
+- PR #47에서 개발한 readiness 코드/회귀 테스트 및 설계·백로그를 최신 main에 파일별 기준 SHA 일치 확인 후 별도 브랜치로 분리했다. 웹 소스와 동봉 ZIP은 변경하지 않았다. 기존 원화·모션 및 선택 SDK 어댑터를 유지한다.
+- PR #47의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46205421362)는 formatter/lint/React test/build, Linux 브라우저/Docker 및 새 ZIP을 사용하는 Windows smoke까지 성공했으나 저장소 ZIP 일치 검사에서 실패했다. [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46205421438)는 성공했다. 새 분리 브랜치의 검증 결과가 아니므로 혼동하지 않는다.
+- PR #50의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46329144358)와 [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46329144354)는 성공했다. PCM VAD 코어 검증이며 실제 마이크 자동 입력/중단이나 1초 응답 실측을 뜻하지 않는다.
+- 필수 완료 조건은 내장 캐릭터 실제 화면, 물리 마이크·스피커를 통한 실제 LLM/STT/TTS, 모드별 기억·권한 분리, Windows 30분 안정성 및 CI 증거다. 공식 Cubism SDK/Core 및 외부 모델은 선택적 확장으로 분리하며 미설치는 차단 요인이 아니다. 이 기준은 아래 과거 기록에 우선한다.
+- 신규 브랜치 CI 및 실기기 인수는 별도 확인 대상이다. 사용자 PC 접근 및 실제 추론/장치 시험 증거는 확보하지 못했다.
 
 ## 2026-11-25 모델 JSON 검사 취소 및 PR #40 병합
 
@@ -164,11 +173,9 @@
 
 ## 남은 필수 작업
 
-**완성된 Live2D MVP가 아니다.** `UnavailableAvatar`는 안전한 대체 안내만 제공하며 실제 캐릭터 모델을 로딩하지 않는다. 현재 음성 레벨 막대는 캐릭터 입모양이 아니다.
+내장 SVG/WebP 캐릭터 하나·서린·이솔의 원화를 유지하고 눈 깜빡임·호흡·고개 움직임·표정 전환·RMS 입모양 및 중지 후 입 닫힘을 실제 화면에서 검증한다. 실제 Windows 사용자 PC에서 LLM/STT/TTS 추론 및 물리 마이크·스피커, 한국어 품질과 지연, 모드별 기억·권한 격리, 30분 대화·재시작·리소스 해제를 확인한다. 최신 소스와 Windows 동봉 ZIP 일치, formatter/lint/정적 분석/빌드/단위·E2E/산출물 CI를 확인한다. 모의 테스트만으로 완료 판정하지 않는다.
 
-공식 Cubism SDK/Core와 사용권을 확인한 모델 export가 필요하다. [자산 전달 안내](live2d-asset-handoff.md)에 파일 목록을 적었다. 확보 후 실제 SDK 어댑터, 모델 렌더링, 표정/모션 매핑, RMS 입모양, 리소스 해제 검증을 수행한다.
-
-사용자 PC의 실제 Ollama/MeloTTS/whisper.cpp 설치·추론, 마이크/스피커·한국어 품질·지연·30분 안정성, macOS/Mac mini는 미검증이다. 인터넷 공개·다중 사용자·외부 API·Codex 자동 연동·VAD/WebSocket은 현재 범위 밖이다.
+공식 Cubism SDK/Core와 사용권을 확인한 모델 export, 실제 어댑터와 WebGL 렌더링 검증은 선택적 확장이다. [자산 전달 안내](live2d-asset-handoff.md). 미설치는 내장 MVP 차단 요인이 아니다. macOS/Mac mini 이전, 인터넷 공개·다중 사용자 및 VAD 고도화도 후속 확장으로 분리한다.
 
 ## 게시 방식
 
