@@ -213,6 +213,7 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     gesture: MotionCue = "idle",
     emotion: ExpressionCue = "neutral";
   let gestureTime = 0;
+  let neckAttachment = 0;
   let release: {
     arm: Arm;
     lift: number;
@@ -432,21 +433,31 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
         ? -0.1 * beat(t, 0, 0.11, 0.13, 0.24) + beat(t, 0.12, 0.38, 0.62, 1)
         : 0;
     const armLean = pose.armLift * (pose.armPose === "point" ? -1.6 : 0.9);
-    const salute =
-      pose.armPose === "greeting" ? 0.38 * beat(t, 0.22, 0.39, 0.43, 0.68) : 0;
+    const greeting = pose.armPose === "greeting";
+    const salute = greeting
+      ? -0.12 * beat(t, 0.02, 0.14, 0.16, 0.29) +
+        0.65 * beat(t, 0.19, 0.42, 0.52, 0.82)
+      : 0;
     const turn = head.advance(
       pose.gazeX * 2.6 + lean * tilt + armLean + pose.accent * 0.95 * strength,
     );
     pose.neckAngle = neck.advance(turn * 0.23);
     pose.headAngle = turn - pose.neckAngle;
-    pose.headX = headX.advance(
-      pose.gazeX * 1.45 + lean * 0.65 + armLean * 0.35,
+    // A greeting tilts the head around its painted neck attachment. A
+    // separate translation would slide the head away from the costume.
+    neckAttachment = clamp(
+      neckAttachment + (greeting ? step : -step) / 0.16,
+      0,
+      1,
     );
-    pose.headY = headY.advance(
-      pose.gazeY * 1.6 +
-        (nod + salute) * 4.1 * strength -
-        pose.accent * 1.1 * strength,
-    );
+    const slide = 1 - ease(neckAttachment);
+    pose.headX =
+      slide * headX.advance(pose.gazeX * 1.45 + lean * 0.65 + armLean * 0.35);
+    pose.headY =
+      slide *
+      headY.advance(
+        pose.gazeY * 1.6 + nod * 4.1 * strength - pose.accent * 1.1 * strength,
+      );
     pose.headPitch = headPitch.advance(
       (nod + salute) * bow + pose.accent * 1.35,
     );
