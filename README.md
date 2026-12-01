@@ -111,7 +111,7 @@ cd ../..
 .\scripts\start.ps1
 ```
 
-웹 화면을 변경할 때는 운영 빌드 후 저장소 루트에서 `python scripts/package_windows_web.py`로 Windows 동봉 빌드를 갱신합니다.
+웹 화면을 변경할 때는 운영 빌드 후 저장소 루트에서 `python scripts/package_windows_web.py`로 Windows 동봉 빌드를 갱신합니다. `python scripts/package_windows_web.py --check`로 동봉 ZIP이 최신 빌드와 일치하는지 확인한 후 ZIP도 함께 커밋합니다. CI는 현재 소스로 검증한 ZIP을 `windows-web-bundle-candidate` 진단 artifact에 보존합니다. 동봉 ZIP이 오래됐으면 후보 ZIP을 재생성한 뒤 Linux 브라우저/Docker 검사와 동일 실행의 Windows 런처·브라우저 검사를 진행하지만, 원본 동봉 ZIP 일치 게이트는 여전히 실패합니다. 후보 ZIP은 릴리스가 아니며 동일 빌드 소스에만 사용하고 커밋 후 다시 검증해야 합니다.
 
 콘솔에 표시되는 `http://127.0.0.1:8765/#token=...` 주소를 열고 **연결**을 누릅니다. React는 주소의 토큰을 즉시 지우고 메모리에만 보관합니다. `ASSISTANT_WEB_DIR=apps/diagnostics`를 지정하면 진단 화면을 선택할 수 있습니다. 토큰을 공유하지 마세요. 기본 모드는 **고정 응답 `demo` / TTS 없음 / STT 없음**입니다.
 
@@ -164,7 +164,7 @@ Gateway를 시작하기 전 현재 PC의 준비 상태를 확인할 수 있습�
 
 모의 어댑터를 통한 호출 테스트는 **실제 WebGL 표시나 물리 모션의 시각적 성공을 증명하지 않습니다.** 실제 모델·SDK는 별도 설치해야 하고 검증 결과도 수동으로 확인해야 합니다.
 
-### 로컬 Cubism 어댑터 연결 (실제 SDK 별도 필요)
+### 선택적 확장: 로컬 Cubism 어댑터 연결 (실제 SDK 별도 필요)
 
 참조 자산 HEAD 검사가 모두 통과한 경우에만 **로컬 Cubism 어댑터 연결** 버튼이 활성화됩니다. 해당 버튼은 저장소에 포함되지 않은 사용자 설치 모듈 `/avatar-local/runtime/adapter.js`를 명시적으로 불러와 `createAvatarAdapter(canvas)`로 어댑터를 만들고 오디오 RMS 브리지에 부착합니다. 모듈의 `load(modelUrl)`, `setExpression(name)`, `setMotion(group)`, `setLipSync(level)`, `dispose()`가 필요합니다. 설치 모듈을 제공하지 않으면 명확한 오류를 표시하며 가짜 렌더러로 대체하지 않습니다. 자산 경로는 `ASSISTANT_AVATAR_DIR` 폴더 아래 `runtime/`에 둡니다. 저장소 `public/`이나 빌드 `dist/`에 파일을 복사할 필요가 없으며, 배포 산출물에 포함해서는 안 됩니다.
 

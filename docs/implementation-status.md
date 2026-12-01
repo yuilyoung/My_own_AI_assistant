@@ -11,6 +11,23 @@
 - 필수 완료 조건은 내장 캐릭터 실제 화면, 물리 마이크·스피커를 통한 실제 LLM/STT/TTS, 모드별 기억·권한 분리, Windows 30분 안정성 및 CI 증거다. 공식 Cubism SDK/Core 및 외부 모델은 선택적 확장으로 분리하며 미설치는 차단 요인이 아니다. 이 기준은 아래 과거 기록에 우선한다.
 - 신규 브랜치 CI 및 실기기 인수는 별도 확인 대상이다. 사용자 PC 접근 및 실제 추론/장치 시험 증거는 확보하지 못했다.
 
+## 2026-11-29 — Windows 배포 ZIP과 현재 소스의 검증 분리 (PR #47)
+
+- 이전 PR head `cdf5dae70d0797df95da03cf9d3d2e8acc4c4521`의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46086163897)는 formatter/lint/React 테스트/TypeScript·Vite 및 비공개 자산 검사에 성공했으나 동봉 ZIP 일치 검사에서 실패했다. 이후 Linux 브라우저·Docker 검사는 미실행이며 Windows 합성 검사는 기존 동봉 ZIP 기준이다. [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46086163876)는 성공했다.
+- 기존 진단 artifact ID `15239307058`의 내부 `web-dist.zip`을 내려받아 94개 항목의 CRC 및 `avatar-local` 경로 부재를 확인했다. 크기 2,963,800 bytes, SHA-256 `57bb8c82d1421bf241ca7e3043cfcdcc6561c05c34cb5a91d76b670e97915f01`. 이 ZIP은 해당 이전 실행에 한정되며 최신 main 배포본이 아니다.
+- 변경 커밋 `596d02dfa9607be8f9cc15c5b215b1dd778a6d1f`에서는 원본 ZIP 불일치가 발생해도 현재 빌드의 검증된 후보를 보존하고 Linux 브라우저/Docker 검사를 수행하도록 하며, Windows job은 동일 실행에서 받은 후보로 런처·합성 음성 검사를 진행한다. 원본 ZIP 일치 게이트는 실패를 유지하며 비공개 자산 거부도 유지한다. 새 CI 결과 및 병합은 미확정이다.
+- 최신 main 조회 SHA `092b8f9a010353993f4aa156fa450661a0375e78`; PR #47은 이 main과 분기되어 있으므로 최신 통합 검증 및 동봉 ZIP의 실제 갱신 전에는 병합하지 않는다. Cubism SDK는 선택 확장이고, 필수 인수는 자체 캐릭터 시각 품질·실제 LLM/STT/TTS·물리 장치·Windows 30분 안정성이다. 이 작업은 캐릭터 원화나 실제 음성 품질을 변경하거나 검증하지 않는다.
+
+
+최종 작업 확인일: 2026-11-28 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-11-28 Windows 배포 빌드 불일치와 CI 복구
+
+- 기준 main `fab64e4`: [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45846246592) formatter 실패, [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45846246566) 성공.
+- PR #47의 이전 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45916569059)는 speechSegmenter 소스·테스트 2개 포맷 실패, [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45916569093)는 4개 OS/Python 매트릭스와 quality 통과. PR #46의 수정 후 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45916596154)는 Vitest 207개 통과 및 TypeScript/Vite 빌드 성공 후 동봉 ZIP 비교 실패. 두 PR의 Windows smoke는 기존 동봉 ZIP 기준 성공이며 신규 소스의 배포 검증이 아니다.
+- PR #47에서 [포맷 수정](https://github.com/yuilyoung/My_own_AI_assistant/commit/9f12666f12f65ceb42c40ef995631f82155b3897)과 [CI 후보 ZIP 보존](https://github.com/yuilyoung/My_own_AI_assistant/commit/8ded9d30b1d309f2aea50b82aa6d18005830db35)을 반영했다. 비교 실패 시 동일 빌드의 후보를 생성·재검사하고 진단 artifact로 보존한다. 기존 엄격한 비교 실패를 성공 처리하지 않으며 자산 차단도 유지한다. 새 CI 결과와 ZIP 재생성·커밋은 별도 검증 대상이다.
+- 실제 사용자 Windows PC 및 물리 음성 장치, 한국어 모델 품질, 내장 캐릭터 시각 품질과 30분 안정성은 아직 미검증이다. SDK는 선택적 확장이다.
+
 ## 2026-11-25 모델 JSON 검사 취소 및 PR #40 병합
 
 - PR #40은 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45295159495)와 [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45295159260) 모두 성공한 뒤 [39c64ba](https://github.com/yuilyoung/My_own_AI_assistant/commit/39c64baf9fa04f216cd229c4118b1a637c1c7c70)로 병합했다. PR SHA 기준 Vitest 179개(19파일), Python 198개(경고 1건), Windows/Linux 합성 음성 브라우저, Docker 스모크 및 4개 OS/Python 인수 시험 잡이 통과했다. web-dist 2,872,524 B, gateway-wheel 23,383 B, Windows 합성 음성 보고서 2,673 B 및 인수 시험 보고서 4개 생성을 확인했다.

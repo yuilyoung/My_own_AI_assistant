@@ -55,6 +55,8 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      bundle_ready: ${{ steps.upload_windows_bundle.outcome == 'success' }}
     defaults:
       run:
         working-directory: apps/web
@@ -85,8 +87,24 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compare the Windows web bundle with the production build
+        id: verify_windows_bundle
+        continue-on-error: true
         working-directory: .
         run: python scripts/package_windows_web.py --check
+      - name: Regenerate a candidate Windows bundle for diagnosis
+        if: steps.verify_windows_bundle.outcome == 'failure'
+        working-directory: .
+        run: |
+          python scripts/package_windows_web.py
+          python scripts/package_windows_web.py --check
+      - name: Preserve verified current-build ZIP for Windows smoke (not a release)
+        id: upload_windows_bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-web-bundle-candidate
+          path: windows/web-dist.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Install browser test dependencies
         working-directory: .
         run: |
@@ -119,6 +137,11 @@ jobs:
               assert remote.get("/").status_code == 400
           print("Packaged Docker API smoke passed")
           '
+      - name: Require the checked-in Windows ZIP to match the source build
+        if: steps.verify_windows_bundle.outcome != 'success'
+        run: |
+          echo 'The checked-in Windows web ZIP is stale; commit the candidate and rerun CI.' >&2
+          exit 1
       - name: Upload static build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -127,6 +150,8 @@ jobs:
           if-no-files-found: error
 
   windows-production-smoke:
+    needs: frontend
+    if: ${{ !cancelled() && needs.frontend.outputs.bundle_ready == 'true' }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -134,6 +159,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
+      - name: Download the exact ZIP built by frontend in this run
+        uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: windows-web-bundle-candidate
+          path: windows/
+          digest-mismatch: error
       - name: Install and start the Windows app without Node.js
         run: python scripts/windows_smoke.py --launcher
       - name: Unpack the shipped web build for the browser test
