@@ -196,12 +196,63 @@ def mouth_box(portrait, *, speaking):
     }
 
 
+def check_painted_blink(portrait):
+    """Observe both painted eyes closing and reopening on actual browser frames."""
+    result = portrait.evaluate("""async svg => {
+        const eyes = [...svg.querySelectorAll('.painted-face__eye')];
+        if (eyes.length !== 2) throw Error('Expected two painted eyes');
+        const layers = eyes.map(eye => [
+            eye.querySelector('.painted-face__blink'),
+            eye.querySelector('.painted-face__closed'),
+            eye.querySelector('.painted-face__lid-aperture'),
+        ]);
+        if (layers.some(parts => parts.some(part => !part)))
+            throw Error('Missing painted blink layer');
+        const deadline = performance.now() + 12000;
+        let phase = 0, started = 0;
+        let minOpen = 1, maxClosed = 0, maxLidTravel = 0;
+        while (performance.now() < deadline) {
+            await new Promise(requestAnimationFrame);
+            const samples = layers.map(([open, closed, lid]) => {
+                const matrix = getComputedStyle(lid).transform;
+                return [
+                    Number(getComputedStyle(open).opacity),
+                    Number(getComputedStyle(closed).opacity),
+                    Math.abs(new DOMMatrixReadOnly(matrix === 'none' ? undefined : matrix).f),
+                ];
+            });
+            const open = samples.every(([o, c]) => o >= 0.95 && c <= 0.05);
+            const shut = samples.every(([o, c, y]) => o <= 0.25 && c >= 0.8 && y > 1);
+            if (phase === 0 && open) {
+                phase = 1;
+                started = performance.now();
+            } else if (phase === 1 && shut) {
+                phase = 2;
+                minOpen = Math.max(...samples.map(s => s[0]));
+                maxClosed = Math.min(...samples.map(s => s[1]));
+                maxLidTravel = Math.min(...samples.map(s => s[2]));
+            } else if (phase === 2 && open) {
+                return {
+                    reopened: true,
+                    observation_ms: Math.round(performance.now() - started),
+                    open_layer_opacity_at_closure: minOpen,
+                    closed_layer_opacity_at_closure: maxClosed,
+                    lid_travel_at_closure: maxLidTravel,
+                };
+            }
+        }
+        throw Error('Painted blink did not complete open/closed/open: phase ' + phase);
+    }""")
+    assert result["reopened"], result
+    return result
+
+
 def check_expression_profiles(page, selector):
     """The same preview should pose each character's own painted eyes differently."""
     from playwright.sync_api import expect
     from portrait_proportions import check_breathing
 
-    eye_art, curious_poses, breathing = set(), set(), {}
+    eye_art, curious_poses, breathing, blinks = set(), set(), {}, {}
     preview = page.locator("details.avatar-panel__preview")
     summary = preview.locator("summary")
     if preview.get_attribute("open") is not None:
@@ -217,6 +268,7 @@ def check_expression_profiles(page, selector):
         expect(brows.first).to_be_visible()
         decoded_layers(portrait)
         breathing[value] = check_breathing(portrait.locator(".narration__torso"))
+        blinks[value] = check_painted_blink(portrait)
         eye_art.add(tuple(eyes.evaluate_all("images => images.map(i => i.href.baseVal)")))
         pose = portrait.locator(".painted-face__eye-pose").first
         neutral = pose.evaluate("eye => getComputedStyle(eye).transform")
@@ -235,7 +287,7 @@ def check_expression_profiles(page, selector):
         expect(pose).to_have_css("transform", neutral)
     assert len(eye_art) == 3 and len(curious_poses) == 3, (eye_art, curious_poses)
     selector.select_option("builtin")
-    return breathing
+    return breathing, blinks
 
 
 def check_surprised_mouth(page, avatars):
@@ -985,7 +1037,7 @@ def main():
                         expect(avatars.locator(f'option[value="{option}"]')).to_contain_text(role)
                     check_cold_portrait(page, avatars)
                     check_delayed_wave(page, avatars)
-                    breathing = check_expression_profiles(page, avatars)
+                    breathing, blinks = check_expression_profiles(page, avatars)
                     portraits = {
                         "seorin": check_portrait(
                             page, portrait, "seorin", '[data-art="seorin-office-tailoring"]'
@@ -1140,6 +1192,7 @@ def main():
                         "portraits": portraits,
                         "portrait_proportions": proportions,
                         "max_breathing_scale_error": breathing,
+                        "painted_blinks": blinks,
                         "synthetic_stt_tts": True,
                         "real_model_inference": False,
                         "synthetic_local_cloud_switching": True,
@@ -1181,6 +1234,7 @@ def main():
                             "microphone_interrupts_preview_until_recording_finishes",
                             "character_specific_painted_eyes_and_acting",
                             "cast_breathing_preserves_anatomical_scale",
+                            "cast_painted_eyes_close_and_reopen",
                             "original_plate_face_and_clothing_registration",
                             "painted_neck_shoulder_wrist_and_elbow_at_mid_and_full_reach",
                             "cast_arm_bend_and_wrist_through_interrupted_motion",
