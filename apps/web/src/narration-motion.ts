@@ -213,6 +213,7 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     gesture: MotionCue = "idle",
     emotion: ExpressionCue = "neutral";
   let gestureTime = 0;
+  let neckAttachment = 0;
   let release: {
     arm: Arm;
     lift: number;
@@ -444,18 +445,19 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     pose.headAngle = turn - pose.neckAngle;
     // A greeting tilts the head around its painted neck attachment. A
     // separate translation would slide the head away from the costume.
-    const slideX = headX.advance(
-      greeting ? 0 : pose.gazeX * 1.45 + lean * 0.65 + armLean * 0.35,
+    neckAttachment = clamp(
+      neckAttachment + (greeting ? step : -step) / 0.16,
+      0,
+      1,
     );
-    const slideY = headY.advance(
-      greeting
-        ? 0
-        : pose.gazeY * 1.6 +
-            nod * 4.1 * strength -
-            pose.accent * 1.1 * strength,
-    );
-    pose.headX = greeting ? 0 : slideX;
-    pose.headY = greeting ? 0 : slideY;
+    const slide = 1 - ease(neckAttachment);
+    pose.headX =
+      slide * headX.advance(pose.gazeX * 1.45 + lean * 0.65 + armLean * 0.35);
+    pose.headY =
+      slide *
+      headY.advance(
+        pose.gazeY * 1.6 + nod * 4.1 * strength - pose.accent * 1.1 * strength,
+      );
     pose.headPitch = headPitch.advance(
       (nod + salute) * bow + pose.accent * 1.35,
     );

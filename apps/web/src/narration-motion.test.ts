@@ -146,6 +146,7 @@ describe("narrator motion", () => {
     "keeps %s's head attached during a hand greeting",
     (character) => {
       const model = createNarrationMotion(character);
+      const resting = sample(model, 0.8, { ...idle, focus: { x: 1, y: 1 } });
       const request = { ...idle, gesture: "greeting", armReady: true } as const;
       const frames = Array.from({ length: 160 }, (_, frame) =>
         model.advance(1 / 60, {
@@ -155,7 +156,15 @@ describe("narrator motion", () => {
       ).filter((pose) => pose.armPose === "greeting");
       expect(frames.length).toBeGreaterThan(60);
       expect(
-        frames.every(({ headX, headY }) => headX === 0 && headY === 0),
+        Math.hypot(
+          frames[0].headX - resting.headX,
+          frames[0].headY - resting.headY,
+        ),
+      ).toBeLessThan(0.8);
+      expect(
+        frames
+          .slice(12)
+          .every(({ headX, headY }) => headX === 0 && headY === 0),
       ).toBe(true);
       const head = frames.map(({ headPitch }) => headPitch);
       const torso = frames.map(({ torsoPitch }) => torsoPitch);
