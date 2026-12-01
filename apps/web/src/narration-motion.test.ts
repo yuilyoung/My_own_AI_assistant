@@ -143,6 +143,39 @@ describe("narrator motion", () => {
   );
 
   it.each(["hana", "seorin", "isol"] as const)(
+    "keeps %s's head attached during a hand greeting",
+    (character) => {
+      const model = createNarrationMotion(character);
+      const resting = sample(model, 0.8, { ...idle, focus: { x: 1, y: 1 } });
+      const request = { ...idle, gesture: "greeting", armReady: true } as const;
+      const frames = Array.from({ length: 160 }, (_, frame) =>
+        model.advance(1 / 60, {
+          ...request,
+          level: frame % 24 < 12 ? 0.7 : 0,
+        }),
+      ).filter((pose) => pose.armPose === "greeting");
+      expect(frames.length).toBeGreaterThan(60);
+      expect(
+        Math.hypot(
+          frames[0].headX - resting.headX,
+          frames[0].headY - resting.headY,
+        ),
+      ).toBeLessThan(0.8);
+      expect(
+        frames
+          .slice(12)
+          .every(({ headX, headY }) => headX === 0 && headY === 0),
+      ).toBe(true);
+      const head = frames.map(({ headPitch }) => headPitch);
+      const torso = frames.map(({ torsoPitch }) => torsoPitch);
+      expect(Math.max(...head)).toBeGreaterThan(4);
+      expect(torso.indexOf(Math.max(...torso))).toBeGreaterThan(
+        head.indexOf(Math.max(...head)),
+      );
+    },
+  );
+
+  it.each(["hana", "seorin", "isol"] as const)(
     "opens %s's elbow after the lift and lets the fingers trail the palm",
     (character) => {
       const model = createNarrationMotion(character);
