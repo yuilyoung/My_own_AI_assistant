@@ -1,6 +1,13 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
-최종 작업 확인일: 2026-11-30 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+최종 작업 확인일: 2026-12-01 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-12-01 자체 캐릭터 인수 기준 병합 및 눈 깜빡임 브라우저 검증 보강
+
+- PR #51의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46330095315)와 [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46330095185)가 성공했다. formatter/lint/React test/build, Windows 동봉 ZIP 일치, Linux/Windows 합성 음성 브라우저, Windows demo 펫, Docker 및 OS/Python 4개 시험 잡을 확인했다. web-dist 2,965,674 B, gateway-wheel 32,743 B, Windows 합성 음성 보고서 3,166 B, 펫 캡처 68,574 B, 인수 보고서 4개 생성 확인.
+- PR #51은 [1a3756d](https://github.com/yuilyoung/My_own_AI_assistant/commit/1a3756ddadabe0086e7c3b6418c00fc47bc5e92e)로 main에 병합했다. 공식 Cubism은 선택 확장이라는 README/기술 설계/백로그와 readiness 검사 변경이 main에 반영되었다. 위 성공 증거는 병합 전 PR SHA 기준이다.
+- 이번 신규 변경은 기존 브라우저 smoke에서 하나·서린·이솔 각각 양쪽 눈의 실제 SVG 열린 눈/닫힌 눈 레이어의 computed opacity와 눈꺼풀 clip path 이동을 animation frame에서 관찰하여 열린 상태 → 닫힘 → 다시 열림을 검증한다. 측정값은 합성 음성 E2E JSON의 painted_blinks 항목에 남긴다. 기존 원화, 모션 엔진, SDK 어댑터와 Windows 동봉 ZIP은 변경하지 않는다. 신규 CI 결과는 별도로 확인한다.
+- 이 검사는 브라우저 렌더링 속성의 동작 증거를 추가하며, 사람의 주관적 자연스러움 평가나 실제 한국어 추론, 물리 마이크·스피커, 사용자 Windows 30분 시험을 대체하지 않는다. SDK 미설치는 필수 인수 실패가 아니다.
 
 ## 2026-11-30 자체 캐릭터 MVP 인수 기준 분리
 
