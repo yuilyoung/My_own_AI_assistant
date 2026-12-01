@@ -1,5 +1,16 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
+최종 작업 확인일: 2026-11-30 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-11-30 자체 캐릭터 MVP 인수 기준 분리
+
+- 기준 main [e4458dc](https://github.com/yuilyoung/My_own_AI_assistant/commit/e4458dc175cf9060b810fe769154bc657a36275f)은 PR #49의 제한된 LLM/TTS 병렬 처리를 포함한다. 실제 발화 지연은 미측정이다.
+- PR #47에서 개발한 readiness 코드/회귀 테스트 및 설계·백로그를 최신 main에 파일별 기준 SHA 일치 확인 후 별도 브랜치로 분리했다. 웹 소스와 동봉 ZIP은 변경하지 않았다. 기존 원화·모션 및 선택 SDK 어댑터를 유지한다.
+- PR #47의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46205421362)는 formatter/lint/React test/build, Linux 브라우저/Docker 및 새 ZIP을 사용하는 Windows smoke까지 성공했으나 저장소 ZIP 일치 검사에서 실패했다. [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46205421438)는 성공했다. 새 분리 브랜치의 검증 결과가 아니므로 혼동하지 않는다.
+- PR #50의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46329144358)와 [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46329144354)는 성공했다. PCM VAD 코어 검증이며 실제 마이크 자동 입력/중단이나 1초 응답 실측을 뜻하지 않는다.
+- 필수 완료 조건은 내장 캐릭터 실제 화면, 물리 마이크·스피커를 통한 실제 LLM/STT/TTS, 모드별 기억·권한 분리, Windows 30분 안정성 및 CI 증거다. 공식 Cubism SDK/Core 및 외부 모델은 선택적 확장으로 분리하며 미설치는 차단 요인이 아니다. 이 기준은 아래 과거 기록에 우선한다.
+- 신규 브랜치 CI 및 실기기 인수는 별도 확인 대상이다. 사용자 PC 접근 및 실제 추론/장치 시험 증거는 확보하지 못했다.
+
 ## 2026-11-29 — Windows 배포 ZIP과 현재 소스의 검증 분리 (PR #47)
 
 - 이전 PR head `cdf5dae70d0797df95da03cf9d3d2e8acc4c4521`의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46086163897)는 formatter/lint/React 테스트/TypeScript·Vite 및 비공개 자산 검사에 성공했으나 동봉 ZIP 일치 검사에서 실패했다. 이후 Linux 브라우저·Docker 검사는 미실행이며 Windows 합성 검사는 기존 동봉 ZIP 기준이다. [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46086163876)는 성공했다.
@@ -16,13 +27,6 @@
 - PR #47의 이전 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45916569059)는 speechSegmenter 소스·테스트 2개 포맷 실패, [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45916569093)는 4개 OS/Python 매트릭스와 quality 통과. PR #46의 수정 후 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/45916596154)는 Vitest 207개 통과 및 TypeScript/Vite 빌드 성공 후 동봉 ZIP 비교 실패. 두 PR의 Windows smoke는 기존 동봉 ZIP 기준 성공이며 신규 소스의 배포 검증이 아니다.
 - PR #47에서 [포맷 수정](https://github.com/yuilyoung/My_own_AI_assistant/commit/9f12666f12f65ceb42c40ef995631f82155b3897)과 [CI 후보 ZIP 보존](https://github.com/yuilyoung/My_own_AI_assistant/commit/8ded9d30b1d309f2aea50b82aa6d18005830db35)을 반영했다. 비교 실패 시 동일 빌드의 후보를 생성·재검사하고 진단 artifact로 보존한다. 기존 엄격한 비교 실패를 성공 처리하지 않으며 자산 차단도 유지한다. 새 CI 결과와 ZIP 재생성·커밋은 별도 검증 대상이다.
 - 실제 사용자 Windows PC 및 물리 음성 장치, 한국어 모델 품질, 내장 캐릭터 시각 품질과 30분 안정성은 아직 미검증이다. SDK는 선택적 확장이다.
-
-## 2026-11-27 내장 캐릭터 중심 MVP 인수 기준 개정
-
-- 하나·서린·이솔 SVG/WebP 원화와 자체 애니메이션 엔진을 기본으로 유지한다. 공식 Cubism SDK/Core 및 사용권 확인 모델은 선택적 확장으로 분리한다. 아래 과거 작업 기록에서 SDK를 미완료 필수 항목으로 기록한 판단은 이번 결정으로 대체한다. 실제 Cubism 렌더링은 미검증이며 기존 어댑터 계약은 유지한다.
-- 필수 인수는 내장 캐릭터의 눈 깜빡임·호흡·고개 움직임·표정·한국어 RMS 립싱크 실제 화면, 실제 LLM/STT/TTS 및 물리 음성 장치, 모드별 기억·권한 격리, React 빌드 및 CI 산출물, 사용자 Windows PC 30분 안정성이다.
-- 준비 상태 CLI에서 내장 캐릭터의 필수 수동 검증과 Live2D 선택 확장 SKIP을 별도로 안내하고, 아바타 검사 화면에도 선택 기능임을 명시했다. 이는 시각 품질 개선 또는 실제 장치 검증의 성공 기록이 아니다. 이번 변경 CI와 사용자 PC 인수는 별도 확인 대상이다.
-- 작업 기준 main: `fab64e435fed77e8cb41dd51582fb5088ca2a6ad`. [PR #46](https://github.com/yuilyoung/My_own_AI_assistant/pull/46)은 조회 시 Local engine CI 성공, Web CI의 React 테스트 실패 상태였다. 이전 [PR #42](https://github.com/yuilyoung/My_own_AI_assistant/pull/42)는 이전 기반의 CI 성공 상태이나 최신 main 통합 검증 전에는 병합하지 않는다.
 
 ## 2026-11-25 모델 JSON 검사 취소 및 PR #40 병합
 
@@ -186,11 +190,9 @@
 
 ## 남은 필수 작업
 
-**내장 캐릭터 중심 로컬 MVP는 아직 인수되지 않았다.** 하나·서린·이솔 원화 레이어를 유지하고 실제 화면의 눈 깜빡임·호흡·고개·표정 및 RMS 입모양, 중지 시 입 닫힘을 검증한다.
+내장 SVG/WebP 캐릭터 하나·서린·이솔의 원화를 유지하고 눈 깜빡임·호흡·고개 움직임·표정 전환·RMS 입모양 및 중지 후 입 닫힘을 실제 화면에서 검증한다. 실제 Windows 사용자 PC에서 LLM/STT/TTS 추론 및 물리 마이크·스피커, 한국어 품질과 지연, 모드별 기억·권한 격리, 30분 대화·재시작·리소스 해제를 확인한다. 최신 소스와 Windows 동봉 ZIP 일치, formatter/lint/정적 분석/빌드/단위·E2E/산출물 CI를 확인한다. 모의 테스트만으로 완료 판정하지 않는다.
 
-React 운영 빌드와 Windows 동봉 ZIP 일치, 기억·권한 격리, 전체 CI 및 산출물, 실제 LLM/STT/TTS·마이크/스피커·한국어 품질과 지연, 사용자 Windows PC 30분 안정성 및 리소스 해제를 확인한다. 합성 입력이나 준비도 SKIP은 실제 인수의 증거가 아니다.
-
-공식 Cubism SDK/Core, 사용권 확인 모델, 실제 WebGL 어댑터는 선택적 확장으로 분리한다. [자산 전달 안내](live2d-asset-handoff.md)는 해당 확장을 사용할 경우에만 적용한다.
+공식 Cubism SDK/Core와 사용권을 확인한 모델 export, 실제 어댑터와 WebGL 렌더링 검증은 선택적 확장이다. [자산 전달 안내](live2d-asset-handoff.md). 미설치는 내장 MVP 차단 요인이 아니다. macOS/Mac mini 이전, 인터넷 공개·다중 사용자 및 VAD 고도화도 후속 확장으로 분리한다.
 
 ## 게시 방식
 
