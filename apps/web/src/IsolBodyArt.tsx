@@ -58,6 +58,14 @@ const greetingHand: GreetingHandRig = {
   },
 };
 
+const RestSleeve = memo(function IsolRestSleeve() {
+  return (
+    <g transform={isolProjection}>
+      <image {...isolRelaxedSleeve} />
+    </g>
+  );
+});
+
 const Wardrobe = memo(function IsolOvershirt({
   id,
   greeting,
@@ -77,7 +85,6 @@ const Wardrobe = memo(function IsolOvershirt({
         </g>
       )}
       <g transform={isolProjection}>
-        {!greeting && <image {...isolRelaxedSleeve} />}
         <image
           className="isol__portrait"
           href={torso}
@@ -144,6 +151,8 @@ const Hand = memo(function IsolHand({
 
 export const isolBody = {
   Wardrobe,
+  RestSleeve,
+  hip: [182, 349] as const,
   Forearm,
   Hand,
   shoulderPivot: isolPivot(460, 374),

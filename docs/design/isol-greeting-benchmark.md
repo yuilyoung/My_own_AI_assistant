@@ -4,13 +4,13 @@
 
 ![직전 배포본과 수정한 브라우저 화면에서 인사 시작 후 0.16초, 0.32초, 0.46초, 0.58초, 0.75초의 오른쪽 소매와 손을 비교한 그림](isol-greeting-frames.webp)
 
-위쪽은 직전 배포본, 아래쪽은 현재 웹 앱이다. 양쪽 모두 인사 음원이 시작한 때를 기준으로 같은 시각의 화면을 잘랐다. 팔이 다시 내려오는 모습까지 보려면 인사 영상을 재생한다. [이솔의 인사 영상](isol-greeting.mp4)
+이 자료는 당시 배포된 이솔의 손인사를 기록한 화면이다. 위쪽은 손인사 수정 전, 아래쪽은 수정 후이며 음원이 시작한 때를 기준으로 같은 시각을 잘랐다. 영상에는 손을 다시 내리는 구간까지 담았다. [이솔의 인사 영상](isol-greeting.mp4)
 
 ## 기준 동작
 
 | 자료 | 구간에서 관찰한 움직임 |
 | --- | --- |
-| Live2D의 접객용 Haru | 공식 Web Samples에서 모델과 모션을 받아 Cubism Framework로 `TapBody` 네 편의 42개 파라미터를 30fps, 591프레임에 걸쳐 읽었다. `m06`의 오른팔 B 채널은 1.67초, 손목 채널은 1.90초에 정점에 이른다. `m26`에서 고개와 몸통의 숙임 정점도 각각 3.50초와 3.90초로 다르다. [모델](https://www.live2d.com/en/learn/sample/haru-receptionist/) · [m06](https://github.com/Live2D/CubismWebSamples/blob/b1de66b0b1f1cb881d95fb6158622aeb6a2827bd/Samples/Resources/Haru/motions/haru_g_m06.motion3.json) · [m26](https://github.com/Live2D/CubismWebSamples/blob/b1de66b0b1f1cb881d95fb6158622aeb6a2827bd/Samples/Resources/Haru/motions/haru_g_m26.motion3.json) |
+| Live2D의 접객용 Haru | 공식 Web Samples에서 모델과 모션을 받아 Cubism Framework로 `TapBody` 네 편의 42개 파라미터를 30fps, 591프레임에 걸쳐 읽었다. `m06`의 오른팔 B 채널은 1.67초, 손목 채널은 1.90초에 정점에 이른다. `m26`에서 몸통 Y의 음의 키는 3.433초(−7), 고개 Y의 음의 키는 3.500초(−22)다. 3.900초의 몸통 키(+9)는 되돌아오는 구간에 있다. [모델](https://www.live2d.com/en/learn/sample/haru-receptionist/) · [m06](https://github.com/Live2D/CubismWebSamples/blob/b1de66b0b1f1cb881d95fb6158622aeb6a2827bd/Samples/Resources/Haru/motions/haru_g_m06.motion3.json) · [m26](https://github.com/Live2D/CubismWebSamples/blob/b1de66b0b1f1cb881d95fb6158622aeb6a2827bd/Samples/Resources/Haru/motions/haru_g_m26.motion3.json) · [서서 숙이는 인사의 실측 비교](human-bow-reference.md) |
 | Live2D의 Haru 자세 전환 시연 | 제작사가 렌더링한 별도 Haru 모델이 팔을 내린 자세에서 두 팔을 앞으로 모은다. 2.96초 부근에는 두 자세의 팔 그림이 함께 보인다. 이솔의 소매를 비교할 때 어깨 가장자리, 안쪽 주름, 손 윤곽이 겹쳐 보이는지도 확인했다. [공식 시연](https://docs.live2d.com/en/cubism-sdk-tutorials/attention-changepose/) |
 | CMU Graphics Lab의 사람 손인사 `141_16 Wave Hello` | 보정용 첫 자세 다음부터 120fps로 오른팔을 살폈다. 0.00초, 0.13초, 0.20초의 팔꿈치 굽힘은 45°, 82°, 91°였다. 손목은 어깨 아래에서 출발해 0.20초쯤 어깨 높이를 지나며 아래팔 방향도 함께 변한다. 이솔이 팔을 조금 낮게 드는 인사에 이 순서를 참고했다. [원본 모션 목록](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/cmu-mocap-index-text.txt#L2759) · [모션 데이터](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/141/141_16.bvh) |
 | KalidoKit 제작자의 실시간 캐릭터 시연 | 웹캠과 VRM 아바타를 함께 보여 준다. 7.2초에는 팔이 내려가 있고, 7.4~7.6초에 위팔과 팔꿈치가 올라간 뒤 7.8초에 손바닥이 화면 위쪽으로 들어온다. 9.4~9.8초에는 팔꿈치가 내려가도 한 손은 얼굴 옆에 남는다. [제작자 시연](https://github.com/yeemachine/kalidokit/blob/6437947da2f889fdf241b84745b53082f9e881a8/docs/kalidokit_glitch.gif) |

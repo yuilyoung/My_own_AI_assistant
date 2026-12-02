@@ -49,7 +49,9 @@ class DemoLLM:
                             "또는 클라우드 API를 선택해 주세요."
                         ),
                         "emotion": "happy",
-                        "gesture": "greeting",
+                        "gesture": (
+                            "idle" if any(m.get("role") == "assistant" for m in messages) else "bow"
+                        ),
                     }
                 ]
             }

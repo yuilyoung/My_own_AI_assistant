@@ -19,6 +19,43 @@
     rotate(var(--torso-angle, 0deg)) scaleY(var(--torso-scale-y, 1));
 }
 
+/* Keep the pelvis and lower costume planted while the upper painting hinges.
+   Both halves meet at the identical hip line; the sleeve has its own shoulder. */
+.narration__lower-costume {
+  display: none;
+}
+[data-standing-bow] .narration__pelvis {
+  transform: translate(var(--hip-shift), var(--hip-drop));
+}
+[data-standing-bow] .narration__lower-costume {
+  display: inline;
+}
+[data-standing-bow] .narration__upper-costume {
+  clip-path: var(--upper-body-clip);
+}
+[data-standing-bow] .narration__torso {
+  transform-origin: var(--hip-pivot);
+  transform: scaleY(var(--torso-scale-y));
+}
+[data-standing-bow] .narration__relaxed-arm {
+  transform-origin: var(--shoulder-pivot);
+  transform: rotate(var(--hang-angle)) scaleY(var(--hang-stretch));
+}
+
+.narration__skull-band {
+  display: none;
+}
+[data-standing-bow] .narration__skull-band {
+  display: inline;
+}
+[data-standing-bow] :is(.narration__skull-band, .narration__skull-crown) {
+  transform: translateY(calc(var(--skull-depth) * var(--band-depth)))
+    scaleY(calc(1 + var(--skull-depth) * var(--band-slope)));
+}
+[data-standing-bow] .narration__skull-window {
+  clip-path: var(--band-clip);
+}
+
 .narration__neck {
   transform-origin: var(--neck-pivot, 166px 212px);
   transform: rotate(var(--neck-angle, 0deg));

@@ -30,7 +30,7 @@ export function isPetWindow(
   );
 }
 
-const greeting = { emotion: "happy", gesture: "greeting" } as const;
+const greeting = { emotion: "happy", gesture: "bow" } as const;
 
 export function DesktopPet() {
   const [token] = useState(() =>

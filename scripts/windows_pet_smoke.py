@@ -59,6 +59,14 @@ def native_click(window, js, element):
 def check_packaged_greetings(app, window, js):
     """Play the installed samples through real Qt Chromium Web Audio and the rig."""
     js("""
+        window.petShoulderY = () => {
+          const svg = document.querySelector('.pet-figure svg');
+          const arm = svg.querySelector('.narration__arm');
+          const torso = svg.querySelector('.narration__torso');
+          const [x, y] = getComputedStyle(arm).transformOrigin.split(' ').map(parseFloat);
+          const toStage = svg.getScreenCTM().inverse().multiply(torso.getScreenCTM());
+          return new DOMPoint(x, y).matrixTransform(toStage).y;
+        };
         const nativeStart = AudioBufferSourceNode.prototype.start;
         AudioBufferSourceNode.prototype.start = function(...args) {
           const result = nativeStart.apply(this, args);
@@ -87,6 +95,8 @@ def check_packaged_greetings(app, window, js):
             ),
             f"loaded {character} portrait",
         )
+        resting_shoulder = js("window.petShoulderY()")
+        assert isinstance(resting_shoulder, (int, float)), character
         native_click(window, js, greeting)
         wait_for(
             app, lambda: js("!!window.petAudio"), f"{character} audio decoder and source start"
@@ -98,11 +108,9 @@ def check_packaged_greetings(app, window, js):
           new URL(entry.name).pathname.endsWith('.mp3'))"""), f"Missing local {character} MP3"
         wait_for(
             app,
-            lambda: (
-                js("""!!document.querySelector('[data-arm-pose=greeting] [data-pose=greeting]') &&
-              Number(document.querySelector('.pet-figure svg').style.getPropertyValue('--arm-lift')) > 0.15""")
-            ),
-            f"{character} raised greeting hand",
+            lambda: js(f"""!!document.querySelector('.pet-figure [data-gesture=bow]') &&
+                  window.petShoulderY() > {resting_shoulder} + 8"""),
+            f"{character} bends the upper body while greeting",
         )
         wait_for(
             app,

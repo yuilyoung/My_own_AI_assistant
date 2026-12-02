@@ -82,6 +82,9 @@ it("waits for the native host, pairs once and sends text as the selected pet", a
     expect(screen.getByRole("img", { name: /인사.*하나/ })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: /^인사$/ }));
     await waitFor(() => expect(Player.prototype.play).toHaveBeenCalledOnce());
+    expect(
+      screen.getByRole("img", { name: /허리 숙여 인사.*하나/ }),
+    ).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "인사 중지" }));
     expect(screen.getByRole("img", { name: /대기.*하나/ })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "마이크로 입력" }));

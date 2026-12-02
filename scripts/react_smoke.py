@@ -23,7 +23,7 @@ import time
 import urllib.error
 import urllib.request
 import wave
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -314,14 +314,19 @@ def painted_motion(portrait):
             const m = matrix(selector);
             return Math.atan2(m.b, m.a) * 180 / Math.PI;
         };
+        const shoulder = svg.querySelector('.narration__arm');
+        const origin = getComputedStyle(shoulder).transformOrigin.split(' ').map(parseFloat);
+        const shoulderPivot = new DOMPoint(origin[0], origin[1]);
+        const torso = svg.querySelector('.narration__torso');
         const sample = time => {
             const gaze = matrix('.painted-face__gaze-iris');
+            const toStage = svg.getScreenCTM().inverse().multiply(torso.getScreenCTM());
             const outfit = svg.querySelector('.narration__raised-outfit');
             frames.push({
                 time, meter: document.querySelector('meter').value,
                 mouth: svg.querySelector('[data-testid="avatar-mouth"]').getBBox().height,
                 gesture: svg.querySelector('[data-testid="avatar-character"]').dataset.gesture,
-                gaze: gaze.e, gazeY: gaze.f,
+                gaze: gaze.e, gazeY: gaze.f, shoulderY: shoulderPivot.matrixTransform(toStage).y,
                 neck: angle('.avatar-panel__head'), torso: angle('.narration__torso'),
                 hair: angle('.narration__fringe'), rear: angle('.narration__rear-hair'),
                 shoulder: angle('.narration__arm'), elbow: angle('.narration__arm .narration__forearm'),
@@ -340,6 +345,20 @@ def painted_motion(portrait):
     finally:
         trace.evaluate("trace => trace.stop()")
         trace.dispose()
+
+
+def wait_for_body_bow(page, trace, *, speaking=False):
+    """Track a painted shoulder in the 360-unit portrait during the selected bow."""
+    page.wait_for_function(
+        """({trace, speaking}) => {
+            const rest = trace.frames[0].shoulderY;
+            const bow = trace.frames.filter(frame => frame.gesture === 'bow');
+            return bow.some(frame => frame.shoulderY > rest + 8 && !frame.hand) &&
+                (!speaking || bow.some(frame => frame.meter > 0.02 && frame.mouth > 0));
+        }""",
+        arg={"trace": trace, "speaking": speaking},
+        timeout=8000,
+    )
 
 
 def check_cold_portrait(page, selector):
@@ -384,12 +403,12 @@ def check_delayed_wave(page, selector):
     rest = portrait.locator(".narration__rest-outfit")
     expect(rest).to_be_visible()
     decoded_layers(portrait)
-    greeting = page.get_by_role("button", name="인사하기", exact=True)
+    hand_wave = page.get_by_role("button", name="손인사", exact=True)
     page.get_by_text("표정·동작 미리보기", exact=True).click()
     with painted_motion(portrait) as trace:
         with hold_asset(page, resource) as held:
             with page.expect_request(resource) as request:
-                greeting.click()
+                hand_wave.click()
             # Keep the asset unavailable across a complete gesture on the render timeline.
             page.wait_for_function("t => t.frames.at(-1).time - t.frames[0].time > 2300", arg=trace)
             assert held and trace.evaluate("t => t.frames.every(f => !f.hand && f.lift === 0)")
@@ -398,7 +417,7 @@ def check_delayed_wave(page, selector):
         for replay in range(2):
             if replay:
                 trace.evaluate("t => { t.frames.length = 0 }")
-                greeting.click()
+                hand_wave.click()
             page.wait_for_function(
                 "t => t.frames.some(f => f.lift > 0.5 && Math.abs(f.wrist) > 1) && !t.frames.at(-1).hand",
                 arg=trace,
@@ -471,8 +490,7 @@ def check_landing_cast(browser, profile, base, token):
             expect(meter).to_have_attribute("value", "0")
             expect(stop).to_have_count(0)
             if voice == "isol":
-                trace = trace_arm_transitions(portrait)
-                try:
+                with painted_motion(portrait) as movement:
                     with page.expect_response(re.compile(r"/isol-greeting-[\w-]+\.mp3$")) as sound:
                         demo.get_by_role("button", name="인사말 듣기", exact=True).click()
                     assert sound.value.ok
@@ -480,6 +498,12 @@ def check_landing_cast(browser, profile, base, token):
                         sound.value.body()
                         == (ROOT / "apps/web/src/audio/isol-greeting.mp3").read_bytes()
                     )
+                    wait_for_body_bow(page, movement, speaking=True)
+                stop.click()
+                expect(meter).to_have_attribute("value", "0")
+                trace = trace_arm_transitions(portrait)
+                try:
+                    demo.get_by_role("button", name="손인사", exact=True).click()
                     page.wait_for_function(
                         "trace => trace.samples.some(frame => frame.open >= 0.98)",
                         arg=trace,
@@ -489,18 +513,12 @@ def check_landing_cast(browser, profile, base, token):
                     frames, sleeve_problems = stop_arm_trace(trace)
                 assert not sleeve_problems, sleeve_problems[:6]
                 verify_isol_greeting_lift(frames)
-                stop.click()
-                expect(meter).to_have_attribute("value", "0")
         assert len(covers) == 3, "Each character card should have its own decoded portrait"
         expect(rows).to_have_count(2)
         first_exchange = rows.all_text_contents()
         with painted_motion(portrait) as trace:
             demo.get_by_role("button", name="인사하기", exact=True).click()
-            page.wait_for_function(
-                "t => t.frames.some(f => f.gesture === 'greeting' && f.hand && f.lift > 0.5)",
-                arg=trace,
-                timeout=8000,
-            )
+            wait_for_body_bow(page, trace)
         expect(meter).to_have_attribute("value", "0")
 
         with observe_playback(page) as probe:
@@ -763,16 +781,19 @@ def check_cast_previews(page, avatars):
             for kind, label in [("greeting", "인사말 듣기"), ("intro", "내레이션 미리듣기")]:
                 key = f"{character}-{kind}"
                 probe.evaluate("p => { p.played = null; }")
-                with page.expect_response(re.compile(r"\.mp3$")) as fetched:
-                    preview.get_by_role("button", name=label, exact=True).click()
-                response = fetched.value
-                assert response.ok and re.search(rf"/{key}-[\w-]+\.mp3$", response.url), (
-                    response.url
-                )
-                stop = preview.get_by_role("button", name="미리듣기 중지", exact=True)
-                expect(stop).to_be_visible()
-                mouth_box(portrait, speaking=True)
-                duration = played_mp3_duration(probe, response.body())
+                with painted_motion(portrait) if kind == "greeting" else nullcontext() as motion:
+                    with page.expect_response(re.compile(r"\.mp3$")) as fetched:
+                        preview.get_by_role("button", name=label, exact=True).click()
+                    response = fetched.value
+                    assert response.ok and re.search(rf"/{key}-[\w-]+\.mp3$", response.url), (
+                        response.url
+                    )
+                    stop = preview.get_by_role("button", name="미리듣기 중지", exact=True)
+                    expect(stop).to_be_visible()
+                    mouth_box(portrait, speaking=True)
+                    duration = played_mp3_duration(probe, response.body())
+                    if motion is not None:
+                        wait_for_body_bow(page, motion, speaking=True)
                 # Guard against empty or truncated samples while allowing different delivery.
                 assert 6.0 < duration < 9.0, (key, duration)
                 durations[key] = round(duration, 3)
@@ -1021,32 +1042,38 @@ def main():
                         and uploads[0][2]
                     ), uploads
                     assert not turns, "Transcription must never auto-submit a turn"
-                    page.get_by_role("button", name="전송", exact=True).click()
-                    expect(
-                        page.get_by_text("연결 확인용 고정 응답입니다.", exact=False)
-                    ).to_be_visible()
-                    # Browser-rendered fallback avatar must consume the same
-                    # synthetic TTS RMS and reply cues as the conversation.
-                    # This does not verify any licensed Live2D SDK renderer.
-                    expect(portrait).to_have_accessible_name(re.compile("기쁨.*인사"))
-                    expect(page.get_by_test_id("avatar-character")).to_have_attribute(
-                        "data-gesture", "greeting"
-                    )
-                    expect(eye_pose).not_to_have_css("transform", neutral_eyes)
-                    expect(hand.locator('[data-pose="greeting"] image')).to_be_visible()
-                    meter = page.locator("meter")
-                    expect(meter).not_to_have_attribute("value", "0")
-                    low_mouth = mouth_box(portrait, speaking=True)
-                    portraits["seorin"]["speaking_layers"] = decoded_layers(portrait)
-                    expect(page.get_by_role("button", name="전송", exact=True)).to_be_disabled()
-                    expect(page.get_by_text("대화 준비됨")).to_be_visible()
-                    expect(meter).to_have_attribute("value", "0")
-                    # Measure the same happy expression after the audio ends.
-                    closed_mouth = mouth_box(portrait, speaking=False)
-                    # The wave and audio have independent durations. Wait for the
-                    # arm to relax here, before changing mode can remount the portrait.
-                    expect(portrait.locator(".narration__rest-outfit")).to_have_css("opacity", "1")
-                    expect(hand.locator("[data-pose]")).to_have_count(0)
+                    with painted_motion(portrait) as trace:
+                        page.get_by_role("button", name="전송", exact=True).click()
+                        expect(
+                            page.get_by_text("연결 확인용 고정 응답입니다.", exact=False)
+                        ).to_be_visible()
+                        # Browser-rendered fallback avatar must consume the same
+                        # synthetic TTS RMS and reply cues as the conversation.
+                        # This does not verify any licensed Live2D SDK renderer.
+                        expect(portrait).to_have_accessible_name(re.compile("기쁨.*인사"))
+                        expect(page.get_by_test_id("avatar-character")).to_have_attribute(
+                            "data-gesture", "bow"
+                        )
+                        expect(eye_pose).not_to_have_css("transform", neutral_eyes)
+                        meter = page.locator("meter")
+                        expect(meter).not_to_have_attribute("value", "0")
+                        low_mouth = mouth_box(portrait, speaking=True)
+                        portraits["seorin"]["speaking_layers"] = decoded_layers(portrait)
+                        expect(page.get_by_role("button", name="전송", exact=True)).to_be_disabled()
+                        wait_for_body_bow(page, trace, speaking=True)
+                        expect(page.get_by_text("대화 준비됨")).to_be_visible()
+                        expect(meter).to_have_attribute("value", "0")
+                        # Measure the same happy expression after the audio ends.
+                        closed_mouth = mouth_box(portrait, speaking=False)
+                        # Wait for the shoulders to recover while this portrait is still mounted.
+                        page.wait_for_function(
+                            "t => Math.abs(t.frames.at(-1).shoulderY - t.frames[0].shoulderY) < 2",
+                            arg=trace,
+                        )
+                        expect(portrait.locator(".narration__rest-outfit")).to_have_css(
+                            "opacity", "1"
+                        )
+                        expect(hand.locator("[data-pose]")).to_have_count(0)
                     avatars.select_option("hana")
                     page.get_by_role("button", name="가상 소개팅", exact=True).click()
                     expect(page.get_by_text("대화 준비됨")).to_be_visible()
@@ -1161,7 +1188,7 @@ def main():
                             "pairing",
                             "landing_cast_preview_and_first_turn_selection",
                             "landing_scripted_chat_bundled_audio_and_manual_motion",
-                            "isol_greeting_audio_drives_continuous_rise",
+                            "isol_greeting_audio_bows_and_separate_wave_rises_continuously",
                             "invalid_token_reentry",
                             "same_tab_token_link",
                             "temporary_status_failure_retry",
@@ -1179,7 +1206,7 @@ def main():
                             "cast_role_artwork_and_viewport",
                             "cold_eye_holds_complete_character_until_decode",
                             "cold_wave_starts_after_matched_layers_decode",
-                            "repeated_greeting_replays_and_relaxes",
+                            "repeated_hand_wave_replays_and_relaxes",
                             "bundled_korean_preview_plays_and_stops",
                             "six_bundled_korean_previews_decode_play_and_settle",
                             "microphone_interrupts_preview_until_recording_finishes",

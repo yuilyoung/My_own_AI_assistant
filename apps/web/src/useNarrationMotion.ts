@@ -63,22 +63,57 @@ function draw(
       previous.set(name, next);
     }
   }
+  const standingBow = pose.bowWeight > 0.001 || pose.bowHinge > 0.04;
+  if (svg.hasAttribute("data-standing-bow") !== standingBow)
+    svg.toggleAttribute("data-standing-bow", standingBow);
+  const chestScale = projectedScale(pose.bowHinge);
+  // The skull is mounted at the painted clavicle. Its global pitch is independent
+  // of its parent's foreshortening; applying both cosine scales would shrink it twice.
+  // A rounded skull keeps most of its silhouette as it rotates. Its surface
+  // landmarks describe the pitch through the measured offsets in PaintedBowHead.
+  const skullScale =
+    (1 - 0.27 * (1 - projectedScale(pose.bowHead))) / chestScale;
+  channel("--skull-depth", Math.sin(pose.bowHead * radians));
+  channel("--hip-drop", pose.bowWeight * 1.45, "px");
+  channel(
+    "--hip-shift",
+    pose.bowWeight * (character === "isol" ? -0.85 : 0.65),
+    "px",
+  );
+  channel("--bow-hinge", pose.bowHinge, "deg");
+  channel("--bow-head", pose.bowHead, "deg");
+  // A hanging sleeve stays close to vertical as its attached shoulder advances.
+  channel("--hang-stretch", 1 + 0.83 * (1 / chestScale - 1));
+  channel("--hang-angle", pose.bowWeight * 2.15, "deg");
   channel("--accent", pose.accent);
-  channel("--blink", pose.blink);
+  channel(
+    "--blink",
+    Math.max(pose.blink, 0.67 * pose.bowGaze + 0.15 * pose.bowWeight),
+  );
   channel("--gaze-x", pose.gazeX);
-  channel("--gaze-y", pose.gazeY);
+  channel("--gaze-y", pose.gazeY * (1 + 0.48 * pose.bowGaze));
   channel("--brow-lift", pose.browLift);
   channel("--head-x", pose.headX, "px");
   channel("--head-y", pose.headY, "px");
   channel("--head-angle", pose.headAngle, "deg");
-  channel("--head-scale-y", projectedScale(pose.headPitch));
-  channel("--head-scale-x", projectedScale(pose.headYaw));
+  channel(
+    "--head-scale-y",
+    standingBow ? skullScale : projectedScale(pose.headPitch),
+  );
+  channel(
+    "--head-scale-x",
+    projectedScale(pose.headYaw) *
+      (1 + 0.028 * Math.sin(pose.bowHinge * radians)),
+  );
   channel("--head-yaw-skew", pose.headYaw * 0.11, "deg");
   channel("--neck-angle", pose.neckAngle, "deg");
   channel("--torso-x", pose.torsoX, "px");
   channel("--torso-y", pose.torsoY, "px");
   channel("--torso-angle", pose.torsoAngle, "deg");
-  channel("--torso-scale-y", projectedScale(pose.torsoPitch));
+  channel(
+    "--torso-scale-y",
+    standingBow ? chestScale : projectedScale(pose.torsoPitch),
+  );
   channel("--fringe-angle", pose.fringeAngle, "deg");
   channel("--hair-angle", pose.hairAngle, "deg");
   channel("--lock-left-angle", pose.lockLeftAngle, "deg");
@@ -194,6 +229,10 @@ export function useNarrationMotion(
           headPitch:
             current.gesture === "bow" ? 10 : current.gesture === "nod" ? 5 : 0,
           torsoPitch: current.gesture === "bow" ? 4 : 0,
+          bowHinge: current.gesture === "bow" ? 7 : 0,
+          bowHead: current.gesture === "bow" ? 10 : 0,
+          bowWeight: current.gesture === "bow" ? 0.15 : 0,
+          bowGaze: current.gesture === "bow" ? 0.23 : 0,
           armPose: held,
           armLift: held === "idle" ? 0 : 1,
           elbowOpen: held === "idle" ? 0 : 1,

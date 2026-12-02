@@ -13,7 +13,13 @@ def test_valid_korean_reply():
 @pytest.mark.parametrize("mode", ["assistant", "companion"])
 def test_prompt_advertises_the_new_reply_cues(mode):
     prompt = system_prompt(mode, [])
-    assert all(cue in prompt for cue in ("curious", "thoughtful", "tilt", "point"))
+    assert all(cue in prompt for cue in ("curious", "thoughtful", "tilt", "point", "bow"))
+
+
+def test_reply_supports_both_bowed_and_waving_greetings():
+    for gesture in ("bow", "greeting"):
+        reply = Reply.model_validate({"segments": [{"text": "반가워요.", "gesture": gesture}]})
+        assert reply.segments[0].gesture == gesture
 
 
 @pytest.mark.parametrize(

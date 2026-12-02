@@ -32,17 +32,20 @@ vi.mock("./CastModel3D", () => ({
     character,
     level,
     lipShape,
+    gesture,
     onReadyChange,
   }: {
     character: string;
     level: number;
     lipShape?: LipShape;
+    gesture: string;
     onReadyChange: (ready: boolean) => void;
   }) => {
     useEffect(() => onReadyChange(player.modelReady), [onReadyChange]);
     return (
       <output
         data-testid="model"
+        data-gesture={gesture}
         data-jaw={lipShape?.aperture}
         data-round={lipShape?.round}
       >
@@ -147,6 +150,7 @@ it("reads the current Korean vowel from the audio clock when renders skip time",
   const model = screen.getByTestId("model");
   player.elapsed = 0.34; // 하 in 안녕하세요
   act(() => player.level?.(0.65, 0.5));
+  expect(model.dataset.gesture).toBe("bow");
   expect(Number(model.dataset.jaw)).toBe(1);
   expect(Number(model.dataset.round)).toBe(0);
   player.elapsed = 2.83; // 오 in 오늘, on the very next audio update

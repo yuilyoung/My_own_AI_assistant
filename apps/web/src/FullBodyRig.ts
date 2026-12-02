@@ -6,6 +6,8 @@ import {
   LoopRepeat,
   MathUtils,
   Mesh,
+  Quaternion,
+  Vector3,
 } from "three";
 import { createNarrationMotion, type NarrationInput } from "./narration-motion";
 import type { AvatarCharacter } from "./avatar-cast";
@@ -46,6 +48,18 @@ export function bindFullBodyRig(
     const joint = root.getObjectByName(name);
     return joint ? [{ joint, neutral: joint.quaternion.clone() }] : [];
   });
+  const hips = root.getObjectByName("Hips");
+  const neck = root.getObjectByName("Neck");
+  const hipPosition = new Vector3();
+  const trunk = new Vector3();
+  const rootRotation = new Quaternion();
+  function inclination() {
+    if (!hips || !neck) return 0;
+    neck.getWorldPosition(trunk).sub(hips.getWorldPosition(hipPosition));
+    trunk.applyQuaternion(root.getWorldQuaternion(rootRotation).invert());
+    return MathUtils.radToDeg(Math.atan2(trunk.z, trunk.y));
+  }
+  const neutralInclination = inclination();
   const motion = createNarrationMotion(style);
   const track = {
     idle: "idle",
@@ -67,7 +81,8 @@ export function bindFullBodyRig(
     if (previous && previous !== next) previous.fadeOut(transition);
     const loop = name === "idle" || name === "speak";
     next.reset().setLoop(loop ? LoopRepeat : LoopOnce, loop ? Infinity : 1);
-    if (transition) next.fadeIn(transition);
+    next.clampWhenFinished = !loop;
+    if (previous && transition) next.fadeIn(transition);
     next.play();
     playing = name;
   }
@@ -112,7 +127,13 @@ export function bindFullBodyRig(
       voiced * (1 - (input.lipShape?.aperture ?? 1)) * 0.55,
     );
     const closed = voiced * (1 - (input.lipShape?.aperture ?? 1));
-    const gaze = MathUtils.clamp(pose.gazeX * 0.32, -0.45, 0.45);
+    const torsoInclination = inclination() - neutralInclination;
+    // The rig has horizontal gaze targets. As the head pitches to the floor,
+    // settle the eyes on its forward line, then restore normal eye contact.
+    const bowFocus =
+      playing === "bow" ? MathUtils.smoothstep(torsoInclination, 2, 18) : 0;
+    const gaze =
+      MathUtils.clamp(pose.gazeX * 0.32, -0.45, 0.45) * (1 - bowFocus);
     for (const side of ["L", "R"] as const) {
       const towards = side === "L" ? gaze : -gaze;
       setFace("mouthPress_" + side, closed * 0.36);
@@ -142,6 +163,6 @@ export function bindFullBodyRig(
             ),
           )
         : 0;
-    return { mouthOpen: open * 0.68, armLift: lift };
+    return { mouthOpen: open * 0.68, armLift: lift, torsoInclination };
   };
 }
