@@ -1,7 +1,7 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import type { ExpressionCue, MotionCue } from "./avatar-motion";
 import { CastModel3D, type Cast3DId } from "./CastModel3D";
-import { cast3DIds, cast3DProfiles } from "./cast3d-profiles";
+import { cast3DProfiles } from "./cast3d-profiles";
 import { cast3dAudio, type Cast3DSample } from "./cast3d-audio";
 import { useBundledNarration } from "./useNarrationPreview";
 import { StudioMotionControls, type StudioCue } from "./StudioMotionControls";
@@ -34,80 +34,7 @@ const clips = {
 >;
 const sampleOrder: Cast3DSample[] = ["greeting", "intro", "dialogue"];
 
-const portraits = import.meta.glob<string>("./models3d/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
-
-type ModelChoice = { character: Cast3DId; onSelect: (id: Cast3DId) => void };
-
-export default function CastStudio3D({ character, onSelect }: ModelChoice) {
-  const stage = useRef<HTMLElement>(null);
-  const select = (id: Cast3DId) => {
-    onSelect(id);
-    stage.current?.focus({ preventScroll: true });
-    stage.current?.scrollIntoView?.({ block: "start" });
-  };
-  return (
-    <>
-      <div
-        className="studio-cast cast-grid-3d"
-        role="group"
-        aria-label="3D 캐릭터 선택"
-      >
-        {cast3DIds.map((id) => {
-          const { name, role, quote } = cast3DProfiles[id];
-          return (
-            <button
-              key={id}
-              type="button"
-              className="studio-cast-option"
-              data-character={id}
-              aria-label={`${name} ${role}`}
-              aria-describedby={`cast3d-quote-${id}`}
-              aria-controls="studio-preview"
-              aria-pressed={id === character}
-              onClick={() => select(id)}
-            >
-              <span className="studio-cast-media">
-                <img
-                  src={portraits[`./models3d/${id}.webp`]}
-                  alt=""
-                  width="640"
-                  height="512"
-                />
-                <span className="studio-cast-name">{name}</span>
-                {id === character && (
-                  <span className="studio-cast-selected" aria-hidden="true">
-                    ✓
-                  </span>
-                )}
-              </span>
-              <span className="studio-cast-details">
-                <span className="studio-cast-role">{role}</span>
-                <span className="studio-cast-quote" id={`cast3d-quote-${id}`}>
-                  “{quote}”
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <section
-        className="studio-preview"
-        id="studio-preview"
-        ref={stage}
-        aria-labelledby="studio-preview-title"
-        tabIndex={-1}
-      >
-        <CastPreview key={character} character={character} />
-      </section>
-    </>
-  );
-}
-
-function CastPreview({ character }: { character: Cast3DId }) {
+export default function CastStudio3D({ character }: { character: Cast3DId }) {
   const profile = cast3DProfiles[character];
   const audio = cast3dAudio[character];
   const [sample, setSample] = useState<Cast3DSample>("greeting");

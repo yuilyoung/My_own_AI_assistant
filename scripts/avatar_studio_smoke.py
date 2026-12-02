@@ -153,6 +153,14 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
     """)
     errors, sources, closed, disconnected, glbs = [], [], set(), set(), {}
     page.on("pageerror", lambda error: errors.append(str(error)))
+    glb_requests, api_requests = [], []
+
+    def record_request(request):
+        path = urlparse(request.url).path
+        if path.endswith(".glb"):
+            glb_requests.append(path)
+        if path.startswith("/api/"):
+            api_requests.append(path)
 
     def record_glb(response):
         filename = Path(urlparse(response.url).path).name
@@ -161,6 +169,7 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             if character in CAST:
                 glbs[character] = response
 
+    page.on("request", record_request)
     page.on("response", record_glb)
     audio = context.new_cdp_session(page)
 
@@ -178,12 +187,32 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
     audio.on("WebAudio.contextChanged", record_closed)
     audio.on("WebAudio.nodesDisconnected", lambda event: disconnected.add(event["sourceId"]))
     audio.send("WebAudio.enable")
-    landing = page.goto(base + "/#characters", wait_until="domcontentloaded")
+    landing = page.goto(base + "/", wait_until="load")
     assert landing.ok and landing.headers.get("content-security-policy"), landing.headers
     assert page.evaluate("Array.isArray(window.studioCspViolations)")
-    page.get_by_role("button", name="3D 캐릭터", exact=True).click(timeout=10000)
     cast = page.get_by_role("group", name="3D 캐릭터 선택", exact=True)
+    painted = page.get_by_role("group", name="2D 캐릭터 선택", exact=True)
     expect(cast.get_by_role("button")).to_have_count(len(CAST))
+    expect(painted.get_by_role("button")).to_have_count(3)
+    expect(cast).to_be_visible()
+    expect(painted).to_be_visible()
+    assert cast.bounding_box()["y"] < painted.bounding_box()["y"], "3D cards should appear first"
+    photos = set()
+    for character, name in CAST.items():
+        card = cast.locator(f'button[data-character="{character}"]')
+        expect(card).to_have_accessible_name(re.compile(name))
+        photo = card.locator("img")
+        expect(photo).to_be_visible()
+        src, width, height = photo.evaluate(
+            """async image => {
+              await image.decode();
+              return [image.currentSrc, image.naturalWidth, image.naturalHeight];
+            }"""
+        )
+        assert width > 0 and height > 0, (character, width, height)
+        photos.add(src)
+    assert len(photos) == len(CAST), "The six cards must show distinct decoded portraits"
+    assert not glb_requests, f"Model requested before card selection: {glb_requests}"
     preview = page.locator("#studio-preview")
     stop = preview.get_by_role("button", name="재생 중지", exact=True)
 
@@ -192,12 +221,13 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
         audio.send("Runtime.evaluate", {"expression": "0"})
         assert source[0] in disconnected or source[1] in closed, "Previous audio remains connected"
 
-    def play_sample(canvas, character, sample, next_character=None, *, wave=False):
+    def play_sample(canvas, character, sample, next_card=None, *, wave=False):
         prior_sources = len(sources)
         # Interrupt on the same paint that proves native playback animated the model.
         # Software WebGL and the audio device can advance at very different rates.
+        next_button = next_card.element_handle() if next_card is not None else None
         interruption = canvas.evaluate_handle(
-            """(canvas, {nextCharacter, wave}) => ({ result: new Promise(resolve => {
+            """(canvas, {nextButton, wave}) => ({ result: new Promise(resolve => {
               const deadline = performance.now() + 30000;
               function test() {
                 const stop = [...document.querySelectorAll('#studio-preview button')]
@@ -205,11 +235,8 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
                 const {mouthOpen, gesture, armLift} = canvas.dataset;
                 if (stop && Number(mouthOpen) > 0.02 &&
                     (!wave || (gesture === 'greeting' && Number(armLift) > 0.02))) {
-                  const target = nextCharacter
-                    ? document.querySelector(`.cast-grid-3d button[data-character="${nextCharacter}"]`)
-                    : stop;
-                  target?.click();
-                  resolve(Boolean(target));
+                  (nextButton ?? stop).click();
+                  resolve(true);
                 } else if (performance.now() < deadline) {
                   requestAnimationFrame(test);
                 } else {
@@ -218,7 +245,7 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
               }
               requestAnimationFrame(test);
             }) })""",
-            {"nextCharacter": next_character, "wave": wave},
+            {"nextButton": next_button, "wave": wave},
         )
         with page.expect_response(
             lambda response: Path(urlparse(response.url).path).suffix in {".mp3", ".wav", ".ogg"}
@@ -233,6 +260,8 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             f"{character} {sample} did not animate during playback"
         )
         interruption.dispose()
+        if next_button is not None:
+            next_button.dispose()
         assert len(sources) > prior_sources, (
             f"{character} {sample} did not create a native audio source"
         )
@@ -277,21 +306,58 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             voice_clips.add(play_sample(canvas, character, sample))
             expect(canvas).to_have_attribute("data-gesture", "idle")
             expect(canvas).to_have_attribute("data-mouth-open", neutral)
-        following = characters[index + 1] if index + 1 < len(characters) else None
+        if index + 1 < len(characters):
+            following = cast.locator(f'button[data-character="{characters[index + 1]}"]')
+        else:
+            following = painted.get_by_role("button", name=re.compile("이솔"))
         voice_clips.add(
             play_sample(canvas, character, "greeting", following, wave=character == "hana")
         )
         previous_canvas = canvas
 
-    expect(canvas).to_have_attribute("data-gesture", "idle")
-    expect(canvas).to_have_attribute("data-mouth-open", neutral)
+    # The last 3D greeting was interrupted by selecting the painted 이솔 card.
+    expect(preview.locator("canvas")).to_have_count(0)
+    expect(following).to_have_attribute("aria-pressed", "true")
+    painted_model = preview.locator('svg[data-character="isol"]')
+    expect(painted_model).to_be_visible()
+    expect(painted_model.get_by_test_id("avatar-character")).to_have_attribute(
+        "data-gesture", "idle"
+    )
+    meter = preview.get_by_role("meter", name="음성 레벨")
+    expect(meter).to_have_attribute("value", neutral)
+    before = len(sources)
+    # Interrupt on the same animation frame that measures audible 2D speech.
+    interruption = cast.get_by_role("button", name=re.compile("현우")).evaluate_handle(
+        """button => ({ result: new Promise(resolve => {
+          const deadline = performance.now() + 15000;
+          function check() {
+            const meter = document.querySelector('#studio-preview meter');
+            if (meter?.value > 0.02) {
+              button.click();
+              resolve(true);
+            } else if (performance.now() < deadline) {
+              requestAnimationFrame(check);
+            } else {
+              resolve(false);
+            }
+          }
+          requestAnimationFrame(check);
+        }) })"""
+    )
+    preview.get_by_role("button", name=SAMPLES["intro"], exact=True).click()
+    assert interruption.evaluate("watch => watch.result"), "Painted 이솔 did not animate the meter"
+    interruption.dispose()
+    assert len(sources) > before, "Painted 이솔 did not create a native audio source"
+    stop_and_check(sources[-1])
+    expect(painted_model).to_have_count(0)
+    returned = wait_for_canvas(page, "hyeonu")
+    expect(returned).to_have_attribute("data-gesture", "idle")
+    expect(returned).to_have_attribute("data-mouth-open", neutral)
+    assert not api_requests, f"Free samples used the Gateway API: {api_requests}"
     assert len(models) == len(CAST), "Characters reuse the same GLB bytes"
     assert len(voice_clips) == len(CAST) * len(SAMPLES), (
         "Speech samples reuse the same encoded audio"
     )
-    assert cast.locator("img").evaluate_all(
-        "images => images.every(image => image.complete && image.naturalWidth > 0)"
-    ), "A cast card failed to load its portrait"
     assert not errors, errors
     violations = page.evaluate("window.studioCspViolations")
     assert violations == [], violations
@@ -302,7 +368,8 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
         save_sheet(context, side_views, side_sheet, angled=True)
     print(
         f"3D studio verified on {'mobile' if profile else 'desktop'}: "
-        f"{len(models)} GLBs and {len(voice_clips)} speech clips"
+        f"{len(photos)} landing portraits, {len(models)} GLBs, {len(voice_clips)} speech clips, "
+        "and 2D/3D playback interruption in both directions"
     )
     context.close()
 

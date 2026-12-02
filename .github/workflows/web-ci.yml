@@ -101,10 +101,11 @@ jobs:
       - name: Build deployable Docker image including shared voice modules
         working-directory: .
         run: docker build --tag assistant-ci .
-      - name: Smoke test packaged Docker API and public Host guard
+      - name: Verify the public Docker web files, API and Host guard
         working-directory: .
         run: |
-          docker run --rm --entrypoint python assistant-ci -c '
+          docker run --rm --volume "$PWD/windows/web-dist.zip:/verified-web.zip:ro" --entrypoint python assistant-ci -c '
+          from zipfile import ZipFile
           from fastapi.testclient import TestClient
           from gateway.api import create_app
           from gateway.config import Settings
@@ -112,7 +113,11 @@ jobs:
           settings = Settings(token="x" * 64, host="0.0.0.0", public_origin="https://assistant.example")
           app = create_app(settings)
           with TestClient(app, base_url=settings.public_origin) as client:
-              assert client.get("/").status_code == 200
+              with ZipFile("/verified-web.zip") as verified:
+                  for name in verified.namelist():
+                      route = "/" if name == "index.html" else "/" + name
+                      response = client.get(route)
+                      assert response.status_code == 200 and response.content == verified.read(name), route
               assert client.get("/api/status").status_code == 401
               client.headers["Authorization"] = "Bearer " + settings.token
               assert client.get("/api/status").json()["deployment"] == "cloud"
