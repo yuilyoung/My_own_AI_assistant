@@ -40,7 +40,7 @@ const modelUrls = import.meta.glob<string>("./models3d/*.glb", {
 
 const physicalMaterials = new WeakMap<Group, Set<Material>>();
 
-function useDiffuseLighting(model: Group) {
+function applyDiffuseLighting(model: Group) {
   if (physicalMaterials.has(model)) return;
   const replacements = new Map<Material, MeshLambertMaterial>();
   function replace(material: Material) {
@@ -203,7 +203,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
             compact = true;
             renderer.shadowMap.enabled = false;
             const active = model;
-            useDiffuseLighting(active);
+            applyDiffuseLighting(active);
             void simplify(active, () => model === active && !disposed);
           } else {
             compactPixels = 232;
@@ -288,7 +288,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       const next = gltf.scene;
       try {
         if (compact) {
-          useDiffuseLighting(next);
+          applyDiffuseLighting(next);
           await simplify(next, () => !signal.aborted && !disposed);
         }
         signal.throwIfAborted();
