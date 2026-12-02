@@ -1,4 +1,11 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import { avatarNames, type AvatarCharacter } from "./avatar-cast";
 import {
   StudioMotionControls,
@@ -6,11 +13,10 @@ import {
 } from "./StudioMotionControls";
 import { MotionAvatar } from "./MotionAvatar";
 import { useNarrationPreview, type SpeechSample } from "./useNarrationPreview";
-import hanaCard from "./portraits/cards/hana.webp";
-import isolCard from "./portraits/cards/isol.webp";
-import seorinCard from "./portraits/cards/seorin.webp";
+import { StudioCastGallery } from "./StudioCastGallery";
 
 import type { Cast3DId } from "./CastModel3D";
+import { cast3DProfiles } from "./cast3d-profiles";
 import "./CastStudio3D.css";
 
 const CastStudio3D = lazy(() => import("./CastStudio3D"));
@@ -21,32 +27,6 @@ type DemoStudioProps = {
   character: AvatarCharacter;
   onCharacterChange: (character: AvatarCharacter) => void;
 };
-
-const cast = [
-  {
-    id: "isol",
-    role: "20대 대학생 새내기",
-    image: isolCard,
-    quote: "나무 그늘에서 잠깐 같이 쉴래요?",
-  },
-  {
-    id: "seorin",
-    role: "30대 직장인",
-    image: seorinCard,
-    quote: "만나서 반가워요.",
-  },
-  {
-    id: "hana",
-    role: "17세 고등학생",
-    image: hanaCard,
-    quote: "오늘 하루 어땠어요?",
-  },
-] as const satisfies readonly {
-  id: AvatarCharacter;
-  role: string;
-  image: string;
-  quote: string;
-}[];
 
 const samples = {
   greeting: {
@@ -96,54 +76,59 @@ export function DemoStudio({
   onModel3DChange,
 }: DemoStudioProps) {
   const [localModel, setLocalModel] = useState<Cast3DId | null>(null);
+  const preview = useRef<HTMLElement>(null);
+  const [focusRequest, focusPreview] = useReducer(
+    (count: number) => count + 1,
+    0,
+  );
   const selected = model3D === undefined ? localModel : model3D;
+  const previewLabel = selected
+    ? `${cast3DProfiles[selected].name}의 3D 대화 미리보기`
+    : `${avatarNames[character]}의 2D 대화 미리보기`;
   const chooseModel = (id: Cast3DId | null) => {
     setLocalModel(id);
     onModel3DChange?.(id);
   };
+  useLayoutEffect(() => {
+    if (!focusRequest) return;
+    preview.current?.focus({ preventScroll: true });
+    preview.current?.scrollIntoView?.({ block: "start" });
+  }, [focusRequest]);
   return (
     <section className="studio" id="demo" aria-label="캐릭터 데모">
-      <div
-        id="characters"
-        className="cast-format"
-        role="group"
-        aria-label="캐릭터 종류"
+      <StudioCastGallery
+        character={character}
+        model={selected}
+        onSelect2D={(id) => {
+          chooseModel(null);
+          onCharacterChange(id);
+          focusPreview();
+        }}
+        onSelect3D={(id) => {
+          chooseModel(id);
+          focusPreview();
+        }}
+      />
+      <section
+        className="studio-preview"
+        id="studio-preview"
+        aria-label={previewLabel}
+        tabIndex={-1}
+        ref={preview}
       >
-        <button
-          type="button"
-          aria-pressed={selected === null}
-          onClick={() => chooseModel(null)}
-        >
-          2D 캐릭터
-        </button>
-        <button
-          type="button"
-          aria-pressed={selected !== null}
-          onClick={() => chooseModel(selected ?? character)}
-        >
-          3D 캐릭터
-        </button>
-      </div>
-      {selected ? (
-        <Suspense fallback={<p role="status">3D 캐릭터 불러오는 중…</p>}>
-          <CastStudio3D character={selected} onSelect={chooseModel} />
-        </Suspense>
-      ) : (
-        <PaintedStudio
-          character={character}
-          onCharacterChange={onCharacterChange}
-        />
-      )}
+        {selected ? (
+          <Suspense fallback={<p role="status">3D 캐릭터 불러오는 중…</p>}>
+            <CastStudio3D key={selected} character={selected} />
+          </Suspense>
+        ) : (
+          <PaintedStudio key={character} character={character} />
+        )}
+      </section>
     </section>
   );
 }
 
-function PaintedStudio({
-  character,
-  onCharacterChange,
-}: Pick<DemoStudioProps, "character" | "onCharacterChange">) {
-  const preview = useRef<HTMLElement>(null);
-  const previewHeading = useRef<HTMLHeadingElement>(null);
+function PaintedStudio({ character }: { character: AvatarCharacter }) {
   const [sample, setSample] = useState<SpeechSample | null>(null);
   const [motion, setMotion] = useState<Cue | null>(null);
   const narration = useNarrationPreview(true, character);
@@ -157,131 +142,79 @@ function PaintedStudio({
   const { emotion, gesture } = activeCue ?? idle;
   const level = signal?.level ?? 0;
 
-  const selectCharacter = (id: AvatarCharacter) => {
-    if (id !== character) {
-      narration.stop();
-      setMotion(null);
-      setSample(null);
-      onCharacterChange(id);
-    }
-    previewHeading.current?.focus({ preventScroll: true });
-    preview.current?.scrollIntoView?.({ block: "start" });
-  };
-
   return (
     <>
-      <div className="studio-cast" role="group" aria-label="캐릭터 선택">
-        {cast.map(({ id, role, image, quote }) => (
-          <button
-            className="studio-cast-option"
-            key={id}
-            type="button"
-            data-character={id}
-            aria-pressed={id === character}
-            aria-label={`${avatarNames[id]} ${role}`}
-            aria-describedby={`studio-quote-${id}`}
-            aria-controls="studio-preview"
-            onClick={() => selectCharacter(id)}
-          >
-            <span className="studio-cast-media">
-              <img src={image} alt="" width="640" height="640" />
-              <span className="studio-cast-name">{avatarNames[id]}</span>
-              {id === character && (
-                <span className="studio-cast-selected" aria-hidden="true">
-                  ✓
-                </span>
-              )}
-            </span>
-            <span className="studio-cast-details">
-              <span className="studio-cast-role">{role}</span>
-              <span className="studio-cast-quote" id={`studio-quote-${id}`}>
-                “{quote}”
-              </span>
-            </span>
-          </button>
-        ))}
+      <div className="studio-preview-header">
+        <h2 id="studio-preview-title">대화 미리보기</h2>
+        <div className="studio-samples" role="group" aria-label="대화 샘플">
+          {sampleOrder.map((id) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={id === selected}
+              onClick={() => {
+                setMotion(null);
+                setSample(id);
+                void narration.start(id);
+              }}
+            >
+              {samples[id].label}
+            </button>
+          ))}
+          {signal && (
+            <button type="button" onClick={narration.stop}>
+              재생 중지
+            </button>
+          )}
+        </div>
       </div>
-
-      <section
-        className="studio-preview"
-        id="studio-preview"
-        aria-labelledby="studio-preview-title"
-        ref={preview}
-      >
-        <div className="studio-preview-header">
-          <h2 id="studio-preview-title" ref={previewHeading} tabIndex={-1}>
-            대화 미리보기
-          </h2>
-          <div className="studio-samples" role="group" aria-label="대화 샘플">
-            {sampleOrder.map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={id === selected}
-                onClick={() => {
-                  setMotion(null);
-                  setSample(id);
-                  void narration.start(id);
-                }}
-              >
-                {samples[id].label}
-              </button>
-            ))}
-            {signal && (
-              <button type="button" onClick={narration.stop}>
-                재생 중지
-              </button>
-            )}
+      {sample && narration.failed && (
+        <p className="studio-error" role="alert">
+          음성을 재생할 수 없습니다. 다시 시도해 주세요.
+        </p>
+      )}
+      <div className="studio-preview-layout">
+        <div className="studio-portrait">
+          <div className="studio-stage">
+            <MotionAvatar
+              character={character}
+              level={level}
+              brightness={signal?.brightness}
+              emotion={emotion}
+              gesture={gesture}
+              cue={activeCue ?? undefined}
+            />
           </div>
-        </div>
-        {sample && narration.failed && (
-          <p className="studio-error" role="alert">
-            음성을 재생할 수 없습니다. 다시 시도해 주세요.
-          </p>
-        )}
-        <div className="studio-preview-layout">
-          <div className="studio-portrait">
-            <div className="studio-stage">
-              <MotionAvatar
-                character={character}
-                level={level}
-                brightness={signal?.brightness}
-                emotion={emotion}
-                gesture={gesture}
-                cue={activeCue ?? undefined}
-              />
-            </div>
-            <div className="studio-stage-controls">
-              <StudioMotionControls
-                onMotion={(cue) => {
-                  narration.stop();
-                  setMotion(cue);
-                }}
-              />
-              <div className="studio-voice">
-                <p className="studio-playback-status" role="status">
-                  {signal
-                    ? signal.started
-                      ? "재생 중"
-                      : "음성 준비 중"
-                    : "재생 대기"}
-                </p>
-                <meter aria-label="음성 레벨" min="0" max="1" value={level} />
-              </div>
+          <div className="studio-stage-controls">
+            <StudioMotionControls
+              onMotion={(cue) => {
+                narration.stop();
+                setMotion(cue);
+              }}
+            />
+            <div className="studio-voice">
+              <p className="studio-playback-status" role="status">
+                {signal
+                  ? signal.started
+                    ? "재생 중"
+                    : "음성 준비 중"
+                  : "재생 대기"}
+              </p>
+              <meter aria-label="음성 레벨" min="0" max="1" value={level} />
             </div>
           </div>
-          <div className="studio-thread" role="log" aria-label="샘플 대화">
-            <article className="studio-message studio-message--user">
-              <span className="studio-speaker">나</span>
-              <p>{samples[selected].prompt}</p>
-            </article>
-            <article className="studio-message studio-message--avatar">
-              <span className="studio-speaker">{avatarNames[character]}</span>
-              <p>{replies[character][selected]}</p>
-            </article>
-          </div>
         </div>
-      </section>
+        <div className="studio-thread" role="log" aria-label="샘플 대화">
+          <article className="studio-message studio-message--user">
+            <span className="studio-speaker">나</span>
+            <p>{samples[selected].prompt}</p>
+          </article>
+          <article className="studio-message studio-message--avatar">
+            <span className="studio-speaker">{avatarNames[character]}</span>
+            <p>{replies[character][selected]}</p>
+          </article>
+        </div>
+      </div>
     </>
   );
 }

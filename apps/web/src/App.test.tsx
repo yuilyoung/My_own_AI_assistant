@@ -479,7 +479,7 @@ it("previews the full cast without API access and keeps the chosen voice when pa
   const user = userEvent.setup();
   render(<App />);
 
-  const cast = within(screen.getByRole("group", { name: "캐릭터 선택" }));
+  const cast = within(screen.getByRole("group", { name: "2D 캐릭터 선택" }));
   expect(cast.getAllByRole("button")).toHaveLength(3);
   for (const [name, role] of [
     ["이솔", "대학생"],

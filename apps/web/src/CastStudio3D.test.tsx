@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
-import CastStudio3D from "./CastStudio3D";
+import { DemoStudio } from "./DemoStudio";
 import type { Cast3DId } from "./CastModel3D";
 
 const player = vi.hoisted(() => ({
@@ -70,8 +70,15 @@ afterEach(() => {
 });
 
 function Studio() {
-  const [character, setCharacter] = useState<Cast3DId>("isol");
-  return <CastStudio3D character={character} onSelect={setCharacter} />;
+  const [model, setModel] = useState<Cast3DId | null>("isol");
+  return (
+    <DemoStudio
+      character="isol"
+      onCharacterChange={() => {}}
+      model3D={model}
+      onModel3DChange={setModel}
+    />
+  );
 }
 
 it("cancels the old sample and its late mouth updates on model switch and member playback", async () => {
@@ -82,7 +89,9 @@ it("cancels the old sample and its late mouth updates on model switch and member
   vi.stubGlobal("fetch", fetchClip);
   const user = userEvent.setup();
   render(<Studio />);
-  expect(screen.getByRole("option", { name: "가상 소개팅" })).toBeTruthy();
+  expect(
+    await screen.findByRole("option", { name: "가상 소개팅" }),
+  ).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "대화 샘플 듣기" }));
   const stale = player.level;
   act(() => stale?.(0.45, 0.2));
@@ -92,7 +101,7 @@ it("cancels the old sample and its late mouth updates on model switch and member
   expect(screen.queryByRole("option", { name: "가상 소개팅" })).toBeNull();
   act(() => stale?.(0.8, 0.5));
   expect(screen.getByTestId("model").textContent).toBe("doyun/0");
-  await user.click(screen.getByRole("button", { name: "인사말 듣기" }));
+  await user.click(await screen.findByRole("button", { name: "인사말 듣기" }));
   await user.click(screen.getByRole("button", { name: "회원 음성" }));
   expect(fetchClip.mock.calls[1][1].signal?.aborted).toBe(true);
   expect(screen.getByTestId("model").textContent).toBe("doyun/0.75");
@@ -110,6 +119,6 @@ it("lets visitors hear a sample while the 3D stage is unavailable", async () => 
   render(<Studio />);
   await userEvent
     .setup()
-    .click(screen.getByRole("button", { name: "인사말 듣기" }));
+    .click(await screen.findByRole("button", { name: "인사말 듣기" }));
   expect(fetchClip).toHaveBeenCalledTimes(1);
 });

@@ -1,28 +1,14 @@
-.cast-format {
-  display: inline-flex;
-  gap: 4px;
-  margin: 0 0 14px;
-  padding: 4px;
-  border: 1px solid var(--site-line);
-  border-radius: 12px;
-  background: var(--site-panel);
-  scroll-margin-top: 16px;
+.studio-cast-gallery {
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+  scroll-margin-top: 18px;
 }
 
-.cast-format button {
-  min-height: 42px;
-  padding: 5px 18px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--site-muted);
-  font: inherit;
-  font-weight: 650;
-}
-
-.cast-format button[aria-pressed="true"] {
-  background: var(--site-tint);
-  color: var(--site-accent);
+.studio-cast-group h2 {
+  margin: 0 0 10px;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.35;
+  letter-spacing: -0.04em;
 }
 
 .cast-grid-3d .studio-cast-media img {
