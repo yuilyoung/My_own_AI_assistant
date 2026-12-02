@@ -17,7 +17,7 @@ export async function fitCastDetail(model: Group, current: () => boolean) {
       return;
     const minTriangles = geometry.morphAttributes.position?.length ? 2400 : 96;
     const target =
-      3 * Math.max(minTriangles, Math.floor((index.count * 0.2) / 3));
+      3 * Math.max(minTriangles, Math.floor((index.count * 0.14) / 3));
     if (target >= index.count) return;
 
     const points = new Float32Array(position.count * 3);

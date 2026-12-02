@@ -4,6 +4,9 @@ import {
   HemisphereLight,
   Material,
   Mesh,
+  MeshLambertMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   NeutralToneMapping,
   PCFSoftShadowMap,
   Scene,
@@ -35,8 +38,47 @@ const modelUrls = import.meta.glob<string>("./models3d/*.glb", {
   eager: true,
 });
 
+const physicalMaterials = new WeakMap<Group, Set<Material>>();
+
+function useDiffuseLighting(model: Group) {
+  if (physicalMaterials.has(model)) return;
+  const replacements = new Map<Material, MeshLambertMaterial>();
+  function replace(material: Material) {
+    if (!(material instanceof MeshStandardMaterial)) return material;
+    if (material instanceof MeshPhysicalMaterial && material.transmission > 0)
+      return material;
+    const shared = replacements.get(material);
+    if (shared) return shared;
+    const diffuse = new MeshLambertMaterial({
+      name: material.name,
+      map: material.map,
+      color: material.color,
+      emissive: material.emissive,
+      emissiveMap: material.emissiveMap,
+      emissiveIntensity: material.emissiveIntensity,
+      vertexColors: material.vertexColors,
+      alphaMap: material.alphaMap,
+      alphaTest: material.alphaTest,
+      opacity: material.opacity,
+      transparent: material.transparent,
+      side: material.side,
+      depthWrite: material.depthWrite,
+    });
+    replacements.set(material, diffuse);
+    return diffuse;
+  }
+  model.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    object.material = Array.isArray(object.material)
+      ? object.material.map(replace)
+      : replace(object.material);
+  });
+  physicalMaterials.set(model, new Set(replacements.keys()));
+}
+
 function disposeModel(model: Group) {
-  const materials = new Set<Material>();
+  const materials = physicalMaterials.get(model) ?? new Set<Material>();
+  physicalMaterials.delete(model);
   const textures = new Set<Texture>();
   const skeletons = new Set<SkinnedMesh["skeleton"]>();
   model.traverse((object) => {
@@ -64,7 +106,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
       String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)),
     );
-  let compactPixels = 320;
+  let compactPixels = 288;
   let samples = 0;
   let lateFrames = 0;
   renderer.setClearColor(0x000000, 0);
@@ -154,16 +196,17 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     if (previousTime && model) {
       samples++;
       // Ignore isolated long frames and allow a little jitter on 30 Hz displays.
-      if (time - previousTime > (1000 / gestureFrameRate) * 1.12) lateFrames++;
-      if (samples >= 18) {
-        if (lateFrames >= 12 && (!compact || compactPixels > 256)) {
+      if (time - previousTime > (1000 / gestureFrameRate) * 1.08) lateFrames++;
+      if (samples >= 15) {
+        if (lateFrames >= 5 && (!compact || compactPixels > 232)) {
           if (!compact) {
             compact = true;
             renderer.shadowMap.enabled = false;
             const active = model;
+            useDiffuseLighting(active);
             void simplify(active, () => model === active && !disposed);
           } else {
-            compactPixels = 256;
+            compactPixels = 232;
           }
           resize();
         }
@@ -244,7 +287,10 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       const gltf = await loader.parseAsync(bytes, "");
       const next = gltf.scene;
       try {
-        if (compact) await simplify(next, () => !signal.aborted && !disposed);
+        if (compact) {
+          useDiffuseLighting(next);
+          await simplify(next, () => !signal.aborted && !disposed);
+        }
         signal.throwIfAborted();
         if (disposed) throw new Error("3D scene disposed");
         pose = bindCastRig(next, character);
