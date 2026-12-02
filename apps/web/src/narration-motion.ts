@@ -1,9 +1,12 @@
 import type { AvatarCharacter } from "./avatar-cast";
 import type { ExpressionCue, MotionCue } from "./avatar-motion";
 
+import type { LipShape } from "./korean-lips";
+
 export type NarrationInput = {
   level: number;
   brightness?: number;
+  lipShape?: LipShape;
   emotion: ExpressionCue;
   gesture: MotionCue;
   cueToken?: unknown;

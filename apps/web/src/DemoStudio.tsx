@@ -1,18 +1,26 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { avatarNames, type AvatarCharacter } from "./avatar-cast";
-import type { ExpressionCue, MotionCue } from "./avatar-motion";
+import {
+  StudioMotionControls,
+  type StudioCue as Cue,
+} from "./StudioMotionControls";
 import { MotionAvatar } from "./MotionAvatar";
 import { useNarrationPreview, type SpeechSample } from "./useNarrationPreview";
 import hanaCard from "./portraits/cards/hana.webp";
 import isolCard from "./portraits/cards/isol.webp";
 import seorinCard from "./portraits/cards/seorin.webp";
 
+import type { Cast3DId } from "./CastModel3D";
+import "./CastStudio3D.css";
+
+const CastStudio3D = lazy(() => import("./CastStudio3D"));
+
 type DemoStudioProps = {
+  model3D?: Cast3DId | null;
+  onModel3DChange?: (id: Cast3DId | null) => void;
   character: AvatarCharacter;
   onCharacterChange: (character: AvatarCharacter) => void;
 };
-
-type Cue = { emotion: ExpressionCue; gesture: MotionCue };
 
 const cast = [
   {
@@ -78,16 +86,62 @@ const replies: Record<AvatarCharacter, Record<SpeechSample, string>> = {
   },
 };
 
-const motions = [
-  { label: "인사하기", emotion: "happy", gesture: "greeting" },
-  { label: "끄덕이기", emotion: "thoughtful", gesture: "nod" },
-  { label: "갸웃하기", emotion: "curious", gesture: "tilt" },
-  { label: "가리키기", emotion: "thoughtful", gesture: "point" },
-] as const satisfies readonly (Cue & { label: string })[];
 const idle = { emotion: "neutral", gesture: "idle" } as const;
 const preparing = { emotion: "curious", gesture: "idle" } as const;
 
-export function DemoStudio({ character, onCharacterChange }: DemoStudioProps) {
+export function DemoStudio({
+  character,
+  onCharacterChange,
+  model3D,
+  onModel3DChange,
+}: DemoStudioProps) {
+  const [localModel, setLocalModel] = useState<Cast3DId | null>(null);
+  const selected = model3D === undefined ? localModel : model3D;
+  const chooseModel = (id: Cast3DId | null) => {
+    setLocalModel(id);
+    onModel3DChange?.(id);
+  };
+  return (
+    <section className="studio" id="demo" aria-label="캐릭터 데모">
+      <div
+        id="characters"
+        className="cast-format"
+        role="group"
+        aria-label="캐릭터 종류"
+      >
+        <button
+          type="button"
+          aria-pressed={selected === null}
+          onClick={() => chooseModel(null)}
+        >
+          2D 캐릭터
+        </button>
+        <button
+          type="button"
+          aria-pressed={selected !== null}
+          onClick={() => chooseModel(selected ?? character)}
+        >
+          3D 캐릭터
+        </button>
+      </div>
+      {selected ? (
+        <Suspense fallback={<p role="status">3D 캐릭터 불러오는 중…</p>}>
+          <CastStudio3D character={selected} onSelect={chooseModel} />
+        </Suspense>
+      ) : (
+        <PaintedStudio
+          character={character}
+          onCharacterChange={onCharacterChange}
+        />
+      )}
+    </section>
+  );
+}
+
+function PaintedStudio({
+  character,
+  onCharacterChange,
+}: Pick<DemoStudioProps, "character" | "onCharacterChange">) {
   const preview = useRef<HTMLElement>(null);
   const previewHeading = useRef<HTMLHeadingElement>(null);
   const [sample, setSample] = useState<SpeechSample | null>(null);
@@ -115,13 +169,8 @@ export function DemoStudio({ character, onCharacterChange }: DemoStudioProps) {
   };
 
   return (
-    <section className="studio" id="demo" aria-label="캐릭터 데모">
-      <div
-        className="studio-cast"
-        id="characters"
-        role="group"
-        aria-label="캐릭터 선택"
-      >
+    <>
+      <div className="studio-cast" role="group" aria-label="캐릭터 선택">
         {cast.map(({ id, role, image, quote }) => (
           <button
             className="studio-cast-option"
@@ -203,25 +252,12 @@ export function DemoStudio({ character, onCharacterChange }: DemoStudioProps) {
               />
             </div>
             <div className="studio-stage-controls">
-              <div
-                className="studio-motions"
-                role="group"
-                aria-label="아바타 동작"
-              >
-                {motions.map(({ label, emotion, gesture }) => (
-                  <button
-                    key={gesture}
-                    type="button"
-                    data-motion={gesture}
-                    onClick={() => {
-                      narration.stop();
-                      setMotion({ emotion, gesture });
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              <StudioMotionControls
+                onMotion={(cue) => {
+                  narration.stop();
+                  setMotion(cue);
+                }}
+              />
               <div className="studio-voice">
                 <p className="studio-playback-status" role="status">
                   {signal
@@ -246,6 +282,6 @@ export function DemoStudio({ character, onCharacterChange }: DemoStudioProps) {
           </div>
         </div>
       </section>
-    </section>
+    </>
   );
 }

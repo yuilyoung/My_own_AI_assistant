@@ -1,4 +1,4 @@
-import type { AvatarCharacter } from "./avatar-cast";
+import type { Cast3DId } from "./CastModel3D";
 
 export type ServiceId = "demo" | "local" | "cloud" | "claude";
 export type ServiceOption = {
@@ -81,7 +81,7 @@ export class GatewayClient {
     sessionId: string,
     text: string,
     signal?: AbortSignal,
-    voice?: AvatarCharacter,
+    voice?: Cast3DId,
   ) {
     return this.request<Turn>(
       `/sessions/${encodeURIComponent(sessionId)}/turns`,

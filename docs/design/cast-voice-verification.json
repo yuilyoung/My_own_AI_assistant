@@ -1,0 +1,205 @@
+{
+  "asr": "sherpa-onnx Whisper small INT8, ko",
+  "samples": [
+    {
+      "id": "hana-dialogue",
+      "duration_s": 5.5,
+      "rms": 0.068,
+      "reference": "오늘 어떤 책 읽었어? 나는 마지막 장에서 범인이 바뀌는 추리 소설을 읽었어.",
+      "transcript": "오늘 어떤 책 읽었어? 나는 마지막 장에서 범인이 바뀌는 추리 소설을 읽었어.",
+      "similarity": 1.0,
+      "mp3_sha256": "b43ad35fef3e2af8637f397ac62b6825a6724cadefbcec8f207f26f931a11052"
+    },
+    {
+      "id": "hana-greeting",
+      "duration_s": 7.1,
+      "rms": 0.068,
+      "reference": "안녕하세요. 하나예요. 마침 학교 끝나고 쉬려던 참이에요. 오늘 하루 어땠어요? 저랑 잠깐 얘기해요.",
+      "transcript": "안녕하세요. 하나예요. 마침 학교 끝나고 쉬려던 참이예요. 오늘 하루 어땠어요? 저랑 잠깐 얘기해요.",
+      "similarity": 0.974,
+      "mp3_sha256": "1f0d45a7571fce0a9a6b7a89d7a31d932b075f2a7d935bd2655eba286d4f5f7b"
+    },
+    {
+      "id": "hana-intro",
+      "duration_s": 8.14,
+      "rms": 0.074,
+      "reference": "저는 고등학생 하나예요. 추리 소설 진짜 좋아해요. 책을 읽다가 단서가 나오면 누가 범인일까 생각하는 게 제일 재밌어요.",
+      "transcript": "저는 고등학생 하나예요. 추리 소설 진짜 좋아해요. 책을 읽다가 단서가 나오면 누가 범인일까 생각하는 게 제일 재밌어요.",
+      "similarity": 1.0,
+      "mp3_sha256": "f092d4f18f361383e79d092bcf82dba949af075e3967505fffd0e6ef61e63c49"
+    },
+    {
+      "id": "isol-dialogue",
+      "duration_s": 4.02,
+      "rms": 0.046,
+      "reference": "수업 끝나고 산책할래요? 노을이 예쁜 길을 하나 찾았거든요.",
+      "transcript": "수업 끝나고 산책할래요. 노을이 예쁜 길을 하나 찾았거든요.",
+      "similarity": 1.0,
+      "mp3_sha256": "134231f3e7ee469d553ab2d9767b337e2d8a21772bec1a9d4958aa1db14138fc"
+    },
+    {
+      "id": "isol-greeting",
+      "duration_s": 7.16,
+      "rms": 0.047,
+      "reference": "안녕하세요! 저는 이솔이라고 해요. 오늘 수업이 일찍 끝났어요. 저기 나무 그늘에서 잠깐 같이 쉴래요?",
+      "transcript": "안녕하세요 저는 이솔이라고 해요 오늘 수업이 일찍 끝났어요 저기 나무 그늘에서 잠깐 같이 쉴래요",
+      "similarity": 1.0,
+      "mp3_sha256": "03c5885fbdc566855ab84207f374316a51c4d438948ef5d4d8ac367c5b9d8e05"
+    },
+    {
+      "id": "isol-intro",
+      "duration_s": 6.43,
+      "rms": 0.046,
+      "reference": "이솔이라고 해요! 이번에 대학에 들어왔어요. 수업 사이에 예쁜 풍경이 보이면 작은 노트에 그려요.",
+      "transcript": "이솔이라고 해요. 이번에 대학에 들어왔어요. 수업 사이에 예쁜 풍경이 보이면 작은 노트에 그려요.",
+      "similarity": 1.0,
+      "mp3_sha256": "48ffe28c0ec6cdad80ce8f731e398a6143984ba72469c6b6b5d7c04eb02b78b1"
+    },
+    {
+      "id": "seorin-dialogue",
+      "duration_s": 6.33,
+      "rms": 0.061,
+      "reference": "오늘 하루는 어땠어요? 저는 점심시간에 산책을 해서 기분이 한결 가벼워졌어요.",
+      "transcript": "오늘 하루는 어땠어요? 저는 점심시간에 산책을 해서 기분이 한결 가벼워졌어요.",
+      "similarity": 1.0,
+      "mp3_sha256": "c67472e83af7bfd4215ec6a63419c3e9657497ebd21b2a8a0eef8efb5c687788"
+    },
+    {
+      "id": "seorin-greeting",
+      "duration_s": 7.94,
+      "rms": 0.054,
+      "reference": "안녕하세요. 서린입니다. 만나서 반가워요. 오늘 가장 먼저 하고 싶은 일부터 들려주시겠어요?",
+      "transcript": "안녕하세요. 서린입니다. 만나서 반가워요. 오늘 가장 먼저 하고 싶은 일부터 들려주시겠어요?",
+      "similarity": 1.0,
+      "mp3_sha256": "9965688ec97ad379e044d0c10502e291c34aead1bf67a8f376546c846b724b67"
+    },
+    {
+      "id": "seorin-intro",
+      "duration_s": 7.86,
+      "rms": 0.057,
+      "reference": "저는 서린입니다. 회사에서는 프로젝트 일정을 맡고 있어요. 복잡한 일도 차근차근 정리하는 걸 좋아해요.",
+      "transcript": "저는 서린입니다. 회사에서는 프로젝트 일정을 맡고 있어요. 복잡한 일도 차근차근 정리하는 걸 좋아해요.",
+      "similarity": 1.0,
+      "mp3_sha256": "809241f8e722bf4af1a0c6857d8efeb5d8e4e23a22f4e62f6b6df85a3d01b660"
+    },
+    {
+      "id": "doyun-greeting",
+      "duration_s": 3.64,
+      "rms": 0.048,
+      "reference": "안녕! 난 도윤이야. 도서관에서 만나니까 반갑다.",
+      "transcript": "안녕! 난 도윤이야. 도서관에서 만나니까 반갑다.",
+      "similarity": 1.0,
+      "mp3_sha256": "e413852401b1056a992be12fbfb284add999760a2a9aee9280b87469a25dbb45"
+    },
+    {
+      "id": "doyun-intro",
+      "duration_s": 5.74,
+      "rms": 0.047,
+      "reference": "나는 고등학생 도윤이야. 어려운 수학 문제를 친구들이랑 같이 풀 때가 제일 재미있어.",
+      "transcript": "나는 고등학생 도윤이야 어려운 수학 문제를 친구들이랑 같이 풀 때가 제일 재미있어",
+      "similarity": 1.0,
+      "mp3_sha256": "9393808ae9ca6ff4761ef3df811bb512443e4e4bb609612054d31f49f2f00d7d"
+    },
+    {
+      "id": "doyun-dialogue",
+      "duration_s": 4.57,
+      "rms": 0.046,
+      "reference": "같이 문제 풀어 볼까? 나는 그림부터 그려 보면 답이 잘 보이더라.",
+      "transcript": "같이 문제 풀어볼까? 나는 그림부터 그려보면 답이 잘 보이더라.",
+      "similarity": 1.0,
+      "mp3_sha256": "10c8e4ecfaceb551cbd777737eda2accf9379bb94bd5d9429af9e798cd6b1ede"
+    },
+    {
+      "id": "jihu-greeting",
+      "duration_s": 4.2,
+      "rms": 0.052,
+      "reference": "안녕하세요, 지후예요. 오늘은 어떤 음악이 듣고 싶어요?",
+      "transcript": "안녕하세요 지후에요 오늘은 어떤 음악이 듣고 싶어요?",
+      "similarity": 0.955,
+      "mp3_sha256": "be87bfe7c171807c510dd1b66ae8de3856d1982fe9de3db7d174f611fd934faa"
+    },
+    {
+      "id": "jihu-intro",
+      "duration_s": 7.06,
+      "rms": 0.047,
+      "reference": "저는 대학생 지후예요. 학교 밴드에서 기타를 치고, 주말에는 친구들과 공연을 보러 가요.",
+      "transcript": "저는 대학생 지후예요. 학교 밴드에서 기타를 치고 주말에는 친구들과 공연을 보러 가요.",
+      "similarity": 1.0,
+      "mp3_sha256": "275019cfddaf975dab7ec215a03da5ada8da536afb5e3050bf9d2c9fe370c32b"
+    },
+    {
+      "id": "jihu-dialogue",
+      "duration_s": 4.59,
+      "rms": 0.053,
+      "reference": "요즘 어떤 음악 들어요? 저는 기타 소리가 따뜻한 노래를 자주 들어요.",
+      "transcript": "요즘 어떤 음악 들어요? 저는 기타 소리가 따뜻한 노래를 자주 들어요.",
+      "similarity": 1.0,
+      "mp3_sha256": "22e1cc4dbcf13694c218597302a0d84a58ed9634d1f32903c71973e0a98f04e6"
+    },
+    {
+      "id": "hyeonu-greeting",
+      "duration_s": 4.65,
+      "rms": 0.045,
+      "reference": "반가워요. 현우입니다. 갓 내린 커피 향이 참 좋네요.",
+      "transcript": "반가워요. 현우입니다. 갓 내린 커피 향이 참 좋네요.",
+      "similarity": 1.0,
+      "mp3_sha256": "bb48b1be954b901c620a7b65d2396bb90b160f7cc0d982e617c910b06fabba4e"
+    },
+    {
+      "id": "hyeonu-intro",
+      "duration_s": 7.44,
+      "rms": 0.048,
+      "reference": "저는 현우입니다. 회사에서 공간을 설계해요. 쉬는 날에는 작은 카페를 찾아다녀요.",
+      "transcript": "저는 현우입니다. 회사에서 공간을 설계해요. 쉬는 날에는 작은 카페를 찾아다녀요.",
+      "similarity": 1.0,
+      "mp3_sha256": "2d49fe1d856982c5e3a5e4e295a6cc96772bde2d17034fe41e02d857dc8b8afc"
+    },
+    {
+      "id": "hyeonu-dialogue",
+      "duration_s": 5.6,
+      "rms": 0.046,
+      "reference": "잠깐 커피 한잔할까요? 저는 햇빛이 드는 창가 자리를 좋아해요.",
+      "transcript": "잠깐 커피 한잔 할까요? 저는 햇빛이 드는 창가 자리를 좋아해요.",
+      "similarity": 1.0,
+      "mp3_sha256": "890b90030620e59aa2b9a1a219d843332209fe361e0cd066cdabde9f220d08f4"
+    }
+  ],
+  "live_voice_inference": [
+    {
+      "voice": "hana",
+      "frames": 94374,
+      "rate": 44100,
+      "sha256": "c639cb6dd52a7d969f2d51ff2bad0f92132f6e8b10b8d17a1aac3bdb27c7e749"
+    },
+    {
+      "voice": "seorin",
+      "frames": 104076,
+      "rate": 44100,
+      "sha256": "572972a4548ddda6d81958bc7652828f345bc63f3d33cb4ab4571df52d3e1590"
+    },
+    {
+      "voice": "isol",
+      "frames": 90405,
+      "rate": 44100,
+      "sha256": "63d1e7b47891edcb9fc5c88e9ffce718fcbf18c172f8d0d83f9d895d3d810cfa"
+    },
+    {
+      "voice": "doyun",
+      "frames": 99666,
+      "rate": 44100,
+      "sha256": "9237ce53be276c555ecffbdf8ed338e0761100317d2282158edf8b71f79a24c0"
+    },
+    {
+      "voice": "jihu",
+      "frames": 102312,
+      "rate": 44100,
+      "sha256": "d8dea4316c485580553ebdf37189b51a5fa68973da3369dec54f6a879febbe0f"
+    },
+    {
+      "voice": "hyeonu",
+      "frames": 103194,
+      "rate": 44100,
+      "sha256": "2f45d1a33f12ce58aa161bab1d451fd75a25f37a5dfcd85bf89a98bd259ff9e2"
+    }
+  ]
+}
