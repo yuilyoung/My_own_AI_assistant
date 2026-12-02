@@ -59,13 +59,15 @@ def native_click(window, js, element):
 def check_packaged_greetings(app, window, js):
     """Play the installed samples through real Qt Chromium Web Audio and the rig."""
     js("""
-        window.petShoulderY = () => {
+        window.petShoulderDrop = () => {
           const svg = document.querySelector('.pet-figure svg');
           const arm = svg.querySelector('.narration__arm');
           const torso = svg.querySelector('.narration__torso');
           const [x, y] = getComputedStyle(arm).transformOrigin.split(' ').map(parseFloat);
           const toStage = svg.getScreenCTM().inverse().multiply(torso.getScreenCTM());
-          return new DOMPoint(x, y).matrixTransform(toStage).y;
+          // Use the shoulder landmark on the original 360-unit painting as the
+          // neutral reference, independent of the previous animation frame.
+          return new DOMPoint(x, y).matrixTransform(toStage).y - y;
         };
         const nativeStart = AudioBufferSourceNode.prototype.start;
         AudioBufferSourceNode.prototype.start = function(...args) {
@@ -95,8 +97,13 @@ def check_packaged_greetings(app, window, js):
             ),
             f"loaded {character} portrait",
         )
-        resting_shoulder = js("window.petShoulderY()")
-        assert isinstance(resting_shoulder, (int, float)), character
+        gesture = js(
+            f"document.querySelector('svg[data-character={character}] [data-gesture]').dataset.gesture"
+        )
+        assert gesture == "idle", (
+            f"{character} replayed the previous reply gesture {gesture!r} on selection"
+        )
+        reduced = js("matchMedia('(prefers-reduced-motion: reduce)').matches")
         native_click(window, js, greeting)
         wait_for(
             app, lambda: js("!!window.petAudio"), f"{character} audio decoder and source start"
@@ -106,12 +113,22 @@ def check_packaged_greetings(app, window, js):
         assert js(f"""performance.getEntriesByType('resource').some(entry =>
           entry.name.startsWith(location.origin + '/assets/{character}-greeting-') &&
           new URL(entry.name).pathname.endsWith('.mp3'))"""), f"Missing local {character} MP3"
+        minimum_drop = 0.5 if reduced else 8
         wait_for(
             app,
-            lambda: js(f"""!!document.querySelector('.pet-figure [data-gesture=bow]') &&
-                  window.petShoulderY() > {resting_shoulder} + 8"""),
-            f"{character} bends the upper body while greeting",
+            lambda: (
+                js(f"""!!document.querySelector('.pet-figure svg[data-standing-bow] [data-gesture=bow]') &&
+                  window.petShoulderDrop() > {minimum_drop}""")
+            ),
+            f"{character} bows from the hip (reduced motion={reduced})",
         )
+        if reduced:
+            # The accessible greeting keeps one shallow, visibly bowed posture
+            # throughout speech. A moving deep bow must not pass this check.
+            held_drop = js("window.petShoulderDrop()")
+            QTest.qWait(180)
+            drop = js("window.petShoulderDrop()")
+            assert 0.5 < drop < 5 and abs(drop - held_drop) < 0.1, (character, held_drop, drop)
         wait_for(
             app,
             lambda: (
@@ -394,7 +411,13 @@ def main():
                 assert window.screen().availableGeometry().contains(window.frameGeometry())
 
                 check_packaged_greetings(app, window, js)
-                js("window.desktopPet.close()")
+                # Closing may destroy the web renderer before a JavaScript result
+                # can be delivered. Click the actual button and observe the window.
+                native_click(
+                    window,
+                    js,
+                    "document.querySelector('.pet-tools button[aria-label=\"펫 종료\"]')",
+                )
                 wait_for(app, lambda: not window.isVisible(), "native close action")
             finally:
                 window.close()
@@ -409,4 +432,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            summary = str(error).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::error title=Desktop pet smoke::{type(error).__name__} {summary}", flush=True)
+        raise

@@ -480,8 +480,8 @@
         "manual": "bow",
         "wave": "greeting",
         "cue": "bow",
-        "peak": 0.7602118378507761,
-        "peak_painted_mouth_height": 11.716355323791504
+        "peak": 0.7206226781198666,
+        "peak_painted_mouth_height": 11.035360336303711
       }
     },
     "2d-hana": {
@@ -510,8 +510,8 @@
         "manual": "bow",
         "wave": "greeting",
         "cue": "bow",
-        "peak": 0.7504532222591099,
-        "peak_painted_mouth_height": 15.942046165466309
+        "peak": 0.8217859333670691,
+        "peak_painted_mouth_height": 17.486190795898438
       }
     },
     "3d-isol": {
@@ -525,8 +525,8 @@
         "manual": "bow",
         "wave": "greeting",
         "cue": "bow",
-        "peak": 0.7602118378507761,
-        "peak_jaw": 0.479
+        "peak": 0.7206226781198666,
+        "peak_jaw": 0.451
       }
     },
     "3d-hana": {
@@ -555,8 +555,8 @@
         "manual": "bow",
         "wave": "greeting",
         "cue": "bow",
-        "peak": 0.8217859333670691,
-        "peak_jaw": 0.68
+        "peak": 0.5579265034335905,
+        "peak_jaw": 0.587
       }
     },
     "3d-doyun": {
@@ -585,7 +585,7 @@
         "manual": "bow",
         "wave": "greeting",
         "cue": "bow",
-        "peak": 0.7733487695149205,
+        "peak": 0.8473812618574162,
         "peak_jaw": 0.68
       }
     },
@@ -601,128 +601,128 @@
         "wave": "greeting",
         "cue": "bow",
         "peak": 0.533525347090619,
-        "peak_jaw": 0.471
+        "peak_jaw": 0.477
       }
     }
   },
   "live_frame_pacing": {
     "desktop-2d-hana": {
-      "updates": 131,
-      "mean_fps": 57.78,
-      "minimum_1s": 55,
+      "updates": 136,
+      "mean_fps": 60,
+      "minimum_1s": 60,
       "p95_ms": 16.8,
       "peak_lean": 31.0
     },
     "desktop-2d-isol": {
-      "updates": 136,
-      "mean_fps": 59.56,
-      "minimum_1s": 59,
+      "updates": 137,
+      "mean_fps": 60.0,
+      "minimum_1s": 60,
       "p95_ms": 16.8,
       "peak_lean": 34.0
     },
     "desktop-2d-seorin": {
-      "updates": 134,
-      "mean_fps": 58.68,
+      "updates": 135,
+      "mean_fps": 59.12,
       "minimum_1s": 58,
       "p95_ms": 16.8,
       "peak_lean": 33.0
     },
     "desktop-3d-hana": {
-      "updates": 137,
+      "updates": 136,
       "mean_fps": 60.0,
       "minimum_1s": 60,
       "p95_ms": 16.8,
       "peak_lean": 30.56
     },
     "desktop-3d-isol": {
-      "updates": 134,
-      "mean_fps": 59.11,
-      "minimum_1s": 58,
-      "p95_ms": 16.8,
-      "peak_lean": 31.98
-    },
-    "desktop-3d-seorin": {
       "updates": 137,
       "mean_fps": 60.0,
       "minimum_1s": 60,
       "p95_ms": 16.7,
+      "peak_lean": 31.98
+    },
+    "desktop-3d-seorin": {
+      "updates": 135,
+      "mean_fps": 59.12,
+      "minimum_1s": 58,
+      "p95_ms": 16.8,
       "peak_lean": 31.45
     },
     "desktop-3d-doyun": {
       "updates": 137,
       "mean_fps": 60.0,
       "minimum_1s": 60,
-      "p95_ms": 16.7,
+      "p95_ms": 16.8,
       "peak_lean": 30.01
     },
     "desktop-3d-jihu": {
-      "updates": 137,
-      "mean_fps": 60.0,
+      "updates": 136,
+      "mean_fps": 60,
       "minimum_1s": 60,
       "p95_ms": 16.8,
       "peak_lean": 32.53
     },
     "desktop-3d-hyeonu": {
-      "updates": 133,
-      "mean_fps": 58.67,
-      "minimum_1s": 57,
+      "updates": 136,
+      "mean_fps": 59.56,
+      "minimum_1s": 59,
       "p95_ms": 16.8,
       "peak_lean": 31.53
     },
     "mobile-2d-hana": {
-      "updates": 136,
-      "mean_fps": 59.56,
-      "minimum_1s": 59,
+      "updates": 133,
+      "mean_fps": 58.24,
+      "minimum_1s": 56,
       "p95_ms": 16.7,
       "peak_lean": 31.0
     },
     "mobile-2d-isol": {
-      "updates": 135,
-      "mean_fps": 59.12,
-      "minimum_1s": 58,
+      "updates": 136,
+      "mean_fps": 59.56,
+      "minimum_1s": 59,
       "p95_ms": 16.8,
       "peak_lean": 34.0
     },
     "mobile-2d-seorin": {
-      "updates": 133,
-      "mean_fps": 58.24,
+      "updates": 129,
+      "mean_fps": 56.47,
       "minimum_1s": 56,
       "p95_ms": 16.8,
       "peak_lean": 33.0
     },
     "mobile-3d-hana": {
-      "updates": 137,
-      "mean_fps": 60.0,
-      "minimum_1s": 60,
+      "updates": 135,
+      "mean_fps": 59.12,
+      "minimum_1s": 58,
       "p95_ms": 16.8,
       "peak_lean": 30.56
     },
     "mobile-3d-isol": {
-      "updates": 136,
-      "mean_fps": 59.57,
-      "minimum_1s": 59,
-      "p95_ms": 16.7,
-      "peak_lean": 31.98
-    },
-    "mobile-3d-seorin": {
-      "updates": 133,
-      "mean_fps": 58.67,
-      "minimum_1s": 57,
-      "p95_ms": 16.8,
-      "peak_lean": 31.45
-    },
-    "mobile-3d-doyun": {
       "updates": 137,
       "mean_fps": 60.0,
       "minimum_1s": 60,
+      "p95_ms": 16.8,
+      "peak_lean": 31.98
+    },
+    "mobile-3d-seorin": {
+      "updates": 137,
+      "mean_fps": 60.0,
+      "minimum_1s": 60,
+      "p95_ms": 16.7,
+      "peak_lean": 31.45
+    },
+    "mobile-3d-doyun": {
+      "updates": 134,
+      "mean_fps": 58.68,
+      "minimum_1s": 57,
       "p95_ms": 16.8,
       "peak_lean": 30.01
     },
     "mobile-3d-jihu": {
-      "updates": 137,
-      "mean_fps": 60.0,
-      "minimum_1s": 60,
-      "p95_ms": 16.7,
+      "updates": 128,
+      "mean_fps": 56.03,
+      "minimum_1s": 51,
+      "p95_ms": 33.3,
       "peak_lean": 32.53
     },
     "mobile-3d-hyeonu": {
@@ -767,29 +767,29 @@
       ],
       "3d-isol": [
         {
-          "audio_elapsed_s": 0.4992290249433107,
-          "app_clock": 4631,
+          "audio_elapsed_s": 0.2002721088435374,
+          "app_clock": 4104.3,
           "gesture": "greeting",
-          "level": 0.30758158212808745,
-          "lip": 0.373
+          "level": 0.3597641208391895,
+          "lip": 0.274
         },
         {
-          "audio_elapsed_s": 1.0594104308390024,
-          "app_clock": 5231,
+          "audio_elapsed_s": 1.0100680272108842,
+          "app_clock": 4904.3,
           "gesture": "greeting",
           "level": 0,
           "lip": 0
         },
         {
-          "audio_elapsed_s": 1.619591836734694,
-          "app_clock": 5830.9,
+          "audio_elapsed_s": 1.6108843537414965,
+          "app_clock": 5521,
           "gesture": "greeting",
-          "level": 0.04020363734076747,
-          "lip": 0.138
+          "level": 0.04853371242276168,
+          "lip": 0
         },
         {
           "audio_elapsed_s": 2.6006349206349206,
-          "app_clock": 6847.5,
+          "app_clock": 6504.2,
           "gesture": "greeting",
           "level": 0,
           "lip": 0
@@ -799,29 +799,29 @@
     "updated": {
       "2d-isol": [
         {
-          "audio_elapsed_s": 0.2089795918367347,
-          "app_clock": 1257.2,
+          "audio_elapsed_s": 0.21188208616780044,
+          "app_clock": 1531.1,
           "gesture": "bow",
-          "level": 0.3439404383858334,
-          "lip": 5.392431735992432
+          "level": 0.34940073240814173,
+          "lip": 5.379629135131836
         },
         {
           "audio_elapsed_s": 1.0100680272108844,
-          "app_clock": 2057.1,
+          "app_clock": 2331.1,
           "gesture": "bow",
           "level": 0,
           "lip": 0
         },
         {
-          "audio_elapsed_s": 1.607981859410431,
-          "app_clock": 2657,
+          "audio_elapsed_s": 1.6108843537414967,
+          "app_clock": 2931,
           "gesture": "bow",
-          "level": 0.04192516422240859,
-          "lip": 1.6888699531555176
+          "level": 0.04853371242276168,
+          "lip": 1.735909342765808
         },
         {
           "audio_elapsed_s": 2.609342403628118,
-          "app_clock": 3657,
+          "app_clock": 3931.1,
           "gesture": "bow",
           "level": 0,
           "lip": 0
@@ -829,29 +829,29 @@
       ],
       "3d-isol": [
         {
-          "audio_elapsed_s": 0.229297052154195,
-          "app_clock": 2985.3,
+          "audio_elapsed_s": 0.20027210884353744,
+          "app_clock": 4165.5,
           "gesture": "bow",
-          "level": 0.3798444078427002,
+          "level": 0.3204581091827427,
           "lip": 0.277
         },
         {
-          "audio_elapsed_s": 1.0187755102040816,
-          "app_clock": 3818.6,
+          "audio_elapsed_s": 1.0100680272108842,
+          "app_clock": 4982.1,
           "gesture": "bow",
           "level": 0,
           "lip": 0
         },
         {
-          "audio_elapsed_s": 1.6892517006802723,
-          "app_clock": 4485.3,
+          "audio_elapsed_s": 1.6195918367346938,
+          "app_clock": 5582.2,
           "gesture": "bow",
-          "level": 0.6385434120232417,
-          "lip": 0.118
+          "level": 0.04020363734076747,
+          "lip": 0.147
         },
         {
-          "audio_elapsed_s": 2.618049886621315,
-          "app_clock": 5535.2,
+          "audio_elapsed_s": 2.6006349206349206,
+          "app_clock": 6565.4,
           "gesture": "bow",
           "level": 0,
           "lip": 0
@@ -903,6 +903,16 @@
       "hand_outer_body_intersections": 0
     }
   },
-  "updated_windows_zip_sha256": "fc1910cdef83a7ecbee00967915f221cbd05e8052e18a6bd86d9fe931f0c90d1",
-  "updated_windows_zip_members": 136
+  "updated_windows_zip_sha256": "096e12b62f9e16987d4fa587e346bb2a327e098af57cc4ee35326e8cba3ba46a",
+  "updated_windows_zip_members": 136,
+  "pet_release_recheck": {
+    "previous_windows_zip_sha256": "fc1910cdef83a7ecbee00967915f221cbd05e8052e18a6bd86d9fe931f0c90d1",
+    "geometry_samples_verified": 910,
+    "identical_archive_members": 131,
+    "unchanged_clips_models_and_art": {
+      ".glb": 6,
+      ".mp3": 18,
+      ".webp": 102
+    }
+  }
 }
