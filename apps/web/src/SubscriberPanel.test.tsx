@@ -20,7 +20,7 @@ it("opens private history only after buyer authentication and clears it on disco
       return Response.json({
         active: true,
         expires: new Date(Date.now() + 60_000).toISOString(),
-        service: "cloud",
+        service: "claude",
         dialogue_available: true,
         speech_available: true,
       });
@@ -49,6 +49,11 @@ it("opens private history only after buyer authentication and clears it on disco
   await user.click(screen.getByText("월 이용권 · 확장 대화"));
   await user.type(screen.getByLabelText("구매자 이용권 키"), key);
   await user.click(screen.getByRole("button", { name: "이용권 연결" }));
+  expect(
+    await screen.findByText(
+      /최근 대화 기록이 Claude Code를 통해 Anthropic으로 전송/,
+    ),
+  ).toBeTruthy();
   await user.selectOptions(
     await screen.findByLabelText("대화 스타일"),
     "bright",

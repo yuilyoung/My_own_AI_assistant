@@ -75,25 +75,54 @@ def subscriber_routes(db: Subscriptions, services: Services):
         if not current or current["expires"] <= time.time():
             raise HTTPException(403, "이용 권한이 종료되었습니다.")
 
-    active_buyers: set[str] = set()
+    active_buyers: dict[str, asyncio.Event] = {}
 
-    async def generating(request: Request, scope=Depends(scope_for_buyer)):
-        buyer = scope[0]
+    async def generating(request: Request, buyer: str, operation):
+        previous = active_buyers.get(buyer)
+        if previous:
+            # A replacement request can arrive while the aborted connection
+            # is releasing its slot. Give that cleanup a bounded head start.
+            try:
+                await asyncio.wait_for(previous.wait(), 0.1)
+            except TimeoutError:
+                pass
         if buyer in active_buyers or len(active_buyers) >= 4:
             raise HTTPException(429, "이전 대화 또는 음성 생성이 끝난 뒤 다시 시도해 주세요.")
-        active_buyers.add(buyer)
-        try:
+        released = active_buyers[buyer] = asyncio.Event()
+
+        async def infer():
             try:
                 await asyncio.wait_for(runtime.engine.inference.acquire(), runtime.engine.timeout)
             except TimeoutError as exc:
                 raise HTTPException(503, "대화 모델이 사용 중입니다.") from exc
             try:
                 still_active(request)
-                yield scope
+                return await operation()
             finally:
                 runtime.engine.inference.release()
+
+        async def disconnected():
+            # FastAPI has already parsed the POST body. Speech GETs have no
+            # request payload; their first ASGI message may still be http.request.
+            while (await request.receive())["type"] != "http.disconnect":
+                pass
+
+        watcher = asyncio.create_task(disconnected())
+        job = asyncio.create_task(infer())
+        try:
+            done, _ = await asyncio.wait((watcher, job), return_when=asyncio.FIRST_COMPLETED)
+            if watcher in done:
+                watcher.result()
+                raise HTTPException(499, "클라이언트가 연결을 종료했습니다.")
+            return job.result()
         finally:
-            active_buyers.remove(buyer)
+            watcher.cancel()
+            job.cancel()
+            try:
+                await asyncio.gather(job, watcher, return_exceptions=True)
+            finally:
+                del active_buyers[buyer]
+                released.set()
 
     @router.get("/me")
     def membership(request: Request):
@@ -111,7 +140,10 @@ def subscriber_routes(db: Subscriptions, services: Services):
         return db.history(scope, 40)
 
     @router.post("/dialogue/{mode}/{character}")
-    async def chat(request: Request, body: PaidTurn, scope=Depends(generating)):
+    async def chat(request: Request, body: PaidTurn, scope=Depends(scope_for_buyer)):
+        return await generating(request, scope[0], lambda: answer(request, body, scope))
+
+    async def answer(request: Request, body: PaidTurn, scope):
         key = str(body.request_id)
         existing = db.exchange(scope, key)
         if existing:
@@ -153,7 +185,10 @@ def subscriber_routes(db: Subscriptions, services: Services):
         return db.exchange(scope, key)
 
     @router.get("/dialogue/{mode}/{character}/{request_id}/speech")
-    async def speech(request: Request, request_id: UUID, scope=Depends(generating)):
+    async def speech(request: Request, request_id: UUID, scope=Depends(scope_for_buyer)):
+        return await generating(request, scope[0], lambda: synthesize(request, request_id, scope))
+
+    async def synthesize(request: Request, request_id: UUID, scope):
         item = db.exchange(scope, str(request_id))
         if not item:
             raise HTTPException(404, "대화를 찾을 수 없습니다.")

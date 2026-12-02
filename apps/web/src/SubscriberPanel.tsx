@@ -319,6 +319,12 @@ function SubscriberConversation({
               )}
               {membership.dialogue_available ? (
                 <form onSubmit={submit}>
+                  {membership.service === "claude" && (
+                    <p>
+                      보낸 메시지와 최근 대화 기록이 Claude Code를 통해
+                      Anthropic으로 전송됩니다.
+                    </p>
+                  )}
                   {membership.service === "cloud" && (
                     <p>
                       보낸 메시지와 최근 대화가 연결된 클라우드 AI에서
