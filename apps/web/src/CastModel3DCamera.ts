@@ -27,7 +27,7 @@ export function createPortraitCamera(canvas: HTMLCanvasElement) {
     const halfHeight = bodyHeight
       ? bodyHeight *
         (close ? 0.17 : 0.56) *
-        Math.max(1, (close ? 0.78 : 0.58) / camera.aspect)
+        Math.max(1, (close ? 0.78 : 0.8) / camera.aspect)
       : Math.max(0.68, (0.67 + 0.45 * room) / camera.aspect);
     const eyeLine = bodyHeight
       ? bodyHeight * (close ? 0.88 : 0.5)

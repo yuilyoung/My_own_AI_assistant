@@ -65,10 +65,6 @@
   aspect-ratio: 4 / 5;
   background: linear-gradient(#e4e0db 2%, #eeeae5 56%, #d8d0c7);
 }
-.cast-model-view--full-body:not(.cast-model-view--close) canvas {
-  width: 82%;
-  inset-inline: 9%;
-}
 .cast-model-view--full-body .cast-model-view__scenery {
   transform-origin: 50% 45%;
   filter: blur(1.4px);
