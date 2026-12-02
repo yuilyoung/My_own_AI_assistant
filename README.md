@@ -1,5 +1,7 @@
 # 전신 캐릭터의 Blender 원본
 
+인사 동작을 수정하려면 [새 허리 숙여 인사의 Blender·GLB 동작 원본](creator/standing-greeting-actions.zip)을 받으세요. 여섯 인물의 시작 자세, 허리를 숙이고 돌아오는 관절 키를 Blender에서 열 수 있습니다. [실제 앱에서 비교한 인사](https://github.com/yuilyoung/My_own_AI_assistant/blob/main/docs/design/standing-greeting-verification.md)
+
 하나·이솔·서린·도윤·지후·현우의 모델, 모션과 비교 화면을 담았다. 앱에서 쓰는 전신 GLB는 [앱 소스](https://github.com/yuilyoung/My_own_AI_assistant/tree/main/apps/web/src/models3d)에 있다.
 
 | 작업 | 열 파일 |
