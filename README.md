@@ -8,6 +8,9 @@
 | 초당 30개 자세로 만든 동작과 골격 편집 | [편집용 모션 파일](creator/cast-editable-motion.zip) |
 | 사진과 소스 메시부터 다시 만들기 | [제작 설명](creator/README.md)과 같은 폴더의 공통·ICT·인물별 제작 입력 ZIP |
 | 한국어 대화 장면과 전신 동작 보기 | [인물별 30fps 영상](motion) |
+| 앱에서 보이는 여섯 전신 모델 | [실제 브라우저 화면](comparison/fullbody-app.webp) |
+| 실제 화면 표시 속도와 1초 최소 프레임 | [데스크톱·모바일 72개 측정 결과](comparison/frame-pacing) |
+| 정수리·손끝·신발이 화면에 들어오는 범위 | [전신 구도 검증](comparison/full-figure-framing.md) |
 | 생성 기준 사진과 렌더링 비교 | [여섯 명 전신 비교](comparison/native-six-reference-comparison.webp) |
 
 각 파일의 GitHub 보기 화면에서 **Download raw file**을 선택하면 ZIP과 동영상을 내려받을 수 있다.

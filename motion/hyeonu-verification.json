@@ -1,0 +1,57 @@
+{
+  "h264_video_sha256": "0c818d335680d1c66dd03b0eeec00c50650bd6d9d73b76ec5f6dfbd764372aaa",
+  "source_glb_sha256": "5f8afc646241e4842b2a60fa15e98142c6bf0a492665339b2f66bf8f10ed96f5",
+  "source_dialogue": "hyeonu-dialogue.mp3",
+  "engine": "Three.js r180 software WebGL, offline fixed-time evaluation of original GLB, two simultaneous views",
+  "size": [
+    660,
+    540
+  ],
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "audio_sample_rate": 48000,
+  "video_seconds": 3.066667,
+  "audio_seconds": 3.066,
+  "fps": 30,
+  "decoded_frames": 92,
+  "unique_decoded_frames": 92,
+  "max_pts_error_seconds": 3.3e-07,
+  "max_between_frame_head_turn_degrees": 0.99816,
+  "maximum_head_direction_difference_degrees": 29.075,
+  "jaw_range": [
+    0.0,
+    0.4336
+  ],
+  "correlation_speech_rms_jaw_open": 0.9749,
+  "standing_height_m": 1.8411105462003343,
+  "ankle_anchor_error_m": 8.682255638420099e-07,
+  "animated_hand_travel_m": 0.2916062712848103,
+  "rendered_shoe_floor_y_range_m": [
+    8.606885953880919e-05,
+    8.644480512173289e-05
+  ],
+  "motion_clip_tracks": 50,
+  "facial_timing": "Project Korean Zipformer syllable intervals, energy gate, weighted vowels",
+  "adjacent_pixel_difference_0_to_255": {
+    "whole": {
+      "median": 0.53674,
+      "p95": 0.79067,
+      "max": 0.83013
+    },
+    "fixed_background": {
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "face": {
+      "median": 2.39641,
+      "p95": 3.16967,
+      "max": 3.97427
+    },
+    "body": {
+      "median": 1.03918,
+      "p95": 1.32909,
+      "max": 1.5967
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "h264_video_sha256": "fccc412851109c49575befe46adc0afbc4f7c5c39d3482066be1b01fe51587ae",
+  "source_glb_sha256": "490e61843d33f783be676792b17c01547ad587baa1304492bbbdfe238bcf83f3",
+  "source_dialogue": "isol-dialogue.mp3",
+  "engine": "Three.js r180 software WebGL, offline fixed-time evaluation of original GLB, two simultaneous views",
+  "size": [
+    880,
+    720
+  ],
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "audio_sample_rate": 48000,
+  "video_seconds": 4.933333,
+  "audio_seconds": 4.933,
+  "fps": 30,
+  "decoded_frames": 148,
+  "unique_decoded_frames": 148,
+  "max_pts_error_seconds": 3.3e-07,
+  "max_between_frame_head_turn_degrees": 0.71357,
+  "maximum_head_direction_difference_degrees": 33.521,
+  "jaw_range": [
+    0.0,
+    0.415224
+  ],
+  "correlation_speech_rms_jaw_open": 0.9447,
+  "standing_height_m": 1.6820557235867788,
+  "ankle_anchor_error_m": 1.8839990442316218e-06,
+  "animated_hand_travel_m": 0.3256063348219632,
+  "rendered_shoe_floor_y_range_m": [
+    8.586848818976034e-05,
+    8.628915425178321e-05
+  ],
+  "motion_clip_tracks": 50,
+  "facial_timing": "Hand-timed Korean syllables, waveform energy and vowel rounding",
+  "adjacent_pixel_difference_0_to_255": {
+    "whole": {
+      "median": 0.33458,
+      "p95": 0.48634,
+      "max": 0.56942
+    },
+    "fixed_background": {
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "face": {
+      "median": 1.60767,
+      "p95": 2.31881,
+      "max": 3.17563
+    },
+    "body": {
+      "median": 0.80492,
+      "p95": 1.21453,
+      "max": 1.30592
+    }
+  }
+}

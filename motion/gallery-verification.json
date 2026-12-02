@@ -1,0 +1,31 @@
+{
+  "environment": "local HTTP, Chromium",
+  "six_posters_decoded": true,
+  "no_script_errors": true,
+  "clicked_and_played_seconds": [
+    [
+      "hana",
+      2.4
+    ],
+    [
+      "isol",
+      4.933333
+    ],
+    [
+      "seorin",
+      2.666667
+    ],
+    [
+      "doyun",
+      2.466667
+    ],
+    [
+      "jihu",
+      2.533333
+    ],
+    [
+      "hyeonu",
+      3.066667
+    ]
+  ]
+}

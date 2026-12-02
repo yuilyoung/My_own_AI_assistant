@@ -1,0 +1,56 @@
+[
+  {
+    "actor": "doyun",
+    "source_file": "doyun-dialogue.mp3",
+    "source_sha256": "10c8e4ecfaceb551cbd777737eda2accf9379bb94bd5d9429af9e798cd6b1ede",
+    "seconds_compared": 1.55,
+    "encoded_waveform_correlation": 0.99999,
+    "sample_offset_from_expected": 0,
+    "comparison_samplerate_hz": 16000
+  },
+  {
+    "actor": "hana",
+    "source_file": "hana-dialogue.mp3",
+    "source_sha256": "b43ad35fef3e2af8637f397ac62b6825a6724cadefbcec8f207f26f931a11052",
+    "seconds_compared": 1.49,
+    "encoded_waveform_correlation": 0.99999,
+    "sample_offset_from_expected": 0,
+    "comparison_samplerate_hz": 16000
+  },
+  {
+    "actor": "hyeonu",
+    "source_file": "hyeonu-dialogue.mp3",
+    "source_sha256": "890b90030620e59aa2b9a1a219d843332209fe361e0cd066cdabde9f220d08f4",
+    "seconds_compared": 2.14,
+    "encoded_waveform_correlation": 0.99998,
+    "sample_offset_from_expected": 0,
+    "comparison_samplerate_hz": 16000
+  },
+  {
+    "actor": "isol",
+    "source_file": "isol-dialogue.mp3",
+    "source_sha256": "134231f3e7ee469d553ab2d9767b337e2d8a21772bec1a9d4958aa1db14138fc",
+    "seconds_compared": 4.02,
+    "encoded_waveform_correlation": 0.99999,
+    "sample_offset_from_expected": 0,
+    "comparison_samplerate_hz": 16000
+  },
+  {
+    "actor": "jihu",
+    "source_file": "jihu-dialogue.mp3",
+    "source_sha256": "22e1cc4dbcf13694c218597302a0d84a58ed9634d1f32903c71973e0a98f04e6",
+    "seconds_compared": 1.62,
+    "encoded_waveform_correlation": 0.99998,
+    "sample_offset_from_expected": 0,
+    "comparison_samplerate_hz": 16000
+  },
+  {
+    "actor": "seorin",
+    "source_file": "seorin-dialogue.mp3",
+    "source_sha256": "c67472e83af7bfd4215ec6a63419c3e9657497ebd21b2a8a0eef8efb5c687788",
+    "seconds_compared": 1.75,
+    "encoded_waveform_correlation": 0.99999,
+    "sample_offset_from_expected": 0,
+    "comparison_samplerate_hz": 16000
+  }
+]

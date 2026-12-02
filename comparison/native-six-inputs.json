@@ -1,0 +1,86 @@
+{
+  "hana": {
+    "model_sha256": "71aee30538e48b44e958aa02e6dd0cf915e9dd898e38b0b205b23b81db02fc27",
+    "render_sha256": "860a3c59eb2ee0af5468ff908c9b8a8a2c80c3c9cea6c1ffc293559f2a59514f",
+    "target_sha256": "0be7724ea3ad870edd5a11d96aa20ce59d5ae5efdc34a13bbc5ec72bb23c61f6",
+    "from_render": "rendered/hana/full-front.png",
+    "from_target": "people/hana/body-reference.png",
+    "blend_or_glb_newer_than_image": false,
+    "original_rgba_crop": [
+      71,
+      19,
+      339,
+      691
+    ]
+  },
+  "isol": {
+    "model_sha256": "490e61843d33f783be676792b17c01547ad587baa1304492bbbdfe238bcf83f3",
+    "render_sha256": "934cbf340f46999f6ab98313f503e824fcff5620c040bb38aac149277cf78f28",
+    "target_sha256": "2905c0e68626e8bfcd6d66e3f3d21d6e4d26bad2479e9de9b55629696ee35f02",
+    "from_render": "rendered/isol/full-front.png",
+    "from_target": "people/isol/body-reference.png",
+    "blend_or_glb_newer_than_image": false,
+    "original_rgba_crop": [
+      101,
+      19,
+      479,
+      940
+    ]
+  },
+  "seorin": {
+    "model_sha256": "eed82800b51efb2d57ea2e16165a09f68b35937979ff7f77158973a7fec2184f",
+    "render_sha256": "4cf88f6889811092cb261704852dd174f403ecea74b78a346ada2f573c89f7f5",
+    "target_sha256": "06851a4dd4ae451a7ef4531a444c9821c55a1549a364afa113e9ec5b358bb5e0",
+    "from_render": "rendered/seorin/full-front.png",
+    "from_target": "people/seorin/body-reference.png",
+    "blend_or_glb_newer_than_image": false,
+    "original_rgba_crop": [
+      65,
+      18,
+      345,
+      691
+    ]
+  },
+  "doyun": {
+    "model_sha256": "c1bafa905570751167f9401295848cf28a11d0999230f38ea544f6c0dbcaa61f",
+    "render_sha256": "40a04a86be6c4e1208ca44f4e4abb9c193116d7333e9c4f0e218fb29ef79af64",
+    "target_sha256": "660232bdbc3bc349be01b8c6520c8dd5bd36aa0ec8eb609cd63fea21ac316126",
+    "from_render": "rendered/doyun/full-front.png",
+    "from_target": "people/doyun/body-reference.png",
+    "blend_or_glb_newer_than_image": false,
+    "original_rgba_crop": [
+      58,
+      17,
+      352,
+      691
+    ]
+  },
+  "jihu": {
+    "model_sha256": "6bfd3f763ac17c8c755cee1f6dca2bd62da2b3c57da924b543b728c307cd1ccd",
+    "render_sha256": "3c7d2b907f957b9dae085c1f07797962ab470ec667579877c0dec82580f38f79",
+    "target_sha256": "f037be742439127f648afcd88934cf31eb56523d8218976dec33b339e6970a9f",
+    "from_render": "rendered/jihu/full-front.png",
+    "from_target": "people/jihu/body-reference.png",
+    "blend_or_glb_newer_than_image": false,
+    "original_rgba_crop": [
+      53,
+      13,
+      357,
+      691
+    ]
+  },
+  "hyeonu": {
+    "model_sha256": "5f8afc646241e4842b2a60fa15e98142c6bf0a492665339b2f66bf8f10ed96f5",
+    "render_sha256": "c2791fe8a4df7bd081edcb5584366146ccc8b4a9dd35fe83b74bf39f123f75ae",
+    "target_sha256": "69e63b7e4bea0a7a50db2f7465ec23745f4638e2921a948b2b78422f4a8f2c67",
+    "from_render": "rendered/hyeonu/full-front.png",
+    "from_target": "people/hyeonu/body-reference.png",
+    "blend_or_glb_newer_than_image": false,
+    "original_rgba_crop": [
+      51,
+      14,
+      359,
+      691
+    ]
+  }
+}

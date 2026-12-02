@@ -1,0 +1,50 @@
+[
+  {
+    "actor": "hana",
+    "fps": 30,
+    "frames": 72,
+    "video_seconds": 2.4,
+    "source_sha256": "71aee30538e48b44e958aa02e6dd0cf915e9dd898e38b0b205b23b81db02fc27",
+    "mp4_sha256": "b2ded106021fe4fd4a9208dd833d11d1dd9fae214c3cfc303bbc6cc8ee83dc2f"
+  },
+  {
+    "actor": "isol",
+    "fps": 30,
+    "frames": 148,
+    "video_seconds": 4.933333,
+    "source_sha256": "490e61843d33f783be676792b17c01547ad587baa1304492bbbdfe238bcf83f3",
+    "mp4_sha256": "fccc412851109c49575befe46adc0afbc4f7c5c39d3482066be1b01fe51587ae"
+  },
+  {
+    "actor": "seorin",
+    "fps": 30,
+    "frames": 80,
+    "video_seconds": 2.666667,
+    "source_sha256": "eed82800b51efb2d57ea2e16165a09f68b35937979ff7f77158973a7fec2184f",
+    "mp4_sha256": "e52f3056c5d61c7104ae77232d351544421a74a1b08683cfb061ca7b2932a1c4"
+  },
+  {
+    "actor": "doyun",
+    "fps": 30,
+    "frames": 74,
+    "video_seconds": 2.466667,
+    "source_sha256": "c1bafa905570751167f9401295848cf28a11d0999230f38ea544f6c0dbcaa61f",
+    "mp4_sha256": "87b8ad1927b82a54139b1f11ebe39e5ffbe869a1230d5f6f6b5f3a37e5340943"
+  },
+  {
+    "actor": "jihu",
+    "fps": 30,
+    "frames": 76,
+    "video_seconds": 2.533333,
+    "source_sha256": "6bfd3f763ac17c8c755cee1f6dca2bd62da2b3c57da924b543b728c307cd1ccd",
+    "mp4_sha256": "1cf3816176a49d02372241119ec522e7466d6d383596d06fa49b6b7a96b2a287"
+  },
+  {
+    "actor": "hyeonu",
+    "fps": 30,
+    "frames": 92,
+    "video_seconds": 3.066667,
+    "source_sha256": "5f8afc646241e4842b2a60fa15e98142c6bf0a492665339b2f66bf8f10ed96f5",
+    "mp4_sha256": "0c818d335680d1c66dd03b0eeec00c50650bd6d9d73b76ec5f6dfbd764372aaa"
+  }
+]

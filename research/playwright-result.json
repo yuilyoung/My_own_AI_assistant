@@ -1,0 +1,26 @@
+[
+  {
+    "device": "desktop",
+    "responses": [],
+    "failed": [
+      {
+        "origin": "mirror-apps.com",
+        "reason": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    ],
+    "navigation_error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://mirror-apps.com/",
+    "url": "about:blank"
+  },
+  {
+    "device": "mobile",
+    "responses": [],
+    "failed": [
+      {
+        "origin": "mirror-apps.com",
+        "reason": "net::ERR_TUNNEL_CONNECTION_FAILED"
+      }
+    ],
+    "navigation_error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://mirror-apps.com/",
+    "url": "about:blank"
+  }
+]

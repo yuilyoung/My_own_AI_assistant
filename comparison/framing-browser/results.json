@@ -1,0 +1,197 @@
+{
+  "windows_zip_sha256": "44e6ba0dcb4fc105a7ec1511d2f73109790170403c2dd49ae1ced7a20f7205c7",
+  "samples": [
+    {
+      "cue": "greeting",
+      "ms": 1188,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        495,
+        619
+      ],
+      "pixel_bbox": [
+        20,
+        13,
+        157,
+        264
+      ],
+      "actor_pixels": 12384,
+      "yaw": "3.0",
+      "arm": "0.642",
+      "device": "desktop",
+      "actor": "jihu",
+      "image": "desktop-jihu-greeting.png"
+    },
+    {
+      "cue": "point",
+      "ms": 1197,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        495,
+        619
+      ],
+      "pixel_bbox": [
+        7,
+        18,
+        139,
+        262
+      ],
+      "actor_pixels": 11591,
+      "yaw": "136.0",
+      "arm": "0.416",
+      "device": "desktop",
+      "actor": "jihu",
+      "image": "desktop-jihu-point.png"
+    },
+    {
+      "cue": "greeting",
+      "ms": 1164,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        495,
+        619
+      ],
+      "pixel_bbox": [
+        21,
+        13,
+        158,
+        264
+      ],
+      "actor_pixels": 12461,
+      "yaw": "3.0",
+      "arm": "0.636",
+      "device": "desktop",
+      "actor": "hyeonu",
+      "image": "desktop-hyeonu-greeting.png"
+    },
+    {
+      "cue": "point",
+      "ms": 1169,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        495,
+        619
+      ],
+      "pixel_bbox": [
+        6,
+        18,
+        140,
+        263
+      ],
+      "actor_pixels": 11625,
+      "yaw": "136.0",
+      "arm": "0.416",
+      "device": "desktop",
+      "actor": "hyeonu",
+      "image": "desktop-hyeonu-point.png"
+    },
+    {
+      "cue": "greeting",
+      "ms": 1236,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        354,
+        443
+      ],
+      "pixel_bbox": [
+        20,
+        13,
+        156,
+        264
+      ],
+      "actor_pixels": 12311,
+      "yaw": "3.0",
+      "arm": "0.642",
+      "device": "mobile",
+      "actor": "jihu",
+      "image": "mobile-jihu-greeting.png"
+    },
+    {
+      "cue": "point",
+      "ms": 1213,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        354,
+        443
+      ],
+      "pixel_bbox": [
+        7,
+        18,
+        139,
+        262
+      ],
+      "actor_pixels": 11530,
+      "yaw": "136.0",
+      "arm": "0.416",
+      "device": "mobile",
+      "actor": "jihu",
+      "image": "mobile-jihu-point.png"
+    },
+    {
+      "cue": "greeting",
+      "ms": 1162,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        354,
+        443
+      ],
+      "pixel_bbox": [
+        22,
+        13,
+        157,
+        264
+      ],
+      "actor_pixels": 12390,
+      "yaw": "3.0",
+      "arm": "0.625",
+      "device": "mobile",
+      "actor": "hyeonu",
+      "image": "mobile-hyeonu-greeting.png"
+    },
+    {
+      "cue": "point",
+      "ms": 1168,
+      "render_buffer": [
+        217,
+        272
+      ],
+      "css_bounds": [
+        354,
+        443
+      ],
+      "pixel_bbox": [
+        6,
+        18,
+        140,
+        263
+      ],
+      "actor_pixels": 11588,
+      "yaw": "136.0",
+      "arm": "0.416",
+      "device": "mobile",
+      "actor": "hyeonu",
+      "image": "mobile-hyeonu-point.png"
+    }
+  ]
+}

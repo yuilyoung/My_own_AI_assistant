@@ -1,0 +1,38 @@
+{
+  "hana": {
+    "crop_pixels": 10687,
+    "warm_pixels": 0,
+    "warm_pct": 0.0,
+    "source_render_sha": "860a3c59eb2ee0af5468ff908c9b8a8a2c80c3c9cea6c1ffc293559f2a59514f"
+  },
+  "doyun": {
+    "crop_pixels": 10673,
+    "warm_pixels": 0,
+    "warm_pct": 0.0,
+    "source_render_sha": "40a04a86be6c4e1208ca44f4e4abb9c193116d7333e9c4f0e218fb29ef79af64"
+  },
+  "seorin": {
+    "crop_pixels": 11122,
+    "warm_pixels": 0,
+    "warm_pct": 0.0,
+    "source_render_sha": "4cf88f6889811092cb261704852dd174f403ecea74b78a346ada2f573c89f7f5"
+  },
+  "jihu": {
+    "crop_pixels": 11145,
+    "warm_pixels": 0,
+    "warm_pct": 0.0,
+    "source_render_sha": "3c7d2b907f957b9dae085c1f07797962ab470ec667579877c0dec82580f38f79"
+  },
+  "hyeonu": {
+    "crop_pixels": 11408,
+    "warm_pixels": 0,
+    "warm_pct": 0.0,
+    "source_render_sha": "c2791fe8a4df7bd081edcb5584366146ccc8b4a9dd35fe83b74bf39f123f75ae"
+  },
+  "isol": {
+    "crop_pixels": 20719,
+    "warm_pixels": 0,
+    "warm_pct": 0.0,
+    "source_render_sha": "934cbf340f46999f6ab98313f503e824fcff5620c040bb38aac149277cf78f28"
+  }
+}

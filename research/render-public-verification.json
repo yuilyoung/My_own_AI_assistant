@@ -1,0 +1,13 @@
+{
+  "url": "https://my-own-ai-assistant.onrender.com/",
+  "expected_entry": "/assets/index-F_GOorSC.js",
+  "documents": [],
+  "error": "Page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://my-own-ai-assistant.onrender.com/",
+  "checked_at": "2026-12-02T12:04:09+00:00",
+  "deploy_branch": "deploy/render-web",
+  "branch_commit": "558824251f629ba30da9181f501ff47d1833923c",
+  "main_commit": "8a51e730b42fa84aada1ed7f8e04d393c38c2ce0",
+  "github_reported_deployment_ids": [],
+  "provider_status_contexts": [],
+  "result": "Public-site version unverified; the configured environment proxy refused the connection in both ordinary and approved browser runs."
+}
