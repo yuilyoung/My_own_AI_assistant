@@ -1,7 +1,8 @@
 name: Local engine tests
 on: [push, pull_request]
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  # The pushed head and the PR merge ref can contain different trees.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 permissions:
   contents: read
