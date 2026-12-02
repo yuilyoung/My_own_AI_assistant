@@ -12,6 +12,7 @@ export const expressionLabels = {
 export const motionLabels = {
   idle: "대기",
   nod: "끄덕임",
+  bow: "고개 숙여 인사",
   greeting: "인사",
   tilt: "고개 기울임",
   point: "가리키기",
