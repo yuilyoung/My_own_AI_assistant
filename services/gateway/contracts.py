@@ -3,7 +3,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-Voice = Literal["hana", "seorin", "isol"]
+Voice = Literal["hana", "seorin", "isol", "doyun", "jihu", "hyeonu"]
+TEEN_VOICES: frozenset[Voice] = frozenset({"hana", "doyun"})
 Mode = Literal["assistant", "companion"]
 Service = Literal["demo", "local", "cloud", "claude"]
 Emotion = Literal["neutral", "happy", "concerned", "surprised", "curious", "thoughtful"]

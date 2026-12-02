@@ -15,7 +15,7 @@ PORT = 8767
 
 
 class VoiceInput(TextInput):
-    voice: Literal["hana", "seorin", "isol"] = "seorin"
+    voice: Literal["hana", "seorin", "isol", "doyun", "jihu", "hyeonu"] = "seorin"
 
 
 class VoiceProfile(NamedTuple):
@@ -47,6 +47,29 @@ VOICE_PROFILES = {
         register=1.025,
         pause_seconds=0.24,
         exclamation_rate=1.03,
+    ),
+    "doyun": VoiceProfile(
+        speaker=8,
+        speech_rate=1.08,
+        question_rate=1.035,
+        register=1.025,
+        pause_seconds=0.18,
+        exclamation_rate=1.105,
+    ),
+    "jihu": VoiceProfile(
+        speaker=5,
+        speech_rate=1.035,
+        question_rate=0.995,
+        register=1.0,
+        pause_seconds=0.24,
+        exclamation_rate=1.055,
+    ),
+    "hyeonu": VoiceProfile(
+        speaker=9,
+        speech_rate=0.985,
+        question_rate=0.945,
+        register=0.99,
+        pause_seconds=0.32,
     ),
 }
 MODEL_FILES = {
@@ -106,6 +129,8 @@ def load_synthesizer(directory: Path, *, seed: int | None = None):
     def synthesize(text, voice):
         config = sherpa_onnx.GenerationConfig()
         profile = VOICE_PROFILES[voice]
+        if profile.speaker >= model.num_speakers:
+            raise ValueError(f"Installed Supertonic model has no speaker for {voice}")
         config.sid = profile.speaker
         config.speed = _speech_rate(text, profile)
         config.num_steps = 24
