@@ -111,18 +111,38 @@ function disposeModel(model: Group) {
   for (const skeleton of skeletons) skeleton.dispose();
 }
 
-export function createCastStage(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  const gl = renderer.getContext();
+function softwareGL(gl: WebGLRenderingContext | WebGL2RenderingContext) {
   const info = gl.getExtension("WEBGL_debug_renderer_info");
-  let compact =
+  return (
     !!info &&
     /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
       String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)),
-    );
+    )
+  );
+}
+
+let rasterizedOnCpu: boolean | undefined;
+function supportsHardwareAntialiasing() {
+  if (rasterizedOnCpu === undefined) {
+    // Multisampling is immutable once the real canvas has a context.
+    const probe = document.createElement("canvas").getContext("webgl2");
+    rasterizedOnCpu = !probe || softwareGL(probe);
+    probe?.getExtension("WEBGL_lose_context")?.loseContext();
+  }
+  return !rasterizedOnCpu;
+}
+
+export function createCastStage(canvas: HTMLCanvasElement) {
+  const renderer = new WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: supportsHardwareAntialiasing(),
+  });
+  let compact = softwareGL(renderer.getContext());
   let compactPixels = 288;
   let samples = 0;
   let lateFrames = 0;
+  let frameWindowMs = 0;
   let comfortableFrames = 0;
   let lastResolutionChange = 0;
   renderer.setClearColor(0x000000, 0);
@@ -276,11 +296,12 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     if (previousTime && model && !still) {
       samples++;
       const frameMs = time - previousTime;
-      if (bodyHeight && compact && compactPixels < 420 && frameMs < 22)
+      frameWindowMs += frameMs;
+      if (bodyHeight && compact && compactPixels < 384 && frameMs < 22)
         comfortableFrames++;
       else comfortableFrames = 0;
       if (comfortableFrames >= 90 && time - lastResolutionChange > 8000) {
-        compactPixels = 420;
+        compactPixels = 384;
         comfortableFrames = 0;
         lastResolutionChange = time;
         resize();
@@ -289,8 +310,9 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       if (frameMs > (1000 / gestureFrameRate) * 1.08) lateFrames++;
       if (samples >= 15) {
         if (
-          lateFrames >= 5 &&
-          (!compact || compactPixels > (bodyHeight ? 320 : 232))
+          (lateFrames >= 5 ||
+            (compact && bodyHeight > 0 && frameWindowMs / samples > 28)) &&
+          (!compact || compactPixels > (bodyHeight ? 272 : 232))
         ) {
           if (!compact) {
             compact = true;
@@ -300,12 +322,17 @@ export function createCastStage(canvas: HTMLCanvasElement) {
             applyDiffuseLighting(active);
             void simplify(active, () => model === active && !disposed);
           } else {
-            compactPixels = bodyHeight ? 320 : 232;
+            compactPixels = bodyHeight
+              ? compactPixels > 312
+                ? 312
+                : 272
+              : 232;
           }
           lastResolutionChange = time;
           resize();
         }
         samples = 0;
+        frameWindowMs = 0;
         lateFrames = 0;
       }
     }
@@ -317,6 +344,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     previousTime = 0;
     comfortableFrames = 0;
     samples = 0;
+    frameWindowMs = 0;
     lateFrames = 0;
     if (visible && !document.hidden && model && !disposed) {
       request = requestAnimationFrame(animate);
@@ -328,7 +356,10 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     portrait.resize(width / height);
     const dpr = window.devicePixelRatio || 1;
     const pixelRatio = compact
-      ? Math.min(dpr, (still ? 800 : compactPixels) / Math.max(width, height))
+      ? Math.min(
+          still ? Math.max(dpr, 1.5) : dpr,
+          (still ? 900 : compactPixels) / Math.max(width, height),
+        )
       : Math.max(1.25, Math.min(dpr, 1.6));
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
@@ -398,7 +429,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
         signal.throwIfAborted();
         if (disposed) throw new Error("3D scene disposed");
         bodyHeight = Number(next.userData.companionHeight) || 0;
-        compactPixels = bodyHeight ? 420 : 288;
+        compactPixels = bodyHeight ? 384 : 288;
         pose = bodyHeight
           ? bindFullBodyRig(next, gltf.animations, movementStyle[character])
           : bindCastRig(next, character);
