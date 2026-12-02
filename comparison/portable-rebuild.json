@@ -1,0 +1,8 @@
+{
+  "actor": "isol",
+  "source_zip_extracted_to_new_isolated_directory": true,
+  "repository_unavailable": true,
+  "actual_meshes_compared": 43,
+  "maximum_local_position_distance_m": 2.385349660155493e-07,
+  "editable_scene_native_pack_verification": "27 images, 51 bones, 18 expressions, scene 30fps"
+}
