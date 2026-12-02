@@ -1,12 +1,14 @@
 import { MathUtils, PerspectiveCamera, Vector3, type Object3D } from "three";
 
-/** A waist-up portrait lens. Keep the gaze target independent of the user's orbit. */
+/** Frame the complete body or a waist-up rig; keep gaze independent of orbit. */
 export function createPortraitCamera(canvas: HTMLCanvasElement) {
   const camera = new PerspectiveCamera(28, 1, 0.05, 12);
   const distance = 3.5;
   const homeAngle = 3;
   let yaw = homeAngle;
   let room = 0;
+  let bodyHeight = 0;
+  let close = false;
   const handPosition = new Vector3();
   const scenery = canvas.parentElement?.querySelector<HTMLImageElement>(
     ".cast-model-view__scenery",
@@ -14,15 +16,22 @@ export function createPortraitCamera(canvas: HTMLCanvasElement) {
   let hand: Object3D | undefined;
   let drag: { id: number; x: number; angle: number } | undefined;
   function aim(degrees: number) {
-    yaw = MathUtils.clamp(degrees, -22, 22);
+    const limit = bodyHeight ? 180 : 22;
+    yaw = MathUtils.clamp(degrees, -limit, limit);
     const radians = MathUtils.degToRad(yaw);
     const sin = Math.sin(radians);
     const cos = Math.cos(radians);
     // Reframe on the hand's side only. Preserve the headroom while the
     // forearm reaches out, then return to the closer conversational frame.
-    const centerX = -0.035 - 0.55 * room;
-    const halfHeight = Math.max(0.68, (0.67 + 0.45 * room) / camera.aspect);
-    const eyeLine = Math.max(1.11, 2.04 - halfHeight);
+    const centerX = bodyHeight ? 0 : -0.035 - 0.55 * room;
+    const halfHeight = bodyHeight
+      ? bodyHeight *
+        (close ? 0.17 : 0.56) *
+        Math.max(1, (close ? 0.78 : 0.8) / camera.aspect)
+      : Math.max(0.68, (0.67 + 0.45 * room) / camera.aspect);
+    const eyeLine = bodyHeight
+      ? bodyHeight * (close ? 0.88 : 0.5)
+      : Math.max(1.11, 2.04 - halfHeight);
     camera.fov = MathUtils.radToDeg(2 * Math.atan(halfHeight / distance));
     camera.updateProjectionMatrix();
     camera.position.set(
@@ -34,9 +43,13 @@ export function createPortraitCamera(canvas: HTMLCanvasElement) {
     // A photographed room behind the subject moves less than the foreground.
     // Keep spare crop at the sides for the full orbit and zoom out with the lens.
     if (scenery) {
-      const horizontal = 16 * sin + 4 * room;
+      const horizontal = (bodyHeight ? 4 : 16) * sin + 4 * room;
       const vertical = -3 * room;
-      const scale = Math.max(1.18, Math.min(1.45, 1 / halfHeight));
+      const scale = bodyHeight
+        ? close
+          ? 1.54
+          : 1.1
+        : Math.max(1.18, Math.min(1.45, 1 / halfHeight));
       scenery.style.transform = `translate(${horizontal}%, ${vertical}%) scale(${scale})`;
     }
     canvas.dataset.cameraYaw = yaw.toFixed(1);
@@ -50,7 +63,8 @@ export function createPortraitCamera(canvas: HTMLCanvasElement) {
     if (drag?.id !== event.pointerId) return;
     aim(
       drag.angle -
-        ((event.clientX - drag.x) / Math.max(1, canvas.clientWidth)) * 65,
+        ((event.clientX - drag.x) / Math.max(1, canvas.clientWidth)) *
+          (bodyHeight ? 160 : 65),
     );
   }
   function finish() {
@@ -77,13 +91,22 @@ export function createPortraitCamera(canvas: HTMLCanvasElement) {
   return {
     camera,
     reset,
+    fitBody(height: number) {
+      bodyHeight = height;
+      close = false;
+      aim(homeAngle);
+    },
+    setClose(value: boolean) {
+      close = value;
+      aim(yaw);
+    },
     followHand(joint: Object3D | undefined) {
       hand = joint;
       room = 0;
       aim(yaw);
     },
     frameHand(dt: number) {
-      if (!hand) return;
+      if (!hand || bodyHeight) return;
       hand.getWorldPosition(handPosition);
       const angle = MathUtils.degToRad(yaw);
       const projectedX =

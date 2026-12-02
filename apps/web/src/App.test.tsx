@@ -361,8 +361,10 @@ it("connects, labels demo, sends reviewed text and clears it on mode change", as
       "",
     ),
   );
-  expect(screen.getByRole("img", { name: /서린/ })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "서린 3D 캐릭터" })).toBeTruthy();
   expect(screen.queryByRole("option", { name: /하나/ })).toBeNull();
+  expect(screen.queryByRole("option", { name: /도윤/ })).toBeNull();
+  await user.selectOptions(screen.getByLabelText("캐릭터 표현"), "");
   await user.selectOptions(screen.getByLabelText("아바타 종류"), "live2d");
   expect(
     (screen.getByLabelText("로컬 모델 export 경로 점검") as HTMLInputElement)

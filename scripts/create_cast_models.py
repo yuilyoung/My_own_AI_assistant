@@ -21,7 +21,7 @@ from cast_hair import add_hair
 from cast_materials import roughness
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "apps/web/src/models3d"
+OUTPUT = ROOT / "build/waist-up-cast"
 TAU = 2 * math.pi
 
 

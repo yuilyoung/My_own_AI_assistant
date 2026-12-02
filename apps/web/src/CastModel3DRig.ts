@@ -2,7 +2,7 @@ import { MathUtils, Mesh, Object3D } from "three";
 import type { Cast3DId } from "./CastModel3D";
 import { createNarrationMotion, type NarrationInput } from "./narration-motion";
 
-const movementStyle = {
+export const movementStyle = {
   hana: "hana",
   isol: "isol",
   seorin: "seorin",
