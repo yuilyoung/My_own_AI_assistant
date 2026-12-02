@@ -1,6 +1,13 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
-최종 작업 확인일: 2026-11-30 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+최종 작업 확인일: 2026-12-02 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-12-02 Windows 펫 종료 타이머 정리
+
+- 기준 main [923115b](https://github.com/yuilyoung/My_own_AI_assistant/commit/923115b5795b882a768d834c568449cad974a7e2)은 #53 인사 중 목/머리 연결 및 진입 보간 개선과 #50 PCM VAD 코어를 포함한다. 해당 SHA의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46777491668)와 [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/46777491647)는 성공했다. 실제 마이크 VAD 연동·음성 지연은 아직 실측하지 않았다.
+- 네이티브 펫의 QWidget 종료가 창을 숨기기만 할 때 이동·드래그·Windows 입력 마스크 타이머가 남을 수 있다. 종료 승인 시 정리하고 지연된 WebChannel 명령으로 다시 시작되지 않도록 했다. Windows 펫 smoke에 이동 중 종료와 지연 명령 회귀 검사를 추가했다. 신규 CI는 별도 확인 대상이다.
+- #52 눈 깜빡임 검사의 기존 SHA CI는 성공했으나 최신 main의 캐릭터 동작 변경에 맞춰 다시 통합·검증 중이다. 원화와 선택적 Cubism 어댑터는 수정하지 않았다.
+- 사용자 Windows PC에서 실제 LLM/STT/TTS, 물리 장치와 30분 대화·재시작·리소스 안정성은 아직 미검증이다. 이번 타이머 정리와 합성 smoke는 실기기 장기 검증을 대신하지 않는다.
 
 ## 2026-11-30 자체 캐릭터 MVP 인수 기준 분리
 
