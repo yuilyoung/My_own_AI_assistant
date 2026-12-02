@@ -131,6 +131,7 @@ def test_inconsistent_riff_length_rejected():
     with pytest.raises(ValueError):
         s.validate_input_wav(bytes(data))
 
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("spawn_fails", [False, True])
 async def test_cancel_during_spawn_drains_child_and_removes_wav(tmp_path, monkeypatch, spawn_fails):
