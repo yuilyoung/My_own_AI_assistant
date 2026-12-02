@@ -122,6 +122,7 @@ class WindowControls(QObject):
         super().__init__(view)
         self.view = view
         self.direction = -1
+        self.closed = False
         self.timer = QTimer(self)
         self.timer.setInterval(65)
         self.timer.timeout.connect(self.step)
@@ -131,12 +132,21 @@ class WindowControls(QObject):
         self.drag_timer.setInterval(16)
         self.drag_timer.timeout.connect(self.follow_pointer)
 
+    def shutdown(self):
+        self.closed = True
+        self.timer.stop()
+        self.drag_timer.stop()
+
     @Slot()
     def drag(self):
+        if self.closed:
+            return
         self.drag_offset = QCursor.pos() - self.view.pos()
         self.drag_timer.start()
 
     def follow_pointer(self):
+        if self.closed:
+            return
         if sys.platform == "win32":
             from ctypes import windll
 
@@ -155,14 +165,15 @@ class WindowControls(QObject):
 
     @Slot(bool)
     def setRoaming(self, enabled):
-        if enabled:
+        if enabled and not self.closed:
             self.timer.start()
         else:
             self.timer.stop()
 
     def step(self):
         if (
-            self.drag_timer.isActive()
+            self.closed
+            or self.drag_timer.isActive()
             or self.view.frameGeometry().contains(QCursor.pos())
             or QGuiApplication.mouseButtons() != Qt.MouseButton.NoButton
             or QApplication.activeModalWidget()
@@ -262,8 +273,17 @@ class PetWindow(QWebEngineView):
         query = urlencode({"token": settings.token})
         self.setUrl(QUrl(f"http://127.0.0.1:{settings.port}/?pet=1#{query}"))
 
+    def closeEvent(self, event):
+        super().closeEvent(event)
+        if event.isAccepted():
+            # Closing a QWidget can merely hide it; stop the native timers even
+            # if the application event loop remains active.
+            self.controls.shutdown()
+            if sys.platform == "win32":
+                self.input_mask_timer.stop()
+
     def refresh_input_mask(self):
-        if not self.isVisible() or self.controls.drag_timer.isActive():
+        if self.controls.closed or not self.isVisible() or self.controls.drag_timer.isActive():
             return
         image = self.grab().toImage()
         if image.isNull() or not image.hasAlphaChannel():
