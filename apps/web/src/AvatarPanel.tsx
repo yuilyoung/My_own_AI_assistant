@@ -40,6 +40,7 @@ const speechSamples = [
 ] as const;
 const narrationReady = { emotion: "curious", gesture: "idle" } as const;
 const previews = [
+  { label: "고개 숙이기", emotion: "happy", gesture: "bow" },
   { label: "인사하기", emotion: "happy", gesture: "greeting" },
   { label: "갸웃하기", emotion: "curious", gesture: "tilt" },
   { label: "생각하며 끄덕이기", emotion: "thoughtful", gesture: "nod" },

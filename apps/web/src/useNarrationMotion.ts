@@ -191,7 +191,9 @@ export function useNarrationMotion(
           ...neutral,
           headAngle: current.gesture === "tilt" ? heldTilt[character] : 0,
           headY: current.gesture === "nod" ? 1.5 : 0,
-          headPitch: current.gesture === "nod" ? 5 : 0,
+          headPitch:
+            current.gesture === "bow" ? 10 : current.gesture === "nod" ? 5 : 0,
+          torsoPitch: current.gesture === "bow" ? 4 : 0,
           armPose: held,
           armLift: held === "idle" ? 0 : 1,
           elbowOpen: held === "idle" ? 0 : 1,

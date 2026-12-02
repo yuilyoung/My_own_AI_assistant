@@ -4,6 +4,9 @@ import {
   HemisphereLight,
   Material,
   Mesh,
+  MeshLambertMaterial,
+  MeshPhysicalMaterial,
+  MeshStandardMaterial,
   NeutralToneMapping,
   PCFSoftShadowMap,
   Scene,
@@ -16,6 +19,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Cast3DId } from "./CastModel3D";
 import { createPortraitCamera } from "./CastModel3DCamera";
 import { bindCastRig } from "./CastModel3DRig";
+import { gestureFrameRate } from "./authored-gestures";
 import type { NarrationInput } from "./narration-motion";
 
 // Window direction and white balance match each photographed environment.
@@ -34,8 +38,47 @@ const modelUrls = import.meta.glob<string>("./models3d/*.glb", {
   eager: true,
 });
 
+const physicalMaterials = new WeakMap<Group, Set<Material>>();
+
+function applyDiffuseLighting(model: Group) {
+  if (physicalMaterials.has(model)) return;
+  const replacements = new Map<Material, MeshLambertMaterial>();
+  function replace(material: Material) {
+    if (!(material instanceof MeshStandardMaterial)) return material;
+    if (material instanceof MeshPhysicalMaterial && material.transmission > 0)
+      return material;
+    const shared = replacements.get(material);
+    if (shared) return shared;
+    const diffuse = new MeshLambertMaterial({
+      name: material.name,
+      map: material.map,
+      color: material.color,
+      emissive: material.emissive,
+      emissiveMap: material.emissiveMap,
+      emissiveIntensity: material.emissiveIntensity,
+      vertexColors: material.vertexColors,
+      alphaMap: material.alphaMap,
+      alphaTest: material.alphaTest,
+      opacity: material.opacity,
+      transparent: material.transparent,
+      side: material.side,
+      depthWrite: material.depthWrite,
+    });
+    replacements.set(material, diffuse);
+    return diffuse;
+  }
+  model.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    object.material = Array.isArray(object.material)
+      ? object.material.map(replace)
+      : replace(object.material);
+  });
+  physicalMaterials.set(model, new Set(replacements.keys()));
+}
+
 function disposeModel(model: Group) {
-  const materials = new Set<Material>();
+  const materials = physicalMaterials.get(model) ?? new Set<Material>();
+  physicalMaterials.delete(model);
   const textures = new Set<Texture>();
   const skeletons = new Set<SkinnedMesh["skeleton"]>();
   model.traverse((object) => {
@@ -55,11 +98,20 @@ function disposeModel(model: Group) {
 }
 
 export function createCastStage(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false });
+  const gl = renderer.getContext();
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  let compact =
+    !!info &&
+    /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(
+      String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)),
+    );
+  let compactPixels = 288;
+  let samples = 0;
+  let lateFrames = 0;
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !compact;
   renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
   scene.add(new HemisphereLight(0xfffaf4, 0xd3c8bd, 1.9));
@@ -125,7 +177,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
 
   function draw(time: number) {
     if (!pose) return;
-    const dt = previousTime ? Math.min((time - previousTime) / 1000, 0.25) : 0;
+    const dt = previousTime ? Math.max(0, (time - previousTime) / 1000) : 0;
     previousTime = time;
     const { mouthOpen, armLift } = pose(
       dt,
@@ -141,12 +193,35 @@ export function createCastStage(canvas: HTMLCanvasElement) {
   }
 
   function animate(time: number) {
-    if (time - previousTime >= 1000 / 30 - 0.5) draw(time);
+    if (previousTime && model) {
+      samples++;
+      // Ignore isolated long frames and allow a little jitter on 30 Hz displays.
+      if (time - previousTime > (1000 / gestureFrameRate) * 1.08) lateFrames++;
+      if (samples >= 15) {
+        if (lateFrames >= 5 && (!compact || compactPixels > 232)) {
+          if (!compact) {
+            compact = true;
+            renderer.shadowMap.enabled = false;
+            const active = model;
+            applyDiffuseLighting(active);
+            void simplify(active, () => model === active && !disposed);
+          } else {
+            compactPixels = 232;
+          }
+          resize();
+        }
+        samples = 0;
+        lateFrames = 0;
+      }
+    }
+    draw(time);
     request = requestAnimationFrame(animate);
   }
   function syncLoop() {
     cancelAnimationFrame(request);
     previousTime = 0;
+    samples = 0;
+    lateFrames = 0;
     if (visible && !document.hidden && model && !disposed) {
       request = requestAnimationFrame(animate);
     }
@@ -155,7 +230,22 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
     portrait.resize(width / height);
+    const dpr = window.devicePixelRatio || 1;
+    const pixelRatio = compact
+      ? Math.min(dpr, compactPixels / Math.max(width, height))
+      : Math.max(1.25, Math.min(dpr, 1.6));
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
+  }
+
+  async function simplify(group: Group, current: () => boolean) {
+    // A browser without WebAssembly can still render the full mesh at the smaller viewport.
+    try {
+      const { fitCastDetail } = await import("./CastModel3DDetail");
+      await fitCastDetail(group, current);
+    } catch {
+      return;
+    }
   }
   function pointer(event: PointerEvent) {
     const bounds = canvas.getBoundingClientRect();
@@ -197,6 +287,10 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       const gltf = await loader.parseAsync(bytes, "");
       const next = gltf.scene;
       try {
+        if (compact) {
+          applyDiffuseLighting(next);
+          await simplify(next, () => !signal.aborted && !disposed);
+        }
         signal.throwIfAborted();
         if (disposed) throw new Error("3D scene disposed");
         pose = bindCastRig(next, character);

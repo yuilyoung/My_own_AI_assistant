@@ -158,6 +158,8 @@ it("lets visitors try motion without requesting audio", async () => {
   vi.stubGlobal("fetch", fetchClip);
   const user = userEvent.setup();
   render(<Studio />);
+  await user.click(screen.getByRole("button", { name: "고개 숙이기" }));
+  expect(screen.getByTestId("avatar-character").dataset.gesture).toBe("bow");
   await user.click(screen.getByRole("button", { name: "끄덕이기" }));
   expect(screen.getByTestId("avatar-character").dataset.gesture).toBe("nod");
   await user.click(screen.getByRole("button", { name: "갸웃하기" }));
