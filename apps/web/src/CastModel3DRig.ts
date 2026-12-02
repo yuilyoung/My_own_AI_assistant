@@ -176,7 +176,7 @@ export function bindCastRig(model: Object3D, character: Cast3DId) {
     for (const [index, finger] of fingers.entries()) {
       const curl = point
         ? index === 0
-          ? 0
+          ? 0.85 * pose.fingerCurl * active
           : 1.4 * lift
         : 0.76 * pose.fingerCurl * active;
       const spread = point ? 0 : pose.fingerSplay * active;

@@ -5,10 +5,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { DemoStudio } from "./DemoStudio";
 import type { Cast3DId } from "./CastModel3D";
+import type { LipShape } from "./korean-lips";
 
 const player = vi.hoisted(() => ({
   close: vi.fn(async () => {}),
   modelReady: true,
+  elapsed: 0,
   level: undefined as ((level: number, brightness: number) => void) | undefined,
 }));
 
@@ -18,6 +20,9 @@ vi.mock("../../diagnostics/player.mjs", () => ({
       player.level = update;
     }
     async unlock() {}
+    get elapsed() {
+      return player.elapsed;
+    }
     play = () => new Promise<void>(() => {});
     close = player.close;
   },
@@ -26,15 +31,21 @@ vi.mock("./CastModel3D", () => ({
   CastModel3D: ({
     character,
     level,
+    lipShape,
     onReadyChange,
   }: {
     character: string;
     level: number;
+    lipShape?: LipShape;
     onReadyChange: (ready: boolean) => void;
   }) => {
     useEffect(() => onReadyChange(player.modelReady), [onReadyChange]);
     return (
-      <output data-testid="model">
+      <output
+        data-testid="model"
+        data-jaw={lipShape?.aperture}
+        data-round={lipShape?.round}
+      >
         {character}/{level}
       </output>
     );
@@ -65,6 +76,7 @@ vi.mock("./SubscriberPanel", () => ({
 afterEach(() => {
   cleanup();
   player.modelReady = true;
+  player.elapsed = 0;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -121,4 +133,24 @@ it("lets visitors hear a sample while the 3D stage is unavailable", async () => 
     .setup()
     .click(await screen.findByRole("button", { name: "인사말 듣기" }));
   expect(fetchClip).toHaveBeenCalledTimes(1);
+});
+
+it("reads the current Korean vowel from the audio clock when renders skip time", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(new ArrayBuffer(4))),
+  );
+  render(<Studio />);
+  await userEvent
+    .setup()
+    .click(await screen.findByRole("button", { name: "인사말 듣기" }));
+  const model = screen.getByTestId("model");
+  player.elapsed = 0.34; // 하 in 안녕하세요
+  act(() => player.level?.(0.65, 0.5));
+  expect(Number(model.dataset.jaw)).toBe(1);
+  expect(Number(model.dataset.round)).toBe(0);
+  player.elapsed = 2.83; // 오 in 오늘, on the very next audio update
+  act(() => player.level?.(0.65, 0.5));
+  expect(Number(model.dataset.jaw)).toBe(0.66);
+  expect(Number(model.dataset.round)).toBe(0.96);
 });

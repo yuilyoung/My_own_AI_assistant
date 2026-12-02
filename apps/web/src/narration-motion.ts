@@ -1,6 +1,11 @@
 import type { AvatarCharacter } from "./avatar-cast";
 import type { ExpressionCue, MotionCue } from "./avatar-motion";
 
+import {
+  authoredGestures,
+  gestureFrameRate,
+  sampleGesture,
+} from "./authored-gestures";
 import type { LipShape } from "./korean-lips";
 
 export type NarrationInput = {
@@ -68,13 +73,6 @@ const expressionGaze: Record<ExpressionCue, readonly [number, number]> = {
   concerned: [-0.39, 0.22],
   surprised: [0.1, -0.3],
 };
-const duration: Record<MotionCue, number> = {
-  idle: 0,
-  nod: 0.88,
-  tilt: 1.58,
-  point: 1.83,
-  greeting: 1.95,
-};
 const step = 1 / 120;
 
 function clamp(value: number, low: number, high: number) {
@@ -89,8 +87,13 @@ function ease(value: number) {
   const x = clamp(value, 0, 1);
   return x * x * (3 - 2 * x);
 }
-function follow(value: number, target: number, seconds: number) {
-  return value + (target - value) * -Math.expm1(-step / seconds);
+function follow(
+  value: number,
+  target: number,
+  seconds: number,
+  elapsed = step,
+) {
+  return value + (target - value) * -Math.expm1(-elapsed / seconds);
 }
 
 // A single rise and fall, with an optional held pose between the two shoulders.
@@ -103,15 +106,6 @@ function beat(
 ) {
   return (
     ease((t - start) / (peak - start)) * (1 - ease((t - hold) / (end - hold)))
-  );
-}
-
-function palmWave(t: number) {
-  return (
-    -12 * beat(t, 0.09, 0.23, 0.245, 0.37) +
-    10 * beat(t, 0.27, 0.42, 0.44, 0.55) -
-    7 * beat(t, 0.48, 0.6, 0.615, 0.76) +
-    3 * beat(t, 0.65, 0.76, 0.78, 0.91)
   );
 }
 
@@ -216,6 +210,7 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     gesture: MotionCue = "idle",
     emotion: ExpressionCue = "neutral";
   let gestureTime = 0;
+  const targets = sampleGesture("idle", 0);
   let neckAttachment = 0;
   let release: {
     arm: Arm;
@@ -251,6 +246,7 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
       token = input.cueToken;
       gesture = input.gesture;
       gestureTime = 0;
+      sampleGesture(gesture, 0, targets);
       pose.gestureProgress = 0;
       pose.gestureDone = gesture === "idle" && !release;
     }
@@ -345,10 +341,12 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     pose.breath = Math.sin(breathPhase * Math.PI * 2) * (1 - 0.35 * pose.level);
   }
 
-  function advanceGesture(armReady: boolean) {
+  function advanceGesture(armReady: boolean, elapsed = step) {
     if (release) {
-      release.time += step;
-      const weight = 1 - ease(release.time / (0.23 + 0.23 * release.lift));
+      const releaseLength = 0.23 + 0.23 * release.lift;
+      const remaining = releaseLength - release.time;
+      release.time += Math.min(elapsed, remaining);
+      const weight = 1 - ease(release.time / releaseLength);
       pose.armLift = release.lift * weight;
       pose.wristAngle = release.wrist * weight;
       pose.upperArmAngle = release.upper * weight;
@@ -358,15 +356,18 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
       pose.fingerCurl = release.fingerCurl * weight;
       pose.fingerSplay = release.fingerSplay * weight;
       pose.armPose = weight > 0 ? release.arm : "idle";
-      if (weight === 0) release = null;
-      return;
+      if (elapsed < remaining) return;
+      elapsed -= remaining;
+      release = null;
     }
     const arm =
       gesture === "greeting" || gesture === "point" ? gesture : "idle";
-    const length = duration[gesture] * tempo;
+    const length =
+      ((authoredGestures[gesture].length - 1) / gestureFrameRate) * tempo;
     if (length && (arm === "idle" || armReady))
-      gestureTime = Math.min(length, gestureTime + step);
+      gestureTime = Math.min(length, gestureTime + elapsed);
     const t = length ? gestureTime / length : 0;
+    sampleGesture(gesture, gestureTime / tempo, targets);
     pose.gestureProgress = t;
     pose.gestureDone = gesture === "idle" || t >= 1;
     pose.armPose = armReady && t < 1 ? arm : "idle";
@@ -382,65 +383,41 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
       return;
     }
     const wave = arm === "greeting";
-    const lift = beat(t, 0.015, 0.24, 0.72, 1);
-    const shoulder = beat(t, 0, 0.18, 0.27, 0.55);
-    const wrist = wave
-      ? palmWave(t)
-      : 3 * beat(t, 0, 0.1, 0.11, 0.24) - 8 * beat(t, 0.11, 0.32, 0.55, 0.95);
+    const { lift, shoulder, wrist } = targets;
     pose.armLift = lift;
     const closeWave = wave && character === "isol";
-    // A close greeting bends the elbow early. The wrist rocks once the
-    // hand arrives, with the fingers softening into each change of direction.
+    // The tucked Isol pose has its own elbow and palm spacing in the same clip.
     pose.upperArmAngle =
       (wave ? 1.6 + 2.4 * shoulder : -2.4 - shoulder) * lift * strength;
-    pose.elbowOpen = closeWave
-      ? beat(t, 0.005, 0.34, 0.7, 0.985)
-      : beat(t, 0.038, 0.272, 0.72, 0.99);
-    pose.elbowAngle =
-      (wave
-        ? palmWave(t + 0.045) * 0.2
-        : -2.8 * beat(t, 0.18, 0.37, 0.59, 0.86)) *
-      lift *
-      strength;
+    pose.elbowOpen = closeWave ? targets.closeElbow : targets.elbow;
+    pose.elbowAngle = targets.elbowTurn * lift * strength;
     pose.wristAngle = wrist * lift * strength;
-    const openPalm = closeWave
-      ? beat(t, 0.2, 0.35, 0.63, 0.81)
-      : beat(t, 0.18, 0.29, 0.63, 0.81);
+    const openPalm = closeWave ? targets.closePalmOpen : targets.palmOpen;
     pose.palmYaw = follow(
       pose.palmYaw,
       wave ? lift * (14 + 33 * (1 - openPalm) + 1.8 * Math.max(0, wrist)) : 0,
       0.075,
+      elapsed,
     );
     pose.fingerCurl = follow(
       pose.fingerCurl,
-      wave ? lift * (0.96 - 0.8 * openPalm) : 0,
+      wave ? lift * (0.96 - 0.8 * openPalm) : targets.indexCurl,
       0.045,
+      elapsed,
     );
     pose.fingerSplay = follow(
       pose.fingerSplay,
       wave ? pose.wristAngle * 0.23 : 0,
       0.045,
+      elapsed,
     );
   }
 
   function advanceBody() {
-    const t = pose.gestureProgress;
-    const nod =
-      gesture === "nod"
-        ? -0.26 * beat(t, 0, 0.12, 0.14, 0.28) +
-          beat(t, 0.16, 0.41, 0.46, 0.76) -
-          0.16 * beat(t, 0.64, 0.78, 0.8, 1)
-        : 0;
-    const lean =
-      gesture === "tilt"
-        ? -0.1 * beat(t, 0, 0.11, 0.13, 0.24) + beat(t, 0.12, 0.38, 0.62, 1)
-        : 0;
+    const lean = targets.lean;
+    const nod = gesture === "nod" ? targets.pitch : 0;
     const armLean = pose.armLift * (pose.armPose === "point" ? -1.6 : 0.9);
     const greeting = pose.armPose === "greeting";
-    const salute = greeting
-      ? -0.12 * beat(t, 0.02, 0.14, 0.16, 0.29) +
-        0.65 * beat(t, 0.19, 0.42, 0.52, 0.82)
-      : 0;
     const turn = head.advance(
       pose.gazeX * 2.6 + lean * tilt + armLean + pose.accent * 0.95 * strength,
     );
@@ -448,8 +425,9 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     pose.headAngle = turn - pose.neckAngle;
     // A greeting tilts the head around its painted neck attachment. A
     // separate translation would slide the head away from the costume.
+    const bowing = gesture === "bow" && !pose.gestureDone;
     neckAttachment = clamp(
-      neckAttachment + (greeting ? step : -step) / 0.16,
+      neckAttachment + (greeting || bowing ? step : -step) / 0.16,
       0,
       1,
     );
@@ -462,14 +440,18 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
         pose.gazeY * 1.6 + nod * 4.1 * strength - pose.accent * 1.1 * strength,
       );
     pose.headPitch = headPitch.advance(
-      (nod + salute) * bow + pose.accent * 1.35,
+      targets.pitch * bow + pose.accent * 1.35,
     );
     pose.headYaw = headYaw.advance(
       pose.gazeX * 17 + lean * Math.sign(tilt) * 4 + armLean,
     );
-    pose.torsoPitch = torsoPitch.advance(pose.headPitch * 0.36);
+    pose.torsoPitch = torsoPitch.advance(
+      pose.headPitch * 0.36 + targets.torsoFold * bow * 0.38,
+    );
     pose.torsoX = torsoX.advance(pose.headYaw * 0.14 + armLean * 1.1);
-    pose.torsoAngle = torso.advance(turn * 0.32 + armLean * 0.18);
+    pose.torsoAngle = torso.advance(
+      turn * 0.32 - lean * tilt * 0.65 + armLean * 0.18,
+    );
     pose.torsoY =
       -pose.breath * 0.8 + pose.headY * 0.17 + pose.torsoPitch * 0.2;
     // Each child follows the moving attachment. The difference between the
@@ -487,7 +469,11 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
   return {
     advance(dtSeconds: number, input: NarrationInput): NarrationPose {
       acceptCue(input);
-      const dt = Number.isFinite(dtSeconds) ? clamp(dtSeconds, 0, 0.25) : 0;
+      const elapsed = Number.isFinite(dtSeconds) ? Math.max(0, dtSeconds) : 0;
+      // Seek the one-shot to wall time after a long stall, then integrate only
+      // the recent second of secondary springs. Never schedule a backlog of renders.
+      const dt = Math.min(elapsed, 1);
+      if (elapsed > dt) advanceGesture(input.armReady === true, elapsed - dt);
       remainder += dt;
       const ticks = Math.floor(remainder / step + 1e-9);
       remainder -= ticks * step;
