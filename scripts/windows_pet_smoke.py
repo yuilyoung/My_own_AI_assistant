@@ -386,8 +386,21 @@ def main():
                 assert window.screen().availableGeometry().contains(window.frameGeometry())
 
                 check_packaged_greetings(app, window, js)
+                window.controls.setRoaming(True)
+                assert window.controls.timer.isActive()
                 js("window.desktopPet.close()")
                 wait_for(app, lambda: not window.isVisible(), "native close action")
+                assert window.controls.closed
+                assert not window.controls.timer.isActive()
+                assert not window.controls.drag_timer.isActive()
+                if os.name == "nt":
+                    assert not window.input_mask_timer.isActive()
+                # A delayed WebChannel message must not revive the closed pet.
+                window.controls.setRoaming(True)
+                window.controls.drag()
+                QTest.qWait(100)
+                assert not window.controls.timer.isActive()
+                assert not window.controls.drag_timer.isActive()
             finally:
                 window.close()
         with socket.socket() as probe:
