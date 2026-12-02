@@ -1,0 +1,251 @@
+import {
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Material,
+  Mesh,
+  NeutralToneMapping,
+  PCFSoftShadowMap,
+  Scene,
+  SkinnedMesh,
+  Texture,
+  TextureLoader,
+  WebGLRenderer,
+} from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import type { Cast3DId } from "./CastModel3D";
+import { createPortraitCamera } from "./CastModel3DCamera";
+import { bindCastRig } from "./CastModel3DRig";
+import type { NarrationInput } from "./narration-motion";
+
+// Window direction and white balance match each photographed environment.
+const windowLight = {
+  hana: { x: 2.7, color: 0xfff1df },
+  isol: { x: -2.7, color: 0xfff5df },
+  seorin: { x: 2.4, color: 0xeef4ff },
+  doyun: { x: -2.7, color: 0xffedd8 },
+  jihu: { x: -2.5, color: 0xffefdc },
+  hyeonu: { x: -2.7, color: 0xffe9d3 },
+} as const;
+
+const modelUrls = import.meta.glob<string>("./models3d/*.glb", {
+  query: "?url",
+  import: "default",
+  eager: true,
+});
+
+function disposeModel(model: Group) {
+  const materials = new Set<Material>();
+  const textures = new Set<Texture>();
+  const skeletons = new Set<SkinnedMesh["skeleton"]>();
+  model.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    object.geometry.dispose();
+    if (object instanceof SkinnedMesh) skeletons.add(object.skeleton);
+    for (const material of [object.material].flat()) materials.add(material);
+  });
+  for (const material of materials) {
+    for (const value of Object.values(material)) {
+      if (value instanceof Texture) textures.add(value);
+    }
+    material.dispose();
+  }
+  for (const texture of textures) texture.dispose();
+  for (const skeleton of skeletons) skeleton.dispose();
+}
+
+export function createCastStage(canvas: HTMLCanvasElement) {
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFSoftShadowMap;
+  const scene = new Scene();
+  scene.add(new HemisphereLight(0xfffaf4, 0xd3c8bd, 1.9));
+  const key = new DirectionalLight(0xfff2e4, 1.75);
+  key.position.set(-2.7, 4.4, 4.0);
+  key.target.position.set(0, 1.18, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(512, 512);
+  Object.assign(key.shadow.camera, {
+    near: 0.5,
+    far: 9,
+    left: -1.15,
+    right: 1.15,
+    top: 1.1,
+    bottom: -1.1,
+  });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.bias = -0.0007;
+  key.shadow.normalBias = 0.003;
+  const rim = new DirectionalLight(0xe7efff, 0.88);
+  rim.position.set(2.4, 2.3, -2);
+  // A broad frontal fill preserves the eye sockets and the colour of the
+  // photographed skin beneath the fringe independently of the window side.
+  const fill = new DirectionalLight(0xfff7f0, 0.64);
+  fill.position.set(0, 1.9, 3.8);
+  fill.target.position.set(0, 1.45, 0);
+  scene.add(key, key.target, rim, fill, fill.target);
+  const portrait = createPortraitCamera(canvas);
+
+  let model: Group | undefined;
+  let pose: ReturnType<typeof bindCastRig> | undefined;
+  let input: NarrationInput = { gesture: "idle", emotion: "neutral", level: 0 };
+  let focus: NarrationInput["focus"];
+  let disposed = false;
+  let visible = true;
+  let request = 0;
+  let previousTime = 0;
+  let frameCount = 0;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const loader = new GLTFLoader().register((parser) => {
+    // Embedded GLB images use blob: URLs. Decode via the app's img-src policy
+    // so they work under the Gateway's same-origin network policy.
+    parser.textureLoader = new TextureLoader(parser.options.manager);
+    return { name: "CompanionEmbeddedImages" };
+  });
+
+  function clearModel() {
+    if (model) {
+      scene.remove(model);
+      disposeModel(model);
+    }
+    model = undefined;
+    pose = undefined;
+    portrait.followHand(undefined);
+    frameCount = 0;
+    canvas.dataset.renderedFrames = "0";
+    canvas.dataset.meshCount = "0";
+    canvas.dataset.textureCount = "0";
+    canvas.dataset.mouthOpen = "0";
+    canvas.dataset.armLift = "0";
+    renderer.clear();
+  }
+
+  function draw(time: number) {
+    if (!pose) return;
+    const dt = previousTime ? Math.min((time - previousTime) / 1000, 0.25) : 0;
+    previousTime = time;
+    const { mouthOpen, armLift } = pose(
+      dt,
+      { ...input, focus },
+      reduced.matches,
+    );
+    portrait.frameHand(dt);
+    renderer.render(scene, portrait.camera);
+    canvas.dataset.renderedFrames = String(++frameCount);
+    canvas.dataset.gesture = input.gesture;
+    canvas.dataset.mouthOpen = mouthOpen.toFixed(3);
+    canvas.dataset.armLift = armLift.toFixed(3);
+  }
+
+  function animate(time: number) {
+    if (time - previousTime >= 1000 / 30 - 0.5) draw(time);
+    request = requestAnimationFrame(animate);
+  }
+  function syncLoop() {
+    cancelAnimationFrame(request);
+    previousTime = 0;
+    if (visible && !document.hidden && model && !disposed) {
+      request = requestAnimationFrame(animate);
+    }
+  }
+  function resize() {
+    const width = Math.max(1, canvas.clientWidth);
+    const height = Math.max(1, canvas.clientHeight);
+    portrait.resize(width / height);
+    renderer.setSize(width, height, false);
+  }
+  function pointer(event: PointerEvent) {
+    const bounds = canvas.getBoundingClientRect();
+    focus = {
+      x: (2 * (event.clientX - bounds.left)) / bounds.width - 1,
+      y: (2 * (event.clientY - bounds.top)) / bounds.height - 1,
+    };
+  }
+  function blur() {
+    focus = undefined;
+  }
+  const sizeObserver = new ResizeObserver(resize);
+  sizeObserver.observe(canvas);
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncLoop();
+  });
+  observer.observe(canvas);
+  document.addEventListener("visibilitychange", syncLoop);
+  canvas.addEventListener("pointermove", pointer);
+  canvas.addEventListener("pointerleave", blur);
+  resize();
+
+  return {
+    setInput(next: NarrationInput) {
+      input = next;
+    },
+    async load(character: Cast3DId, signal: AbortSignal) {
+      clearModel();
+      syncLoop();
+      if (renderer.getContext().isContextLost())
+        throw new Error("3D context lost");
+      const url = modelUrls["./models3d/" + character + ".glb"];
+      if (!url) throw new Error("Missing cast model: " + character);
+      const response = await fetch(url, { signal });
+      if (!response.ok) throw new Error("Model HTTP " + response.status);
+      const bytes = await response.arrayBuffer();
+      signal.throwIfAborted();
+      const gltf = await loader.parseAsync(bytes, "");
+      const next = gltf.scene;
+      try {
+        signal.throwIfAborted();
+        if (disposed) throw new Error("3D scene disposed");
+        pose = bindCastRig(next, character);
+      } catch (error) {
+        disposeModel(next);
+        throw error;
+      }
+      model = next;
+      key.position.x = windowLight[character].x;
+      key.color.setHex(windowLight[character].color);
+      rim.position.x = -windowLight[character].x;
+      scene.add(model);
+      portrait.followHand(model.getObjectByName("HandR"));
+      portrait.reset();
+      let meshes = 0;
+      const textures = new Set<Texture>();
+      model.traverse((object) => {
+        if (object instanceof Mesh) {
+          meshes++;
+          object.castShadow = true;
+          object.receiveShadow = true;
+          for (const material of [object.material].flat()) {
+            for (const value of Object.values(material)) {
+              if (value instanceof Texture) textures.add(value);
+            }
+          }
+        }
+      });
+      canvas.dataset.meshCount = String(meshes);
+      canvas.dataset.textureCount = String(textures.size);
+      resize();
+      draw(performance.now());
+      syncLoop();
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(request);
+      observer.disconnect();
+      sizeObserver.disconnect();
+      document.removeEventListener("visibilitychange", syncLoop);
+      canvas.removeEventListener("pointermove", pointer);
+      canvas.removeEventListener("pointerleave", blur);
+      clearModel();
+      portrait.dispose();
+      key.shadow.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
+}
+
+export type CastStage = ReturnType<typeof createCastStage>;

@@ -1,0 +1,62 @@
+.cast-model-view {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  --cast-background: #cdd2e6;
+  background:
+    radial-gradient(ellipse at 44% 20%, #fff8ec, transparent 70%),
+    linear-gradient(145deg, #f2eaf4, var(--cast-background));
+}
+
+.cast-model-view[data-character="isol"],
+.cast-model-view[data-character="jihu"] {
+  --cast-background: #9bbdb3;
+}
+
+.cast-model-view[data-character="hyeonu"],
+.cast-model-view[data-character="seorin"] {
+  --cast-background: #d2bbaa;
+}
+
+.cast-model-view__scenery {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.cast-model-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cast-model-view canvas[data-ready="true"] {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.cast-model-view canvas[data-ready="true"]:active {
+  cursor: grabbing;
+}
+.cast-model-view canvas:focus-visible {
+  outline: 3px solid var(--site-accent, #7952ab);
+  outline-offset: -3px;
+}
+
+.cast-model-view__status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-flow: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  color: #312b36;
+  background-color: rgb(255 252 248 / 76%);
+}

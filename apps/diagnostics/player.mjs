@@ -7,6 +7,10 @@ export class Player {
   finish=null;
   frame=0;
   generation=0;
+  startedAt=0;
+  get elapsed() {
+    return this.source && this.context ? Math.max(0, this.context.currentTime - this.startedAt) : 0;
+  }
   constructor(onLevel) { this.onLevel=onLevel; }
   async unlock() {
     this.context??=new AudioContext();
@@ -59,6 +63,7 @@ export class Player {
         }
       };
       try {
+        this.startedAt = context.currentTime;
         source.start(); render();
       } catch (error) {
         fail(error);

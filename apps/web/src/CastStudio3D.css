@@ -1,0 +1,119 @@
+.cast-format {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border: 1px solid var(--site-line);
+  border-radius: 12px;
+  background: var(--site-panel);
+  scroll-margin-top: 16px;
+}
+
+.cast-format button {
+  min-height: 42px;
+  padding: 5px 18px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--site-muted);
+  font: inherit;
+  font-weight: 650;
+}
+
+.cast-format button[aria-pressed="true"] {
+  background: var(--site-tint);
+  color: var(--site-accent);
+}
+
+.cast-grid-3d .studio-cast-media img {
+  width: 100%;
+}
+
+.cast-grid-3d .studio-cast-media::after {
+  inset: 0;
+  background: linear-gradient(29deg, #211530df, #21153075 16%, transparent 45%);
+}
+
+.cast-member-preview {
+  margin-top: 18px;
+}
+
+.cast-mode-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  color: var(--site-text);
+  font-weight: 650;
+}
+
+.cast-mode-select select {
+  min-height: 44px;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  padding-inline: 10px;
+  background: var(--site-panel);
+  color: var(--site-text);
+}
+
+.subscriber-panel {
+  padding: 12px 14px;
+  border: 1px solid var(--site-line);
+  border-radius: 12px;
+  color: var(--site-text);
+  background: var(--site-panel);
+}
+
+.subscriber-panel > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.subscriber-panel form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-block: 14px 2px;
+}
+
+.subscriber-panel form label {
+  display: grid;
+  flex: 1 1 15rem;
+  min-width: 0;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.subscriber-panel :is(input, select, button) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 1px solid var(--site-line);
+  border-radius: 8px;
+  color: var(--site-text);
+  background: var(--site-panel);
+  font: inherit;
+}
+
+.subscriber-panel form button {
+  color: white;
+  background: var(--site-accent);
+}
+
+.subscriber-panel article {
+  margin-block: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--site-tint);
+  overflow-wrap: anywhere;
+}
+
+.subscriber-panel article p {
+  margin-block: 4px;
+}
+
+.subscriber-panel [role="alert"] {
+  color: #922939;
+}

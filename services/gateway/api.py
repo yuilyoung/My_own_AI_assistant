@@ -14,6 +14,8 @@ from .contracts import MemoryInput, SessionCreate, TurnInput
 from .services import Services
 from .speech import MAX_WAV_BYTES
 from .store import SessionRequestConflict
+from .subscriber_api import subscriber_routes
+from .subscriptions import Subscriptions
 
 
 def _is_loopback_peer(scope) -> bool:
@@ -27,7 +29,8 @@ def _is_loopback_peer(scope) -> bool:
 class LocalGuard:
     """Reject hostile Host/Origin, authenticate all API calls and bound request bodies."""
 
-    def __init__(self, app, settings: Settings):
+    def __init__(self, app, settings: Settings, subscribers: Subscriptions):
+        self.subscribers = subscribers
         self.app, self.s = app, settings
 
     async def __call__(self, scope, receive, send):
@@ -61,6 +64,17 @@ class LocalGuard:
             code = 400
         elif origin and origin not in allowed_origins:
             code = 403
+        elif scope["path"].startswith("/api/subscribers/"):
+            auth = headers.get(b"authorization", b"")
+            account = (
+                self.subscribers.authenticate(auth[7:].decode("latin1"))
+                if auth.startswith(b"Bearer ")
+                else None
+            )
+            if account is None:
+                code = 401
+            else:
+                scope.setdefault("state", {})["subscriber"] = account
         elif scope["path"].startswith("/api/"):
             supplied = headers.get(b"authorization", b"")
             if not hmac.compare_digest(supplied, ("Bearer " + self.s.token).encode()):
@@ -136,7 +150,9 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.services = services
     app.state.engine = default.engine
     app.state.transcriptions = default.transcriptions
-    app.add_middleware(LocalGuard, settings=settings)
+    subscribers = Subscriptions(settings.data_dir)
+    app.add_middleware(LocalGuard, settings=settings, subscribers=subscribers)
+    app.include_router(subscriber_routes(subscribers, services))
 
     @app.exception_handler(KeyError)
     async def missing(_, exc):

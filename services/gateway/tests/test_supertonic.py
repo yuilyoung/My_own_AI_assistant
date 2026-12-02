@@ -37,7 +37,7 @@ def test_selected_turn_voice_reaches_worker_and_returns_session_audio(tmp_path):
         client.headers["Authorization"] = "Bearer " + TOKEN
         sid = client.post("/api/sessions", json={"mode": "assistant"}).json()["id"]
         url = f"/api/sessions/{sid}/turns"
-        for voice in ("hana", "isol", "seorin", None):
+        for voice in ("hana", "isol", "seorin", "doyun", "jihu", "hyeonu", None):
             body = {"text": "한국어 음성 확인"}
             if voice:
                 body["voice"] = voice
@@ -62,7 +62,13 @@ def test_selected_turn_voice_reaches_worker_and_returns_session_audio(tmp_path):
             == 422
         )
         assert client.post(url, json={"text": "안녕", "voice": "unknown"}).status_code == 422
-        assert len(sent) == 4
+        assert (
+            client.post(
+                f"/api/sessions/{companion}/turns", json={"text": "안녕", "voice": "doyun"}
+            ).status_code
+            == 422
+        )
+        assert len(sent) == 7
 
 
 @pytest.fixture
@@ -209,6 +215,9 @@ def test_live_synthesis_uses_the_cast_recording_profile_on_new_text(tmp_path, mo
         ("hana", 1, 1.085, 1.035, 1.11, 1.0, 0.19, 1.085),
         ("isol", 3, 1.005, 0.97, 1.03, 1.025, 0.24, 1.005),
         ("seorin", 0, 1.01, 0.96, 1.01, 0.98, 0.36, 0.96),
+        ("doyun", 8, 1.08, 1.035, 1.105, 1.025, 0.18, 1.08),
+        ("jihu", 5, 1.035, 0.995, 1.055, 1.0, 0.24, 1.035),
+        ("hyeonu", 9, 0.985, 0.945, 0.985, 0.99, 0.32, 0.945),
     ]
     for name, speaker, statement, question, exclamation, register, pause, mixed in profiles:
         for text, speed in [
@@ -243,3 +252,7 @@ def test_live_synthesis_uses_the_cast_recording_profile_on_new_text(tmp_path, mo
     shape_pauses.return_value = np.float32([1.2, -0.6, 0.0])
     samples, _ = synthesize("밝게 인사해요.", "isol")
     assert samples.tolist() == pytest.approx([0.9, -0.45, 0.0])
+
+    model.num_speakers = 5
+    with pytest.raises(ValueError, match="no speaker for hyeonu"):
+        synthesize("안녕하세요.", "hyeonu")
