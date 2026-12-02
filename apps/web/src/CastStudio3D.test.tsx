@@ -8,6 +8,7 @@ import type { Cast3DId } from "./CastModel3D";
 
 const player = vi.hoisted(() => ({
   close: vi.fn(async () => {}),
+  modelReady: true,
   level: undefined as ((level: number, brightness: number) => void) | undefined,
 }));
 
@@ -31,7 +32,7 @@ vi.mock("./CastModel3D", () => ({
     level: number;
     onReadyChange: (ready: boolean) => void;
   }) => {
-    useEffect(() => onReadyChange(true), [onReadyChange]);
+    useEffect(() => onReadyChange(player.modelReady), [onReadyChange]);
     return (
       <output data-testid="model">
         {character}/{level}
@@ -63,6 +64,7 @@ vi.mock("./SubscriberPanel", () => ({
 
 afterEach(() => {
   cleanup();
+  player.modelReady = true;
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
@@ -99,4 +101,15 @@ it("cancels the old sample and its late mouth updates on model switch and member
   await user.click(screen.getByRole("button", { name: "자기소개 듣기" }));
   expect(Number(member.dataset.stopToken)).toBeGreaterThan(previousToken);
   expect(screen.getByTestId("model").textContent).toBe("doyun/0");
+});
+
+it("lets visitors hear a sample while the 3D stage is unavailable", async () => {
+  player.modelReady = false;
+  const fetchClip = vi.fn(async () => new Response(new ArrayBuffer(4)));
+  vi.stubGlobal("fetch", fetchClip);
+  render(<Studio />);
+  await userEvent
+    .setup()
+    .click(screen.getByRole("button", { name: "인사말 듣기" }));
+  expect(fetchClip).toHaveBeenCalledTimes(1);
 });

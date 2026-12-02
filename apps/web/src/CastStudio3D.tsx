@@ -160,7 +160,6 @@ function CastPreview({ character }: { character: Cast3DId }) {
               key={id}
               type="button"
               aria-pressed={id === sample}
-              disabled={!ready}
               onClick={() => play(id)}
             >
               {clips[id].label}
