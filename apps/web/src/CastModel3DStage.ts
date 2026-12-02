@@ -1,15 +1,19 @@
 import {
+  CanvasTexture,
   DirectionalLight,
   Group,
   HemisphereLight,
   Material,
   Mesh,
   MeshLambertMaterial,
+  MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
   NeutralToneMapping,
   PCFSoftShadowMap,
+  PlaneGeometry,
   Scene,
+  ShadowMaterial,
   SkinnedMesh,
   Texture,
   TextureLoader,
@@ -18,7 +22,8 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import type { Cast3DId } from "./CastModel3D";
 import { createPortraitCamera } from "./CastModel3DCamera";
-import { bindCastRig } from "./CastModel3DRig";
+import { bindCastRig, movementStyle } from "./CastModel3DRig";
+import { bindFullBodyRig } from "./FullBodyRig";
 import { gestureFrameRate } from "./authored-gestures";
 import type { NarrationInput } from "./narration-motion";
 
@@ -69,6 +74,15 @@ function applyDiffuseLighting(model: Group) {
   }
   model.traverse((object) => {
     if (!(object instanceof Mesh)) return;
+    // The fitted eyes have a fully textured iris and a separate clear tear film.
+    // The refraction pass renders the whole body a second time even when that
+    // transparent shell covers just a few pixels on a software GPU.
+    if (
+      model.userData.companionHeight &&
+      /cornea|lacrimal.?film/i.test(object.name + " " + object.geometry.name)
+    ) {
+      object.visible = false;
+    }
     object.material = Array.isArray(object.material)
       ? object.material.map(replace)
       : replace(object.material);
@@ -98,7 +112,7 @@ function disposeModel(model: Group) {
 }
 
 export function createCastStage(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   const gl = renderer.getContext();
   const info = gl.getExtension("WEBGL_debug_renderer_info");
   let compact =
@@ -109,11 +123,42 @@ export function createCastStage(canvas: HTMLCanvasElement) {
   let compactPixels = 288;
   let samples = 0;
   let lateFrames = 0;
+  let comfortableFrames = 0;
+  let lastResolutionChange = 0;
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = !compact;
   renderer.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene();
+  const shadowCanvas = document.createElement("canvas");
+  shadowCanvas.width = shadowCanvas.height = 128;
+  const shade = shadowCanvas.getContext("2d")!;
+  const falloff = shade.createRadialGradient(64, 64, 3, 64, 64, 63);
+  falloff.addColorStop(0, "rgba(62,48,38,.55)");
+  falloff.addColorStop(0.48, "rgba(62,48,38,.25)");
+  falloff.addColorStop(1, "rgba(62,48,38,0)");
+  shade.fillStyle = falloff;
+  shade.fillRect(0, 0, 128, 128);
+  const floorTexture = new CanvasTexture(shadowCanvas);
+  const floor = new Mesh(
+    new PlaneGeometry(0.72, 0.55),
+    new MeshBasicMaterial({
+      map: floorTexture,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.001;
+  floor.visible = false;
+  const ground = new Mesh(
+    new PlaneGeometry(6, 6),
+    new ShadowMaterial({ color: 0x332e2b, opacity: 0.27, depthWrite: false }),
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  ground.visible = false;
+  scene.add(floor, ground);
   scene.add(new HemisphereLight(0xfffaf4, 0xd3c8bd, 1.9));
   const key = new DirectionalLight(0xfff2e4, 1.75);
   key.position.set(-2.7, 4.4, 4.0);
@@ -142,6 +187,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
   const portrait = createPortraitCamera(canvas);
 
   let model: Group | undefined;
+  let bodyHeight = 0;
   let pose: ReturnType<typeof bindCastRig> | undefined;
   let input: NarrationInput = { gesture: "idle", emotion: "neutral", level: 0 };
   let focus: NarrationInput["focus"];
@@ -150,6 +196,8 @@ export function createCastStage(canvas: HTMLCanvasElement) {
   let request = 0;
   let previousTime = 0;
   let frameCount = 0;
+  let still = false;
+  let lastStillKey = "";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const loader = new GLTFLoader().register((parser) => {
     // Embedded GLB images use blob: URLs. Decode via the app's img-src policy
@@ -164,8 +212,20 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       disposeModel(model);
     }
     model = undefined;
+    bodyHeight = 0;
+    still = false;
+    lastStillKey = "";
+    canvas.dataset.still = "false";
+    floor.visible = false;
+    ground.visible = false;
+    canvas.parentElement?.classList.remove(
+      "cast-model-view--full-body",
+      "cast-model-view--close",
+    );
+    portrait.fitBody(0);
     pose = undefined;
     portrait.followHand(undefined);
+    canvas.dataset.fullBody = "false";
     frameCount = 0;
     canvas.dataset.renderedFrames = "0";
     canvas.dataset.meshCount = "0";
@@ -179,6 +239,25 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     if (!pose) return;
     const dt = previousTime ? Math.max(0, (time - previousTime) / 1000) : 0;
     previousTime = time;
+    const stationary = bodyHeight > 0 && reduced.matches && input.level === 0;
+    if (stationary !== still) {
+      still = stationary;
+      lastStillKey = "";
+      resize();
+    }
+    if (still) {
+      const key = [
+        canvas.width,
+        canvas.height,
+        portrait.camera.fov,
+        canvas.dataset.cameraYaw,
+        input.emotion,
+        focus?.x,
+        focus?.y,
+      ].join("/");
+      if (key === lastStillKey) return;
+      lastStillKey = key;
+    }
     const { mouthOpen, armLift } = pose(
       dt,
       { ...input, focus },
@@ -186,6 +265,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     );
     portrait.frameHand(dt);
     renderer.render(scene, portrait.camera);
+    canvas.dataset.still = String(still);
     canvas.dataset.renderedFrames = String(++frameCount);
     canvas.dataset.gesture = input.gesture;
     canvas.dataset.mouthOpen = mouthOpen.toFixed(3);
@@ -193,21 +273,36 @@ export function createCastStage(canvas: HTMLCanvasElement) {
   }
 
   function animate(time: number) {
-    if (previousTime && model) {
+    if (previousTime && model && !still) {
       samples++;
+      const frameMs = time - previousTime;
+      if (bodyHeight && compact && compactPixels < 420 && frameMs < 22)
+        comfortableFrames++;
+      else comfortableFrames = 0;
+      if (comfortableFrames >= 90 && time - lastResolutionChange > 8000) {
+        compactPixels = 420;
+        comfortableFrames = 0;
+        lastResolutionChange = time;
+        resize();
+      }
       // Ignore isolated long frames and allow a little jitter on 30 Hz displays.
-      if (time - previousTime > (1000 / gestureFrameRate) * 1.08) lateFrames++;
+      if (frameMs > (1000 / gestureFrameRate) * 1.08) lateFrames++;
       if (samples >= 15) {
-        if (lateFrames >= 5 && (!compact || compactPixels > 232)) {
+        if (
+          lateFrames >= 5 &&
+          (!compact || compactPixels > (bodyHeight ? 320 : 232))
+        ) {
           if (!compact) {
             compact = true;
             renderer.shadowMap.enabled = false;
+            ground.visible = false;
             const active = model;
             applyDiffuseLighting(active);
             void simplify(active, () => model === active && !disposed);
           } else {
-            compactPixels = 232;
+            compactPixels = bodyHeight ? 320 : 232;
           }
+          lastResolutionChange = time;
           resize();
         }
         samples = 0;
@@ -220,6 +315,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
   function syncLoop() {
     cancelAnimationFrame(request);
     previousTime = 0;
+    comfortableFrames = 0;
     samples = 0;
     lateFrames = 0;
     if (visible && !document.hidden && model && !disposed) {
@@ -232,7 +328,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     portrait.resize(width / height);
     const dpr = window.devicePixelRatio || 1;
     const pixelRatio = compact
-      ? Math.min(dpr, compactPixels / Math.max(width, height))
+      ? Math.min(dpr, (still ? 800 : compactPixels) / Math.max(width, height))
       : Math.max(1.25, Math.min(dpr, 1.6));
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
@@ -270,6 +366,14 @@ export function createCastStage(canvas: HTMLCanvasElement) {
   resize();
 
   return {
+    hasFullBody() {
+      return bodyHeight > 0;
+    },
+    setCloseView(value: boolean) {
+      canvas.parentElement?.classList.toggle("cast-model-view--close", value);
+      portrait.setClose(value);
+      resize();
+    },
     setInput(next: NarrationInput) {
       input = next;
     },
@@ -293,7 +397,11 @@ export function createCastStage(canvas: HTMLCanvasElement) {
         }
         signal.throwIfAborted();
         if (disposed) throw new Error("3D scene disposed");
-        pose = bindCastRig(next, character);
+        bodyHeight = Number(next.userData.companionHeight) || 0;
+        compactPixels = bodyHeight ? 420 : 288;
+        pose = bodyHeight
+          ? bindFullBodyRig(next, gltf.animations, movementStyle[character])
+          : bindCastRig(next, character);
       } catch (error) {
         disposeModel(next);
         throw error;
@@ -304,6 +412,14 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       rim.position.x = -windowLight[character].x;
       scene.add(model);
       portrait.followHand(model.getObjectByName("HandR"));
+      portrait.fitBody(bodyHeight);
+      floor.visible = bodyHeight > 0;
+      ground.visible = floor.visible && renderer.shadowMap.enabled;
+      canvas.parentElement?.classList.toggle(
+        "cast-model-view--full-body",
+        floor.visible,
+      );
+      canvas.dataset.fullBody = String(floor.visible);
       portrait.reset();
       let meshes = 0;
       const textures = new Set<Texture>();
@@ -335,6 +451,11 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       canvas.removeEventListener("pointerleave", blur);
       clearModel();
       portrait.dispose();
+      floor.geometry.dispose();
+      floor.material.dispose();
+      floorTexture.dispose();
+      ground.geometry.dispose();
+      ground.material.dispose();
       key.shadow.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

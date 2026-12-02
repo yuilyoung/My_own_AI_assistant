@@ -27,7 +27,14 @@ from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 CAST = ["hana", "isol", "seorin", "doyun", "jihu", "hyeonu"]
 PAINTED = {"hana", "isol", "seorin"}
-ACTIONS = {"bow": "bow", "wave": "greeting", "point": "point", "tilt": "tilt", "speech": "nod"}
+ACTIONS = {
+    "bow": "bow",
+    "wave": "greeting",
+    "point": "point",
+    "tilt": "tilt",
+    "nod": "nod",
+    "speech": "nod",
+}
 
 # post-render canvas counter for 3D; atomic batches of painted SVG pose channels for 2D.
 # Start the steady-state window when the selected cue has actually started. Audio must

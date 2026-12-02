@@ -17,7 +17,7 @@ Windows 로컬 PC에서 시작해 Mac mini로 이전할 수 있는 **개인 AI �
 
 ## 3D 캐릭터 체험
 
-첫 화면의 3D 프로필 여섯 장에서 카드를 고르면 해당 모델이 로드됩니다. 2D 캐릭터 세 명도 같은 화면에서 선택할 수 있습니다. **인사말 듣기**, **자기소개 듣기**, **대화 샘플 듣기**로 한국어 발화와 입 모양을 확인할 수 있습니다. 캐릭터를 바꾸면 이전 음성과 동작이 멈춥니다. 하나·도윤은 일반 대화, 이솔·서린·지후·현우는 일반 대화와 가상 소개팅을 지원합니다. 서버 연결 후에는 **캐릭터 표현**에서 대화에 사용할 모델을 바꿀 수 있습니다. [프로필 카드](docs/design/original-3d-cards.webp) · [실제 3D 화면](docs/design/original-3d-lineup.webp) · [Blender 모델링 전후](docs/design/original-3d-before-after.webp) · [모델·모션·음성 제작 기록](docs/design/original-3d-cast.md)
+첫 화면의 3D 프로필 여섯 장에서 카드를 고르면 머리부터 신발까지 보이는 전신 모델이 로드됩니다. 화면을 드래그해 모델을 돌리거나 얼굴을 확대할 수 있습니다. 2D 캐릭터 세 명도 같은 화면에서 선택할 수 있습니다. **인사말 듣기**, **자기소개 듣기**, **대화 샘플 듣기**로 한국어 발화와 입 모양을 확인할 수 있습니다. 캐릭터를 바꾸면 이전 음성과 동작이 멈춥니다. 하나·도윤은 일반 대화, 이솔·서린·지후·현우는 일반 대화와 가상 소개팅을 지원합니다. 서버 연결 후에는 **캐릭터 표현**에서 대화에 사용할 모델을 바꿀 수 있습니다. [프로필 카드](docs/design/original-3d-cards.webp) · [실제 3D 화면](docs/design/original-3d-lineup.webp) · [Blender 모델링 전후](docs/design/original-3d-before-after.webp) · [모델·모션·음성 제작 기록](docs/design/fullbody-cast.md)
 
 ## 로컬 MVP 인수 기준
 
