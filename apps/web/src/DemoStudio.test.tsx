@@ -8,6 +8,11 @@ import type { AvatarCharacter } from "./avatar-cast";
 
 vi.mock("./usePortraitReady", () => ({ usePortraitReady: () => "ready" }));
 vi.mock("./usePortraitPose", () => ({ usePortraitPose: () => true }));
+vi.mock("./CastModel3D", () => ({
+  CastModel3D: ({ character }: { character: string }) => (
+    <output data-testid="selected-model">{character}</output>
+  ),
+}));
 const audio = vi.hoisted(() => ({
   report: undefined as
     ((level: number, brightness: number) => void) | undefined,
@@ -36,6 +41,79 @@ function Studio() {
   return <DemoStudio character={character} onCharacterChange={setCharacter} />;
 }
 
+it("shows both galleries immediately and focuses the preview across formats", async () => {
+  const fetchClip = vi.fn(
+    async (_url: string, _init: RequestInit) =>
+      new Response(new ArrayBuffer(4)),
+  );
+  vi.stubGlobal("fetch", fetchClip);
+  const user = userEvent.setup();
+  render(<Studio />);
+  const models = screen.getByRole("group", { name: "3D 캐릭터 선택" });
+  const portraits = screen.getByRole("group", { name: "2D 캐릭터 선택" });
+  const cards = within(models).getAllByRole("button");
+  expect(cards).toHaveLength(6);
+  expect(within(portraits).getAllByRole("button")).toHaveLength(3);
+  expect(
+    models.compareDocumentPosition(portraits) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  for (const card of cards) {
+    expect(within(card).getByAltText("").getAttribute("src")).toMatch(/\.webp/);
+    expect(card.getAttribute("aria-pressed")).toBe("false");
+  }
+  expect(screen.queryByTestId("selected-model")).toBeNull();
+  expect(screen.getByTestId("avatar-character")).toBeTruthy();
+  expect(fetchClip).not.toHaveBeenCalled();
+
+  const preview = screen.getByRole("region", {
+    name: "이솔의 2D 대화 미리보기",
+  });
+  const announced: (string | null)[] = [];
+  preview.addEventListener("focus", () =>
+    announced.push(preview.getAttribute("aria-label")),
+  );
+  const scroll = vi.fn();
+  preview.scrollIntoView = scroll;
+  await user.click(screen.getByRole("button", { name: "인사말 듣기" }));
+  const doyun = within(models).getByRole("button", { name: /도윤/ });
+  await user.click(doyun);
+  expect(screen.getByRole("region", { name: "도윤의 3D 대화 미리보기" })).toBe(
+    preview,
+  );
+  expect((await screen.findByTestId("selected-model")).textContent).toBe(
+    "doyun",
+  );
+  expect(fetchClip.mock.calls[0][1].signal?.aborted).toBe(true);
+  expect(document.activeElement).toBe(preview);
+  expect(within(models).getAllByRole("button", { pressed: true })).toEqual([
+    doyun,
+  ]);
+  expect(within(portraits).queryAllByRole("button", { pressed: true })).toEqual(
+    [],
+  );
+  await user.click(screen.getByRole("button", { name: "인사말 듣기" }));
+  const hana = within(portraits).getByRole("button", { name: /하나/ });
+  await user.click(hana);
+  expect(screen.getByRole("region", { name: "하나의 2D 대화 미리보기" })).toBe(
+    preview,
+  );
+  expect(announced).toEqual([
+    "도윤의 3D 대화 미리보기",
+    "하나의 2D 대화 미리보기",
+  ]);
+  expect(fetchClip.mock.calls[1][1].signal?.aborted).toBe(true);
+  expect(screen.queryByTestId("selected-model")).toBeNull();
+  expect(within(portraits).getAllByRole("button", { pressed: true })).toEqual([
+    hana,
+  ]);
+  expect(within(models).queryAllByRole("button", { pressed: true })).toEqual(
+    [],
+  );
+  expect(document.activeElement).toBe(preview);
+  expect(scroll).toHaveBeenCalledTimes(2);
+});
+
 it("plays the selected character's sample locally and cancels it when leaving the character", async () => {
   const fetchClip = vi.fn(
     async (_url: string, _init: RequestInit) =>
@@ -58,12 +136,17 @@ it("plays the selected character's sample locally and cancels it when leaving th
   expect((screen.getByRole("meter") as HTMLMeterElement).value).toBe(0.55);
   expect(screen.getByTestId("avatar-character").dataset.gesture).toBe("nod");
 
-  await user.click(screen.getByRole("button", { name: /서린/ }));
+  const card = within(
+    screen.getByRole("group", { name: "2D 캐릭터 선택" }),
+  ).getByRole("button", { name: /서린/ });
+  await user.click(card);
   expect(fetchClip.mock.calls[0][1].signal?.aborted).toBe(true);
+  expect(card.getAttribute("aria-pressed")).toBe("true");
   expect(
-    screen.getByRole("button", { name: /서린/ }).getAttribute("aria-pressed"),
-  ).toBe("true");
-  expect(within(thread).getByText("서린", { exact: true })).toBeTruthy();
+    within(screen.getByRole("log", { name: "샘플 대화" })).getByText("서린", {
+      exact: true,
+    }),
+  ).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "인사말 듣기" }));
   expect(fetchClip.mock.calls[1][0]).toContain("seorin-greeting");
   studio.unmount();

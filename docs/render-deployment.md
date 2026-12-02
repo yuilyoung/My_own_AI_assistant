@@ -1,6 +1,6 @@
 # Render에서 외부 브라우저로 접속
 
-첫 화면에서는 토큰 없이 이솔·서린·하나의 샘플 대화와 음성을 재생하고 개별 모션을 실행할 수 있습니다. 샘플은 브라우저에서 실행되며 Docker 빌드가 캐릭터 자산을 웹 앱과 함께 설치합니다. 실제 대화와 기억은 연결 토큰으로 보호합니다. 공개 사이트의 AI 대화에는 아래에 설명한 서버 측 OpenAI 호환 API 설정이 필요합니다. Claude 구독 연결은 Windows 설치본에서 로컬 Claude Code로 사용합니다. [Windows 설치](../README.md#바로-설치하고-실행하기)
+공개 주소의 첫 화면에는 3D 프로필 여섯 장과 2D 프로필 세 장이 표시됩니다. 3D 카드를 누르면 해당 모델이 열리고 인사·자기소개·대화 샘플을 토큰 없이 들을 수 있습니다. Docker 이미지는 카드 초상, 모델, 한국어 음원을 웹 앱과 함께 제공합니다. 실제 대화와 기억은 연결 토큰으로 보호합니다. 공개 사이트의 AI 대화에는 아래에 설명한 서버 측 OpenAI 호환 API 설정이 필요합니다. Claude 구독 연결은 Windows 설치본에서 로컬 Claude Code로 사용합니다. [Windows 설치](../README.md#바로-설치하고-실행하기)
 
 1. Render Web Service에 GitHub의 `deploy/render-web` 브랜치를 연결합니다. 기존 서비스는 Settings에서 연결된 브랜치를 확인합니다.
 2. Web Service의 Language/Runtime은 Docker, Root Directory는 비워 두고 Dockerfile Path는 `./Dockerfile`로 지정합니다. 빌드·시작 명령은 Dockerfile을 사용합니다.
@@ -11,8 +11,8 @@
    - `TTS_PROVIDER`: `none`
    - `STT_PROVIDER`: `none`
    - `PORT`: `10000`
-4. 테스트에 사용할 플랜의 비용을 확인하고 배포합니다. 자동 배포가 꺼져 있으면 Manual Deploy에서 Deploy latest commit을 실행합니다. Deploys에서 최신 배포의 커밋이 `deploy/render-web`의 최신 커밋인지 확인합니다. Health Check Path를 지정한다면 `/`를 사용합니다. `/api/status`는 인증이 필요합니다.
-5. 외부 브라우저 주소창에 `https://실제주소/#token=설정한토큰`을 직접 입력하고 연결합니다. 토큰은 배포 로그에 출력하지 않습니다.
+4. 테스트에 사용할 플랜의 비용을 확인하고 배포합니다. 자동 배포가 꺼져 있으면 **Manual Deploy → Deploy latest commit**을 실행합니다. 해당 서비스의 **Events**에서 **Live**인 커밋과 GitHub의 `deploy/render-web` 커밋을 대조합니다. Health Check Path를 지정한다면 `/`를 사용합니다. `/api/status`는 인증이 필요합니다.
+5. 공개 주소의 `/`를 열어 3D 카드 여섯 장이 먼저 표시되는지 확인합니다. 도윤 카드를 누르고 모델이 뜨면 **인사말 듣기**로 음성과 입 모양을 확인합니다. 실제 비서 서버에 연결할 때는 외부 브라우저 주소창에 `https://실제주소/#token=설정한토큰`을 직접 입력합니다. 토큰은 배포 로그에 출력하지 않습니다. [동일 화면 크기에서 비교한 수정 전후](design/public-cast-first-visit.webp)
 
 **보안 경계:** HTTPS는 Render 프록시가 제공해야 합니다. 앱의 직접 HTTP 포트를 외부에 공개하지 마세요. 공개 바인딩에서 위조된 localhost Host는 비루프백 접속자로부터 거부하지만, 이것만으로 HTTPS 우회 또는 직접 포트 노출 위험이 해결되지는 않습니다. 서비스 인증 토큰은 TLS 연결에서만 입력하세요.
 
