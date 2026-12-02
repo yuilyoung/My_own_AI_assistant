@@ -149,6 +149,8 @@ it("plays the selected character's sample locally and cancels it when leaving th
   ).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "인사말 듣기" }));
   expect(fetchClip.mock.calls[1][0]).toContain("seorin-greeting");
+  act(() => audio.report?.(0.55, 0.7));
+  expect(screen.getByTestId("avatar-character").dataset.gesture).toBe("bow");
   studio.unmount();
   expect(fetchClip.mock.calls[1][1].signal?.aborted).toBe(true);
 });
@@ -158,8 +160,12 @@ it("lets visitors try motion without requesting audio", async () => {
   vi.stubGlobal("fetch", fetchClip);
   const user = userEvent.setup();
   render(<Studio />);
-  await user.click(screen.getByRole("button", { name: "고개 숙이기" }));
+  await user.click(screen.getByRole("button", { name: "인사하기" }));
   expect(screen.getByTestId("avatar-character").dataset.gesture).toBe("bow");
+  await user.click(screen.getByRole("button", { name: "손인사" }));
+  expect(screen.getByTestId("avatar-character").dataset.gesture).toBe(
+    "greeting",
+  );
   await user.click(screen.getByRole("button", { name: "끄덕이기" }));
   expect(screen.getByTestId("avatar-character").dataset.gesture).toBe("nod");
   await user.click(screen.getByRole("button", { name: "갸웃하기" }));

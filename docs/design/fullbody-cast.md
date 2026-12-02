@@ -14,13 +14,15 @@
 
 실제 표시 속도는 장치에 따라 달라진다. WebGL 소프트웨어 렌더링에서는 원본 사진과 관절을 유지하면서 메시를 단순화한다. 아주 작게 보이는 투명 눈물막은 생략하고, 프레임이 반복해서 늦어지면 내부 해상도를 줄인다. 일반 GPU에서는 피부·섬유의 법선맵과 광택을 사용하는 원본 모델로 시작한다.
 
-2D 캐릭터의 인사는 같은 캐릭터·같은 동작의 0, 160, 320, 460, 580, 750ms 시점에서 목과 옷깃을 확대해 비교했다. [하나·이솔·서린의 수정 전후 화면](fullbody-release-2d-greeting.webp)
+허리 숙여 인사의 시선, 몸통, 손과 발은 같은 캐릭터의 같은 시점에서 비교했다. [서서 인사하는 2D·3D 전후 영상](standing-greeting-comparison.mp4) · [이전 버전의 목과 옷깃 비교](fullbody-release-2d-greeting.webp)
 
 ## 내보내기와 검사
 
-편집하려면 인물별 Blender 파일을 연다. 모델을 처음부터 재생성할 때는 공통·ICT·인물 입력 ZIP을 한 폴더에 푼다. 모션 제작 ZIP에는 별도 골격과 인물별 동작이 들어 있다. [편집 원본·동작 영상 다운로드](https://github.com/yuilyoung/My_own_AI_assistant/releases/tag/cast-fullbody-v1)
+편집하려면 인물별 Blender 파일을 연다. 모델을 처음부터 재생성할 때는 공통·ICT·인물 입력 ZIP을 한 폴더에 푼다. 새 인사 동작 ZIP에는 여섯 인물의 골격과 Blender 동작이 들어 있다. [새 인사 동작 원본](https://github.com/yuilyoung/My_own_AI_assistant/blob/assets/standing-greeting-v2/creator/standing-greeting-actions.zip) · [인물별 모델 원본](https://github.com/yuilyoung/My_own_AI_assistant/releases/tag/cast-fullbody-v1)
 
-Blender에서 수정한 인물의 GLB와 동작 GLB를 준비한다. 아래 높이는 예시이며 실제 인물의 정수리에서 신발 밑창까지 측정한 미터 값을 쓴다. Windows 설치본과 Render는 같은 웹 빌드를 사용한다.
+Blender에서 수정한 인물의 GLB와 동작 GLB를 준비한다. 기본 패키징 명령은 실제 `cast_id` 골격에서 Blender로 인사 클립을 다시 계산한다. 편집 원본의 이전 동작 라이브러리도 같은 명령으로 가져올 수 있다. `blender`를 PATH에 추가하거나 `BLENDER_BIN`에 실행 경로를 지정한다. 독립적으로 수정할 때에는 아래 제작 스크립트의 `--library` 옵션으로 동작 GLB에 같은 키를 기록할 수 있다. [전신 인사 제작 스크립트](../../scripts/author_standing_bow.py)
+
+아래 높이는 예시이며 실제 인물의 정수리에서 신발 밑창까지 측정한 미터 값을 쓴다. Windows 설치본과 Render는 같은 웹 빌드를 사용한다.
 
 ```sh
 python scripts/pack_fullbody_actor.py body.glb body-actions.glb apps/web/src/models3d/isol.glb --height 1.68

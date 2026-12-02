@@ -208,7 +208,12 @@ export function createCastStage(canvas: HTMLCanvasElement) {
 
   let model: Group | undefined;
   let bodyHeight = 0;
-  let pose: ReturnType<typeof bindCastRig> | undefined;
+  type Pose = ReturnType<typeof bindCastRig>;
+  let pose:
+    | ((
+        ...args: Parameters<Pose>
+      ) => ReturnType<Pose> & { torsoInclination?: number })
+    | undefined;
   let input: NarrationInput = { gesture: "idle", emotion: "neutral", level: 0 };
   let focus: NarrationInput["focus"];
   let disposed = false;
@@ -252,6 +257,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
     canvas.dataset.textureCount = "0";
     canvas.dataset.mouthOpen = "0";
     canvas.dataset.armLift = "0";
+    canvas.dataset.torsoInclination = "0";
     renderer.clear();
   }
 
@@ -278,18 +284,16 @@ export function createCastStage(canvas: HTMLCanvasElement) {
       if (key === lastStillKey) return;
       lastStillKey = key;
     }
-    const { mouthOpen, armLift } = pose(
-      dt,
-      { ...input, focus },
-      reduced.matches,
-    );
+    const frame = pose(dt, { ...input, focus }, reduced.matches);
     portrait.frameHand(dt);
     renderer.render(scene, portrait.camera);
     canvas.dataset.still = String(still);
     canvas.dataset.renderedFrames = String(++frameCount);
     canvas.dataset.gesture = input.gesture;
-    canvas.dataset.mouthOpen = mouthOpen.toFixed(3);
-    canvas.dataset.armLift = armLift.toFixed(3);
+    canvas.dataset.mouthOpen = frame.mouthOpen.toFixed(3);
+    canvas.dataset.armLift = frame.armLift.toFixed(3);
+    if (frame.torsoInclination !== undefined)
+      canvas.dataset.torsoInclination = frame.torsoInclination.toFixed(2);
   }
 
   function animate(time: number) {

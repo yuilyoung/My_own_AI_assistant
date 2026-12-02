@@ -1,8 +1,12 @@
 """Package a Blender body and its 30 Hz skeletal actions as one self-contained GLB."""
 
 import argparse
+import hashlib
 import json
+import os
 import struct
+import subprocess
+import tempfile
 from pathlib import Path
 
 
@@ -19,9 +23,79 @@ def read_glb(path):
     return document, payload
 
 
+BOW_REVISION = 2
+
+
+def bow_signature(body, binary):
+    """Fingerprint the bones, bind matrices and skin surfaces used by the author."""
+
+    def ordered(value):
+        return json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+
+    digest = hashlib.sha256(ordered([body["nodes"], body["skins"]]))
+    used = {s["inverseBindMatrices"] for s in body["skins"]}
+    for mesh in body["meshes"]:
+        digest.update(ordered(mesh.get("name", "")))
+        for primitive in mesh["primitives"]:
+            used.add(primitive["indices"])
+            used.update(
+                value
+                for key, value in primitive["attributes"].items()
+                if key in ("POSITION", "JOINTS_0", "WEIGHTS_0")
+            )
+    for index in sorted(used):
+        accessor = body["accessors"][index]
+        view = body["bufferViews"][accessor["bufferView"]]
+        digest.update(ordered(accessor))
+        offset = view.get("byteOffset", 0)
+        digest.update(binary[offset : offset + view["byteLength"]])
+    return digest.hexdigest()
+
+
+def bow_revision(actions):
+    clip = next((clip for clip in actions.get("animations", []) if clip["name"] == "bow"), {})
+    return clip.get("extras", {}).get("companionStandingBow", {})
+
+
 def pack(body_path, actions_path, output_path, height):
     body, geometry = read_glb(body_path)
+    # Rebuild the production bow against the edited body, including when a
+    # creator starts with the original downloadable animation library.
+    actors = {
+        node.get("extras", {}).get("cast_id")
+        for node in body["nodes"]
+        if node.get("extras", {}).get("cast_id")
+        in {"hana", "isol", "seorin", "doyun", "jihu", "hyeonu"}
+    }
+    if len(actors) > 1:
+        raise ValueError("Expected an individual cast member")
     actions, keyframes = read_glb(actions_path)
+    signature = bow_signature(body, geometry) if actors else None
+    mark = bow_revision(actions)
+    if actors and (mark.get("version") != BOW_REVISION or mark.get("body") != signature):
+        with tempfile.TemporaryDirectory() as temp:
+            revised = Path(temp) / "actions.glb"
+            subprocess.run(
+                [
+                    os.environ.get("BLENDER_BIN", "blender"),
+                    "-b",
+                    "-t",
+                    "1",
+                    "--python-exit-code",
+                    "1",
+                    "-P",
+                    str(Path(__file__).with_name("author_standing_bow.py")),
+                    "--",
+                    str(body_path),
+                    str(revised),
+                    "--actor",
+                    actors.pop(),
+                    "--library",
+                    str(actions_path),
+                ],
+                check=True,
+            )
+            actions, keyframes = read_glb(revised)
     if body.get("animations") or not 1.3 < height < 2.2:
         raise ValueError("Expected a standing actor in metres and an unanimated rig")
 

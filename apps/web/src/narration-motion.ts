@@ -40,6 +40,11 @@ export type NarrationPose = {
   torsoY: number;
   torsoAngle: number;
   torsoPitch: number;
+  /** Independent sagittal angles and weight shift for the painted standing rig. */
+  bowHinge: number;
+  bowHead: number;
+  bowWeight: number;
+  bowGaze: number;
   fringeAngle: number;
   hairAngle: number;
   lockLeftAngle: number;
@@ -61,9 +66,30 @@ export type NarrationPose = {
 };
 
 const profiles = {
-  seorin: { strength: 0.93, tempo: 1.02, tilt: -4.5, bow: 16.8, seed: 17 },
-  hana: { strength: 1.13, tempo: 0.88, tilt: -6.4, bow: 18.4, seed: 47 },
-  isol: { strength: 0.83, tempo: 1.14, tilt: 4.9, bow: 15.2, seed: 79 },
+  seorin: {
+    strength: 0.93,
+    tempo: 1.02,
+    tilt: -4.5,
+    hinge: 33,
+    bow: 16.8,
+    seed: 17,
+  },
+  hana: {
+    strength: 1.13,
+    tempo: 0.88,
+    tilt: -6.4,
+    hinge: 31,
+    bow: 18.4,
+    seed: 47,
+  },
+  isol: {
+    strength: 0.83,
+    tempo: 1.14,
+    tilt: 4.9,
+    hinge: 34,
+    bow: 15.2,
+    seed: 79,
+  },
 };
 const expressionGaze: Record<ExpressionCue, readonly [number, number]> = {
   neutral: [0, 0],
@@ -135,7 +161,7 @@ function randomSource(seed: number) {
 
 /** Deterministic, fixed-step motion in 360-unit stage coordinates and degrees. */
 export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
-  const { strength, tempo, tilt, bow, seed: salt } = profiles[character];
+  const { strength, tempo, tilt, hinge, bow, seed: salt } = profiles[character];
   const random = randomSource((Number.isFinite(seed) ? seed : 1) + salt * 977);
   const pose: NarrationPose = {
     level: 0,
@@ -155,6 +181,10 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     torsoY: 0,
     torsoAngle: 0,
     torsoPitch: 0,
+    bowHinge: 0,
+    bowHead: 0,
+    bowWeight: 0,
+    bowGaze: 0,
     fringeAngle: 0,
     hairAngle: 0,
     lockLeftAngle: 0,
@@ -308,12 +338,13 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     }
     pose.gazeX = follow(
       pose.gazeX,
-      focus ? clamp(focus.x, -1, 1) : gazeTargetX,
+      (focus ? clamp(focus.x, -1, 1) : gazeTargetX) * (1 - pose.bowGaze),
       0.04,
     );
     pose.gazeY = follow(
       pose.gazeY,
-      focus ? clamp(focus.y, -1, 1) : gazeTargetY,
+      (focus ? clamp(focus.y, -1, 1) : gazeTargetY) * (1 - pose.bowGaze) +
+        0.9 * pose.bowGaze,
       0.05,
     );
 
@@ -414,6 +445,28 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
   }
 
   function advanceBody() {
+    // A short filter also eases an interrupted bow into the next gesture.
+    const interrupted = gesture !== "bow";
+    pose.bowHinge = follow(
+      pose.bowHinge,
+      targets.hipHinge * hinge,
+      interrupted ? 0.14 : 0.032,
+    );
+    pose.bowHead = follow(
+      pose.bowHead,
+      targets.bowHead * (hinge + 8),
+      interrupted ? 0.12 : 0.025,
+    );
+    pose.bowWeight = follow(
+      pose.bowWeight,
+      targets.bowWeight,
+      interrupted ? 0.14 : 0.042,
+    );
+    pose.bowGaze = follow(
+      pose.bowGaze,
+      targets.bowGaze,
+      interrupted ? 0.09 : 0.025,
+    );
     const lean = targets.lean;
     const nod = gesture === "nod" ? targets.pitch : 0;
     const armLean = pose.armLift * (pose.armPose === "point" ? -1.6 : 0.9);
@@ -456,7 +509,7 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
       -pose.breath * 0.8 + pose.headY * 0.17 + pose.torsoPitch * 0.2;
     // Each child follows the moving attachment. The difference between the
     // sprung and driven angle is a local rotation, with opposite initial travel.
-    const anchor = turn + pose.headX * 0.55;
+    const anchor = turn + pose.headX * 0.55 + pose.bowHead * 0.085;
     const left = anchor + pose.headY * 0.48;
     const right = anchor - pose.headY * 0.48;
     pose.fringeAngle = fringe.advance(anchor) - anchor;

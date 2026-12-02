@@ -121,6 +121,21 @@ const Backdrop = memo(function SeorinBackdrop() {
   );
 });
 
+const RestSleeve = memo(function SeorinRestSleeve() {
+  return (
+    <g transform={placement}>
+      <image
+        className="seorin__resting-sleeve"
+        href={restSleeve}
+        x="674"
+        y="444"
+        width="146"
+        height="835"
+      />
+    </g>
+  );
+});
+
 const Wardrobe = memo(function SeorinWardrobe({
   greeting,
 }: {
@@ -130,16 +145,6 @@ const Wardrobe = memo(function SeorinWardrobe({
     <g data-art="seorin-office-tailoring">
       <g transform={placement}>
         <image href={shirtAndSkirt} x="0" y="326" width="907" height="1210" />
-        {greeting ? null : (
-          <image
-            className="seorin__resting-sleeve"
-            href={restSleeve}
-            x="674"
-            y="444"
-            width="146"
-            height="835"
-          />
-        )}
       </g>
       {greeting && (
         <g className="narration__upper-arm seorin__raised-sleeve">
@@ -281,6 +286,9 @@ const Fringe = memo(function SeorinBob() {
 export const seorinArt = {
   Backdrop,
   Wardrobe,
+  RestSleeve,
+  restSleeveInFront: true,
+  hip: [181, 211] as const,
   HairBehind,
   Fringe,
   Forearm,

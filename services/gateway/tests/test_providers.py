@@ -29,6 +29,15 @@ async def test_demo_is_fixed_and_guides_users_to_windows_and_web_services():
     from gateway.providers import DemoLLM
 
     reply = await DemoLLM().reply([{"role": "user", "content": "do-not-echo-this"}])
+    assert reply.segments[0].gesture == "bow"
+    followup = await DemoLLM().reply(
+        [
+            {"role": "user", "content": "안녕하세요."},
+            {"role": "assistant", "content": reply.segments[0].text},
+            {"role": "user", "content": "네, 안내를 읽었어요."},
+        ]
+    )
+    assert followup.segments[0].gesture == "idle"
     text = reply.segments[0].text
     assert "연결 확인용 고정 응답입니다." in text
     assert "Claude 구독" in text

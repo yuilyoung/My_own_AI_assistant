@@ -17,6 +17,7 @@ import { seorinArt } from "./SeorinArt";
 import { hanaArt } from "./HanaArt";
 import { isolArt } from "./IsolArt";
 import type { Segment } from "./gateway";
+import { PaintedBowHead } from "./PaintedBowHead";
 import { PaintedFace, type PaintedFaceRig } from "./PaintedFace";
 import { useNarrationMotion } from "./useNarrationMotion";
 import { usePortraitReady } from "./usePortraitReady";
@@ -36,6 +37,9 @@ export type MotionAvatarProps = {
 
 type ArmPose = "greeting" | "point";
 type Art = Record<"Backdrop" | "HairBehind", ComponentType<{ id: string }>> & {
+  hip: readonly [number, number];
+  RestSleeve: ComponentType;
+  restSleeveInFront?: boolean;
   RearHair?: ComponentType<{ id: string }>;
   Fringe?: ComponentType<{ id: string }>;
   Accessory?: ComponentType<{ id: string }>;
@@ -81,6 +85,9 @@ function Portrait({
   const {
     Backdrop,
     Wardrobe,
+    hip,
+    RestSleeve,
+    restSleeveInFront,
     HairBehind,
     RearHair,
     Accessory,
@@ -128,6 +135,11 @@ function Portrait({
     status === "ready",
     input,
   );
+  const restingArm = (
+    <g className="narration__relaxed-arm">
+      <RestSleeve />
+    </g>
+  );
   return (
     <svg
       ref={stage}
@@ -136,6 +148,8 @@ function Portrait({
         {
           background: transparent ? "transparent" : undefined,
           "--shoulder-pivot": shoulderPivot,
+          "--hip-pivot": hip[0] + "px " + hip[1] + "px",
+          "--upper-body-clip": `url(#${id}-above-hip)`,
           "--elbow-pivot": elbowPivot,
           "--neck-pivot": neckPivot,
           "--rear-hair-pivot": rearHairPivot,
@@ -189,70 +203,98 @@ function Portrait({
             data-gesture={gesture}
             data-arm-pose={activeArm}
           >
-            <g className="narration__torso">
-              {RearHair && (
-                <g className="narration__neck">
-                  <g className="narration__hair-anchor">
-                    <g className="narration__rear-hair">
-                      <RearHair id={id} />
+            <defs>
+              <clipPath id={id + "-above-hip"}>
+                <rect x="-80" y="-80" width="520" height={hip[1] + 80} />
+              </clipPath>
+              <clipPath id={id + "-below-hip"}>
+                <rect x="-80" y={hip[1] - 2} width="520" height="300" />
+              </clipPath>
+            </defs>
+            <g className="narration__pelvis">
+              <g
+                className="narration__lower-costume"
+                clipPath={`url(#${id}-below-hip)`}
+              >
+                <use href={`#${id}-rest-costume`} />
+              </g>
+              <g className="narration__torso">
+                {RearHair && (
+                  <g className="narration__neck">
+                    <g className="narration__hair-anchor">
+                      <g className="narration__rear-hair">
+                        <RearHair id={id} />
+                      </g>
                     </g>
-                  </g>
-                </g>
-              )}
-              <g className="narration__costume">
-                <g className="narration__rest-outfit">
-                  <Wardrobe id={id + "-rest"} greeting={false} gesture="idle" />
-                </g>
-                {activeArm && (
-                  <g className="narration__raised-outfit">
-                    <Wardrobe
-                      id={id + "-raised"}
-                      greeting
-                      gesture={activeArm}
-                    />
                   </g>
                 )}
-              </g>
-              {activeArm && ArmForeground && (
-                <g className="narration__arm-foreground">
-                  <ArmForeground id={id} />
-                </g>
-              )}
-              <g className="narration__neck">
-                <g className="avatar-panel__head">
-                  <HairBehind id={id} />
-                  <PaintedFace
-                    id={id}
-                    rig={faceRig}
-                    character={character}
-                    level={amplitude}
-                    brightness={tone}
-                    emotion={emotion}
-                  />
-                  {Fringe && (
-                    <g className="narration__fringe">
-                      <Fringe id={id} />
-                    </g>
-                  )}
-                  {Accessory && (
-                    <g className="narration__accessory">
-                      <Accessory id={id} />
-                    </g>
-                  )}
-                </g>
-              </g>
-              <g className="narration__arm">
-                <g className="narration__forearm">
-                  {activeArm && <Forearm id={id} gesture={activeArm} />}
-                  <g
-                    className="avatar-panel__hand"
-                    style={{ transformOrigin: handPivot }}
-                  >
-                    {activeArm && (
-                      <g data-pose={activeArm}>
-                        <Hand id={id} gesture={activeArm} />
+                <g className="narration__costume">
+                  <g className="narration__rest-outfit">
+                    {!restSleeveInFront && restingArm}
+                    <g className="narration__upper-costume">
+                      <g id={id + "-rest-costume"}>
+                        <Wardrobe
+                          id={id + "-rest"}
+                          greeting={false}
+                          gesture="idle"
+                        />
                       </g>
-                    )}
+                    </g>
+                    {restSleeveInFront && restingArm}
+                  </g>
+                  {activeArm && (
+                    <g className="narration__raised-outfit">
+                      <Wardrobe
+                        id={id + "-raised"}
+                        greeting
+                        gesture={activeArm}
+                      />
+                    </g>
+                  )}
+                </g>
+                {activeArm && ArmForeground && (
+                  <g className="narration__arm-foreground">
+                    <ArmForeground id={id} />
+                  </g>
+                )}
+                <g className="narration__neck">
+                  <g className="avatar-panel__head">
+                    <PaintedBowHead character={character} id={id}>
+                      <HairBehind id={id} />
+                      <PaintedFace
+                        id={id}
+                        rig={faceRig}
+                        character={character}
+                        level={amplitude}
+                        brightness={tone}
+                        emotion={emotion}
+                      />
+                      {Fringe && (
+                        <g className="narration__fringe">
+                          <Fringe id={id} />
+                        </g>
+                      )}
+                      {Accessory && (
+                        <g className="narration__accessory">
+                          <Accessory id={id} />
+                        </g>
+                      )}
+                    </PaintedBowHead>
+                  </g>
+                </g>
+                <g className="narration__arm">
+                  <g className="narration__forearm">
+                    {activeArm && <Forearm id={id} gesture={activeArm} />}
+                    <g
+                      className="avatar-panel__hand"
+                      style={{ transformOrigin: handPivot }}
+                    >
+                      {activeArm && (
+                        <g data-pose={activeArm}>
+                          <Hand id={id} gesture={activeArm} />
+                        </g>
+                      )}
+                    </g>
                   </g>
                 </g>
               </g>

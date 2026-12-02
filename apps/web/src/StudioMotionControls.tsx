@@ -2,8 +2,8 @@ import type { ExpressionCue, MotionCue } from "./avatar-motion";
 export type StudioCue = { emotion: ExpressionCue; gesture: MotionCue };
 
 const motions = [
-  { label: "고개 숙이기", emotion: "happy", gesture: "bow" },
-  { label: "인사하기", emotion: "happy", gesture: "greeting" },
+  { label: "인사하기", emotion: "happy", gesture: "bow" },
+  { label: "손인사", emotion: "happy", gesture: "greeting" },
   { label: "끄덕이기", emotion: "thoughtful", gesture: "nod" },
   { label: "갸웃하기", emotion: "curious", gesture: "tilt" },
   { label: "가리키기", emotion: "thoughtful", gesture: "point" },

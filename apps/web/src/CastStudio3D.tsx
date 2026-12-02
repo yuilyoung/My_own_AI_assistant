@@ -14,7 +14,7 @@ const clips = {
     label: "인사말 듣기",
     prompt: "안녕하세요!",
     emotion: "happy",
-    gesture: "greeting",
+    gesture: "bow",
   },
   intro: {
     label: "자기소개 듣기",
