@@ -36,15 +36,59 @@ SAMPLES = {
 }
 
 
-def verify_glb(response, character):
+def verify_glb(response, character, client):
     assert response.ok, (response.status, response.url)
     assert Path(urlparse(response.url).path).name.startswith(character + "-"), response.url
-    body = response.body()
+    # Chromium may evict a 16–20 MiB GLB from the inspection cache before a frame
+    # appears. Read the immutable URL from the recorded browser response.
+    resource = client.get(response.url)
+    try:
+        assert resource.ok and resource.headers.get("etag") == response.headers.get("etag")
+        body = resource.body()
+    finally:
+        resource.dispose()
     assert body[:12] == struct.pack("<4sII", b"glTF", 2, len(body)), response.url
     length, kind = struct.unpack_from("<I4s", body, 12)
     assert kind == b"JSON", response.url
     gltf = json.loads(body[20 : 20 + length])
     assert gltf["meshes"] and any(mesh.get("primitives") for mesh in gltf["meshes"]), response.url
+    height = gltf["scenes"][gltf.get("scene", 0)].get("extras", {}).get("companionHeight", 0)
+    assert 1.3 < height < 2.2, (character, height)
+    joints = {gltf["nodes"][idx]["name"] for skin in gltf["skins"] for idx in skin["joints"]}
+    assert {
+        "Hips",
+        "HeadBone",
+        "Hand.L",
+        "Hand.R",
+        "Shin.L",
+        "Shin.R",
+        "Foot.L",
+        "Foot.R",
+        "Toe.L",
+        "Toe.R",
+    } <= joints
+    shapes = {
+        name for mesh in gltf["meshes"] for name in mesh.get("extras", {}).get("targetNames", [])
+    }
+    assert {"jawOpen", "mouthPucker", "mouthClose", "eyeBlink_L", "eyeBlink_R"} <= shapes
+    assert {clip["name"] for clip in gltf["animations"]} == {
+        "idle",
+        "nod",
+        "wave",
+        "bow",
+        "point",
+        "tilt",
+        "speak",
+    }
+    # Inspect the keyframe times actually shipped for each action.
+    for clip in gltf["animations"]:
+        for index in {sampler["input"] for sampler in clip["samplers"]}:
+            accessor = gltf["accessors"][index]
+            view = gltf["bufferViews"][accessor["bufferView"]]
+            offset = 28 + length + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+            assert accessor["type"] == "SCALAR" and accessor["componentType"] == 5126
+            times = struct.unpack_from(f"<{accessor['count']}f", body, offset)
+            assert len(times) > 15 and all(abs(t - i / 30) < 0.00001 for i, t in enumerate(times))
     return hashlib.sha256(body).hexdigest()
 
 
@@ -53,7 +97,7 @@ def wait_for_frames(page, canvas, character):
     page.wait_for_function(
         """({character, firstFrame}) => {
           const canvas = document.querySelector(`#studio-preview canvas[data-character="${character}"]`);
-          return Number(canvas?.dataset.renderedFrames) >= firstFrame + 3;
+          return canvas?.dataset.still === "true" || Number(canvas?.dataset.renderedFrames) >= firstFrame + 3;
         }""",
         arg={"character": character, "firstFrame": first_frame},
     )
@@ -65,6 +109,7 @@ def wait_for_canvas(page, character):
     canvas = page.locator(f'#studio-preview canvas[data-character="{character}"]')
     expect(canvas).to_be_visible()
     expect(canvas).to_have_attribute("data-ready", "true", timeout=20000)
+    expect(canvas).to_have_attribute("data-full-body", "true")
     expect(canvas).to_have_attribute("data-mesh-count", re.compile(r"^[1-9]\d*$"))
     expect(canvas).to_have_attribute("data-texture-count", re.compile(r"^[1-9]\d*$"))
     canvas.evaluate("canvas => canvas.scrollIntoView({block: 'center'})")
@@ -77,7 +122,8 @@ def wait_for_canvas(page, character):
 
 
 def capture_canvas(page, canvas):
-    bounds = canvas.bounding_box()
+    surface = canvas.locator("..") if canvas.get_attribute("data-full-body") == "true" else canvas
+    bounds = surface.bounding_box()
     assert bounds is not None, "The rendered canvas disappeared before capture"
     return page.screenshot(clip=bounds)
 
@@ -103,7 +149,11 @@ def turn_model(page, canvas, cdp, character, mobile):
         for _ in range(3):
             page.keyboard.press("ArrowRight")
     yaw = float(canvas.get_attribute("data-camera-yaw"))
-    assert 20 < yaw <= 28, yaw
+    full_body = canvas.get_attribute("data-full-body") == "true"
+    if mobile and full_body:
+        assert 44 < yaw <= 65, yaw
+    else:
+        assert 20 < yaw <= 28, yaw
     wait_for_frames(page, canvas, character)
     picture = capture_canvas(page, canvas)
     canvas.press("Home")
@@ -281,10 +331,19 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             expect(previous_canvas).to_have_count(0)
         canvas = wait_for_canvas(page, character)
         assert character in glbs, f"{character} did not request a registered GLB"
-        models.add(verify_glb(glbs[character], character))
+        models.add(verify_glb(glbs[character], character, context.request))
         expect(canvas).to_have_attribute("data-gesture", "idle")
         expect(canvas).to_have_attribute("data-mouth-open", neutral)
         expect(canvas).to_have_attribute("data-arm-lift", neutral)
+        close_view = preview.get_by_role("button", name="얼굴 가까이 보기", exact=True)
+        show_body = preview.get_by_role("button", name="전신 보기", exact=True)
+        full_frame = capture_canvas(page, canvas)
+        close_view.click()
+        wait_for_frames(page, canvas, character)
+        assert capture_canvas(page, canvas) != full_frame
+        show_body.click()
+        wait_for_frames(page, canvas, character)
+        expect(close_view).to_be_visible()
         if character == "hana":
             pictures[character] = capture_canvas(page, canvas)
             wait_for_frames(page, canvas, character)
@@ -314,6 +373,10 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             play_sample(canvas, character, "greeting", following, wave=character == "hana")
         )
         previous_canvas = canvas
+        print(
+            f"{'mobile' if profile else 'desktop'} {character}: full body, three Korean clips, model switch",
+            flush=True,
+        )
 
     # The last 3D greeting was interrupted by selecting the painted 이솔 card.
     expect(preview.locator("canvas")).to_have_count(0)
@@ -374,6 +437,44 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
     context.close()
 
 
+def check_dating_cast(browser, base, profile, token):
+    from playwright.sync_api import expect
+
+    context = browser.new_context(**profile)
+    try:
+        page = context.new_page()
+        page.goto(base)
+        page.get_by_label("연결 토큰", exact=True).fill(token)
+        page.get_by_role("button", name="연결", exact=True).click()
+        page.get_by_role("button", name="가상 소개팅", exact=True).click()
+        models = page.get_by_label("캐릭터 표현", exact=True)
+        expect(models).to_have_value("seorin")
+        adults = ["seorin", "isol", "jihu", "hyeonu"]
+        assert set(models.locator("option").evaluate_all("items => items.map(x => x.value)")) == {
+            "",
+            *adults,
+        }
+        for character in adults:
+            models.select_option(character)
+            canvas = page.get_by_role("img", name=CAST[character] + " 3D 캐릭터", exact=True)
+            expect(canvas).to_have_attribute("data-ready", "true", timeout=30000)
+            expect(canvas).to_have_attribute("data-full-body", "true")
+            question = CAST[character] + "님, 오늘 하루 어땠어요?"
+            message = page.get_by_label("메시지", exact=True)
+            message.fill(question)
+            with page.expect_request(
+                lambda r: r.method == "POST" and r.url.endswith("/turns")
+            ) as turn:
+                page.get_by_role("button", name="전송", exact=True).click()
+            assert turn.value.post_data_json == {"text": question, "voice": character}
+            expect(message).to_have_value("")
+            expect(page.get_by_text("대화 준비됨", exact=True)).to_be_visible(timeout=15000)
+        models.select_option("")
+        expect(page.locator(".workspace canvas")).to_have_count(0)
+    finally:
+        context.close()
+
+
 def main():
     from playwright.sync_api import sync_playwright
 
@@ -408,6 +509,8 @@ def main():
             check_studio(browser, base, {}, args.sheet, args.side_sheet)
             mobile = {**playwright.devices["Pixel 7"], "device_scale_factor": 0.65}
             check_studio(browser, base, mobile)
+            for profile in ({}, mobile):
+                check_dating_cast(browser, base, profile, token)
             browser.close()
 
 

@@ -146,7 +146,30 @@ def portrait(name, output_dir, samples, scale):
 
     bpy.ops.import_scene.gltf(filepath=str(MODELS / f"{name}.glb"))
     pose = POSES[name]
-    head = pose_for_portrait(pose, name)
+    skeleton = next((obj for obj in bpy.context.scene.objects if obj.type == "ARMATURE"), None)
+    full_body = skeleton is not None and "Hips" in skeleton.pose.bones
+    if full_body:
+        # The body GLB includes separately baked actions. Take a still from its resting pose.
+        if skeleton.animation_data:
+            idle = next(
+                (track for track in skeleton.animation_data.nla_tracks if track.name == "idle"),
+                None,
+            )
+            if idle and len(idle.strips):
+                skeleton.animation_data.action = idle.strips[0].action
+            for track in skeleton.animation_data.nla_tracks:
+                track.mute = True
+        scene.frame_set(1)
+        for part in scene.objects:
+            if part.type == "MESH" and part.data.shape_keys:
+                for side in ("L", "R"):
+                    shape = part.data.shape_keys.key_blocks.get("mouthSmile_" + side)
+                    if shape:
+                        shape.value = pose.smile * 0.52
+        subject = [obj for obj in scene.objects if obj.type == "MESH"]
+    else:
+        head = pose_for_portrait(pose, name)
+        subject = [head, *head.children_recursive]
 
     # A broad window gives soft shadow transitions across cheeks and clothing.
     area_light("Window", (-1.6, -2.2, 3.1), 90, 2.5, (1.0, 0.95, 0.88))
@@ -154,6 +177,8 @@ def portrait(name, output_dir, samples, scale):
     area_light("Hair light", (1.0, 1.1, 3.1), 100, 1.75, (1.0, 0.92, 0.83))
     bpy.ops.object.camera_add(location=(pose.offset * 2.0, -3.12, 1.66))
     camera = bpy.context.object
+    if full_body:
+        camera.location = (pose.shoulder_turn * 0.018, -2.05, 1.59)
     camera.data.type = "PERSP"
     camera.data.lens = pose.lens
     camera.data.sensor_width = 36
@@ -163,7 +188,7 @@ def portrait(name, output_dir, samples, scale):
     bpy.context.view_layer.update()
     vertices = (
         part.matrix_world @ vertex.co
-        for part in [head, *head.children_recursive]
+        for part in subject
         if part.type == "MESH"
         for vertex in part.data.vertices
     )
@@ -175,7 +200,8 @@ def portrait(name, output_dir, samples, scale):
         image_y = world_to_camera_view(scene, camera, crown).y
         frame_height = (camera.location - crown).length * 36 / camera.data.lens * 0.8
         target_height += (image_y - (1 - pose.headroom)) * frame_height
-    gaze_at_camera(camera)
+    if not full_body:
+        gaze_at_camera(camera)
     scene.render.image_settings.file_format = "WEBP"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.quality = 92

@@ -18,6 +18,12 @@ const scenery = import.meta.glob<string>("./scenes3d/*.webp", {
   import: "default",
 });
 
+const fullBodyScenery = import.meta.glob<string>("./fullbody-scenes/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
 export type Cast3DId = keyof typeof castNames;
 
 type Props = Partial<Omit<NarrationInput, "focus" | "armReady">> & {
@@ -42,6 +48,7 @@ export function CastModel3D({
   const [error, setError] = useState("");
   const [readyId, setReadyId] = useState<Cast3DId | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [closeView, setCloseView] = useState(false);
   const ready = readyId === character && !error;
 
   useEffect(() => {
@@ -76,6 +83,7 @@ export function CastModel3D({
     if (!stage) return;
     const request = new AbortController();
     setReadyId(null);
+    setCloseView(false);
     setError("");
     void stage.load(character, request.signal).then(
       () => {
@@ -105,6 +113,11 @@ export function CastModel3D({
     onReadyChange?.(ready);
   }, [onReadyChange, ready]);
 
+  const fullBody = ready && stage?.hasFullBody();
+  const room =
+    (fullBody && fullBodyScenery["./fullbody-scenes/" + character + ".webp"]) ||
+    scenery["./scenes3d/" + character + ".webp"];
+
   return (
     <div
       className={["cast-model-view", className].filter(Boolean).join(" ")}
@@ -112,7 +125,7 @@ export function CastModel3D({
     >
       <img
         className="cast-model-view__scenery"
-        src={scenery["./scenes3d/" + character + ".webp"]}
+        src={room}
         alt=""
         aria-hidden="true"
         decoding="async"
@@ -128,6 +141,19 @@ export function CastModel3D({
         data-character={character}
         data-ready={ready}
       />
+      {fullBody && (
+        <button
+          type="button"
+          className="cast-model-view__camera"
+          aria-label={closeView ? "전신 보기" : "얼굴 가까이 보기"}
+          onClick={() => {
+            stage?.setCloseView(!closeView);
+            setCloseView(!closeView);
+          }}
+        >
+          {closeView ? "전신 보기" : "얼굴 가까이 보기"}
+        </button>
+      )}
       {!ready && (
         <div className="cast-model-view__status" role="status">
           {error || "3D 캐릭터를 불러오는 중"}

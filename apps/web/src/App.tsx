@@ -45,6 +45,7 @@ function Workspace({
   bridge: AvatarMotionBridge;
 }) {
   const state = useSyncExternalStore(app.subscribe, app.snapshot);
+  const [datingModel, setDatingModel] = useState<Cast3DId | null>();
   const [memory, setMemory] = useState(""),
     [note, setNote] = useState("");
   const end = useRef<HTMLDivElement>(null);
@@ -93,9 +94,13 @@ function Workspace({
   const serviceLabel = serviceLabels[state.service ?? "demo"];
   const model = selectedService?.model ?? state.status?.model;
   const mode = state.mode === "assistant" ? "개인 비서" : "가상 소개팅";
+  const firstDatingModel =
+    model3D && cast3DProfiles[model3D].adult ? model3D : "seorin";
   const activeModel =
-    model3D && state.mode === "companion" && !cast3DProfiles[model3D].adult
-      ? "seorin"
+    state.mode === "companion"
+      ? datingModel === undefined
+        ? firstDatingModel
+        : datingModel
       : model3D;
   const cue = state.latestCue;
   const voiceLabel = {
@@ -200,13 +205,15 @@ function Workspace({
             캐릭터 표현
             <select
               className="avatar-panel__select"
+              aria-label="캐릭터 표현"
               value={activeModel ?? ""}
               disabled={!state.session}
               onChange={(event) => {
                 app.stop();
-                onModel3DChange(
-                  (event.target.value || null) as Cast3DId | null,
-                );
+                const selected = (event.target.value ||
+                  null) as Cast3DId | null;
+                if (state.mode === "companion") setDatingModel(selected);
+                else onModel3DChange(selected);
               }}
             >
               <option value="">2D 아바타</option>
