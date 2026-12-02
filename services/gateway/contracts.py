@@ -8,7 +8,7 @@ TEEN_VOICES: frozenset[Voice] = frozenset({"hana", "doyun"})
 Mode = Literal["assistant", "companion"]
 Service = Literal["demo", "local", "cloud", "claude"]
 Emotion = Literal["neutral", "happy", "concerned", "surprised", "curious", "thoughtful"]
-Gesture = Literal["idle", "nod", "greeting", "tilt", "point"]
+Gesture = Literal["idle", "nod", "greeting", "bow", "tilt", "point"]
 
 
 class StrictModel(BaseModel):

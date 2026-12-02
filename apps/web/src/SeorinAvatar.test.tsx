@@ -50,6 +50,54 @@ it.each(["hana", "seorin", "isol"] as const)(
   },
 );
 
+it.each(["hana", "isol", "seorin"] as const)(
+  "hinges %s at its painted hips and turns the rounded skull with its eyes lowered",
+  (character) => {
+    const clock = motionClock();
+    const { container } = render(
+      <MotionAvatar
+        character={character}
+        gesture="bow"
+        level={0}
+        emotion="neutral"
+      />,
+    );
+    const svg = container.querySelector("svg")!;
+    const pelvis = svg.querySelector(".narration__pelvis")!;
+    expect(pelvis.querySelector(".narration__lower-costume use")).toBeTruthy();
+    expect(
+      pelvis.querySelector(".narration__torso .narration__relaxed-arm image"),
+    ).toBeTruthy();
+    clock.step(1000);
+    expect(svg.hasAttribute("data-standing-bow")).toBe(true);
+    expect(stageValue(svg, "--bow-hinge")).toBeGreaterThan(26);
+    expect(stageValue(svg, "--hip-drop")).toBeLessThan(2);
+    const apparentSkullHeight =
+      stageValue(svg, "--torso-scale-y") * stageValue(svg, "--head-scale-y");
+    expect(apparentSkullHeight).toBeGreaterThan(0.9);
+    expect(stageValue(svg, "--skull-depth")).toBeGreaterThan(0.5);
+    expect(stageValue(svg, "--blink")).toBeGreaterThan(0.5);
+    expect(stageValue(svg, "--gaze-y")).toBeGreaterThan(0.85);
+    expect([stageValue(svg, "--head-x"), stageValue(svg, "--head-y")]).toEqual([
+      0, 0,
+    ]);
+    expect(svg.querySelector(".narration__raised-outfit")).toBeNull();
+    clock.step(2300);
+    expect(svg.hasAttribute("data-standing-bow")).toBe(false);
+  },
+);
+
+it("keeps the reduced-motion bow shallow and stationary", () => {
+  const clock = motionClock(true);
+  const { container } = render(
+    <MotionAvatar character="seorin" gesture="bow" level={0} emotion="happy" />,
+  );
+  const svg = container.querySelector("svg")!;
+  expect(svg.hasAttribute("data-standing-bow")).toBe(true);
+  expect(stageValue(svg, "--bow-hinge")).toBeLessThan(10);
+  expect(clock.pending()).toBe(0);
+});
+
 it("keeps the idle sleeve while assets load, then lifts the arm over several frames", () => {
   const clock = motionClock();
   poseReady.mockReturnValue(false);

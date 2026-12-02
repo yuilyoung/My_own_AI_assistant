@@ -271,20 +271,25 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
         audio.send("Runtime.evaluate", {"expression": "0"})
         assert source[0] in disconnected or source[1] in closed, "Previous audio remains connected"
 
-    def play_sample(canvas, character, sample, next_card=None, *, wave=False):
+    def play_sample(canvas, character, sample, next_card=None):
         prior_sources = len(sources)
         # Interrupt on the same paint that proves native playback animated the model.
         # Software WebGL and the audio device can advance at very different rates.
         next_button = next_card.element_handle() if next_card is not None else None
         interruption = canvas.evaluate_handle(
-            """(canvas, {nextButton, wave}) => ({ result: new Promise(resolve => {
+            """(canvas, {nextButton, greeting}) => ({ result: new Promise(resolve => {
               const deadline = performance.now() + 30000;
+              let bowed = false;
+              let spoke = false;
               function test() {
                 const stop = [...document.querySelectorAll('#studio-preview button')]
                   .find(button => button.textContent.trim() === '재생 중지');
-                const {mouthOpen, gesture, armLift} = canvas.dataset;
-                if (stop && Number(mouthOpen) > 0.02 &&
-                    (!wave || (gesture === 'greeting' && Number(armLift) > 0.02))) {
+                const {mouthOpen, gesture, torsoInclination} = canvas.dataset;
+                if (stop && (!greeting || gesture === 'bow')) {
+                  spoke ||= Number(mouthOpen) > 0.02;
+                  bowed ||= Number(torsoInclination) > 12;
+                }
+                if (stop && spoke && (!greeting || bowed)) {
                   (nextButton ?? stop).click();
                   resolve(true);
                 } else if (performance.now() < deadline) {
@@ -295,7 +300,7 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
               }
               requestAnimationFrame(test);
             }) })""",
-            {"nextButton": next_button, "wave": wave},
+            {"nextButton": next_button, "greeting": sample == "greeting"},
         )
         with page.expect_response(
             lambda response: Path(urlparse(response.url).path).suffix in {".mp3", ".wav", ".ogg"}
@@ -361,6 +366,22 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             )
         if sheet or side_sheet:
             page.emulate_media(reduced_motion="no-preference")
+        if character == "hana":
+            for label, gesture, channel, threshold in (
+                ("인사하기", "bow", "torsoInclination", 12),
+                ("손인사", "greeting", "armLift", 0.1),
+            ):
+                preview.get_by_role("button", name=label, exact=True).click()
+                page.wait_for_function(
+                    """({node, gesture, channel, threshold}) =>
+                      node.dataset.gesture === gesture && Number(node.dataset[channel]) > threshold""",
+                    arg={
+                        "node": canvas.element_handle(),
+                        "gesture": gesture,
+                        "channel": channel,
+                        "threshold": threshold,
+                    },
+                )
         for sample in ("intro", "dialogue"):
             voice_clips.add(play_sample(canvas, character, sample))
             expect(canvas).to_have_attribute("data-gesture", "idle")
@@ -369,9 +390,7 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             following = cast.locator(f'button[data-character="{characters[index + 1]}"]')
         else:
             following = painted.get_by_role("button", name=re.compile("이솔"))
-        voice_clips.add(
-            play_sample(canvas, character, "greeting", following, wave=character == "hana")
-        )
+        voice_clips.add(play_sample(canvas, character, "greeting", following))
         previous_canvas = canvas
         print(
             f"{'mobile' if profile else 'desktop'} {character}: full body, three Korean clips, model switch",

@@ -123,8 +123,11 @@ async function measurePortraitJoints(svg, handRightOnly = false) {
     ? ".narration__raised-outfit"
     : ".narration__rest-outfit";
   const torso = await mask(outfit + " image", ".narration__upper-arm");
+  // The neutral, waving and pointing heads all use the source painting in
+  // the crown band. Its sibling bands reference that same painting on a bow.
+  const headPlate = '.narration__skull-crown [id$="-skull-paint"]';
   const head = await mask(
-    ".avatar-panel__head > :first-child image, .avatar-panel__head > image:first-child",
+    `${headPlate} > :first-child image, ${headPlate} > image:first-child`,
   );
   const gaps = {
     neck: jointGap(torso, head, joint(".avatar-panel__head"), 28),

@@ -62,19 +62,22 @@ const greetingHand: GreetingHandRig = {
   },
 };
 
+const RestSleeve = memo(function HanaRestSleeve() {
+  return (
+    <image
+      className="seorin__resting-sleeve"
+      href={restingSleeve}
+      x="220.8"
+      y="149.72"
+      width="55.08"
+      height="224.64"
+    />
+  );
+});
+
 const Wardrobe = memo(function HanaBlazer({ greeting }: { greeting: boolean }) {
   return (
     <>
-      {!greeting && (
-        <image
-          className="seorin__resting-sleeve"
-          href={restingSleeve}
-          x="220.8"
-          y="149.72"
-          width="55.08"
-          height="224.64"
-        />
-      )}
       <image
         className="hana__uniform"
         href={bodice}
@@ -149,6 +152,8 @@ const Hand = memo(function HanaHand({
 
 export const hanaBody = {
   Wardrobe,
+  RestSleeve,
+  hip: [182, 302] as const,
   Forearm,
   Hand,
   shoulderPivot: "247.8px 158.36px",

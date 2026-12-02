@@ -6,6 +6,10 @@ export const gestureFrameRate = 30;
 const rest = {
   pitch: 0,
   torsoFold: 0,
+  hipHinge: 0,
+  bowHead: 0,
+  bowWeight: 0,
+  bowGaze: 0,
   lean: 0,
   lift: 0,
   shoulder: 0,
@@ -59,7 +63,55 @@ export const authoredGestures = {
     ],
   }),
   bow: author(63, {
-    // Prepare, tip the head, hinge the torso, hold, then straighten and settle.
+    // Frontal painted rigs use the projected hip and skull separately. The eyes
+    // lower first, the pelvis loads, the chest rests low, then the spine unfolds.
+    hipHinge: [
+      [0, 0],
+      [3, 0],
+      [8, 0.12],
+      [15, 0.56],
+      [21, 0.9],
+      [25, 1],
+      [32, 1],
+      [42, 0.79],
+      [52, 0.34],
+      [59, 0.055],
+      [63, 0],
+    ],
+    bowHead: [
+      [0, 0],
+      [2, 0.03],
+      [7, 0.22],
+      [13, 0.57],
+      [20, 0.94],
+      [24, 1],
+      // Keep looking down for a few frames while the shoulders begin to rise.
+      [35, 1],
+      [44, 0.84],
+      [55, 0.39],
+      [62, 0.035],
+      [63, 0],
+    ],
+    bowWeight: [
+      [0, 0],
+      [5, 0.41],
+      [13, 0.77],
+      [23, 1],
+      [35, 1],
+      [44, 0.85],
+      [55, 0.31],
+      [63, 0],
+    ],
+    bowGaze: [
+      [0, 0],
+      [4, 0.83],
+      [8, 1],
+      [34, 1],
+      [45, 0.74],
+      [54, 0.14],
+      [59, 0],
+      [63, 0],
+    ],
     pitch: [
       [0, 0],
       [3, -0.1],

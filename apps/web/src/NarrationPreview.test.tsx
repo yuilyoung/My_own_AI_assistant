@@ -155,9 +155,7 @@ it("plays the selected student's Korean greeting, then switches to her own intro
     expect.anything(),
   );
   act(() => state.report?.(0.55, 0.7));
-  expect(screen.getByTestId("avatar-character").dataset.gesture).toBe(
-    "greeting",
-  );
+  expect(screen.getByTestId("avatar-character").dataset.gesture).toBe("bow");
   await user.click(screen.getByRole("button", { name: "내레이션 미리듣기" }));
   expect(fetchClip).toHaveBeenLastCalledWith(
     expect.stringContaining("hana-intro"),

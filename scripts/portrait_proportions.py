@@ -329,7 +329,7 @@ def check_proportions(page, base, token):
         assert neck is not None and neck <= 2, (character, measures[character])
         preview.locator("summary").evaluate("button => button.click()")
         trace = trace_arm_transitions(portrait)
-        for pose, label in [("greeting", "인사하기"), ("point", "가리켜 설명하기")]:
+        for pose, label in [("greeting", "손인사"), ("point", "가리켜 설명하기")]:
             preview.get_by_role("button", name=label).evaluate("button => button.click()")
             # HTTP and image decoding use real time. Start the gesture sample
             # window only once all its layers are decoded and the real hand mounts.
@@ -389,7 +389,9 @@ def check_proportions(page, base, token):
                 measures[character]["rightmost_painted_hand_when_near_edge"] = rightmost or None
                 expect(portrait.locator(".narration__rest-outfit")).to_be_visible()
                 expect(portrait.locator("[data-isol-greeting-sleeve]")).to_have_count(0)
-        preview.get_by_role("button", name="인사하기").evaluate("button => button.click()")
+        preview.get_by_role("button", name="손인사", exact=True).evaluate(
+            "button => button.click()"
+        )
         page.clock.run_for(450)
         waving = portrait.locator('.avatar-panel__hand [data-pose="greeting"]')
         expect(waving).to_have_count(1)

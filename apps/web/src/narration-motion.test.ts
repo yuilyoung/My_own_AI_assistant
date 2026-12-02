@@ -22,6 +22,64 @@ function sample(
 }
 
 describe("narrator motion", () => {
+  it.each(["hana", "isol", "seorin"] as const)(
+    "loads %s's stance, bows at the hips with relaxed arms, and takes longer to straighten",
+    (character) => {
+      const model = createNarrationMotion(character);
+      const frames = Array.from({ length: 100 }, () =>
+        model.advance(1 / 30, {
+          ...idle,
+          gesture: "bow",
+          focus: { x: 0.8, y: -0.8 },
+        }),
+      );
+      const hinge = frames.map((frame) => frame.bowHinge);
+      const peak = Math.max(...hinge);
+      const firstDeep = hinge.findIndex((v) => v > peak * 0.96);
+      const lastDeep =
+        hinge.length -
+        1 -
+        [...hinge].reverse().findIndex((v) => v > peak * 0.96);
+      expect(peak).toBeGreaterThan(28);
+      expect(peak).toBeLessThan(36);
+      expect(lastDeep - firstDeep).toBeGreaterThan(4);
+      expect(hinge.findIndex((v) => v > 3)).toBeGreaterThan(
+        frames.findIndex((p) => p.bowHead > 3),
+      );
+      const head = frames.map((frame) => frame.bowHead);
+      const headPeak = Math.max(...head);
+      for (const remaining of [0.5, 0.1]) {
+        const waist = hinge.findIndex(
+          (angle, i) => i > lastDeep && angle < remaining * peak,
+        );
+        const skull = head.findIndex(
+          (angle, i) => i > lastDeep && angle < remaining * headPeak,
+        );
+        expect(skull - waist).toBeGreaterThanOrEqual(2);
+        expect(skull - waist).toBeLessThanOrEqual(5);
+      }
+      expect(frames[firstDeep].gazeY).toBeGreaterThan(0.5);
+      expect(frames[firstDeep].bowWeight).toBeGreaterThan(0.8);
+      expect(frames.every((p) => p.armPose === "idle" && p.armLift === 0)).toBe(
+        true,
+      );
+      expect(
+        hinge.length -
+          1 -
+          [...hinge].reverse().findIndex((v) => v > 2) -
+          lastDeep,
+      ).toBeGreaterThan(firstDeep - hinge.findIndex((v) => v > 2));
+      expect(hinge.at(-1)).toBeLessThan(0.02);
+      const waving = model.advance(0.8, {
+        ...idle,
+        gesture: "greeting",
+        armReady: true,
+      });
+      expect(waving.armLift).toBeGreaterThan(0.5);
+      expect(waving.bowHinge).toBeLessThan(0.02);
+    },
+  );
+
   it("accents a new attack, lets a sustained vowel settle and articulates the next phrase", () => {
     const model = createNarrationMotion("seorin", 17);
     const sound = { ...idle, level: 0.8, brightness: 0.9 };

@@ -30,7 +30,7 @@ export function isPetWindow(
   );
 }
 
-const greeting = { emotion: "happy", gesture: "greeting" } as const;
+const greeting = { emotion: "happy", gesture: "bow" } as const;
 
 export function DesktopPet() {
   const [token] = useState(() =>
@@ -168,7 +168,11 @@ function PetSurface({
           aria-label="펫 캐릭터"
           value={character}
           disabled={locked}
-          onChange={(e) => setCharacter(e.target.value as AvatarCharacter)}
+          onChange={(e) => {
+            preview.stop();
+            setPreviewedReply(state.latestCue);
+            setCharacter(e.target.value as AvatarCharacter);
+          }}
         >
           {Object.entries(avatarNames).map(([id, name]) => (
             <option key={id} value={id}>

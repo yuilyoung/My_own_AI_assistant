@@ -32,7 +32,7 @@ const samples = {
   greeting: {
     label: "인사말 듣기",
     prompt: "안녕하세요!",
-    cue: { emotion: "happy", gesture: "greeting" },
+    cue: { emotion: "happy", gesture: "bow" },
   },
   intro: {
     label: "자기소개 듣기",
