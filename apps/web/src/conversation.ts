@@ -1,4 +1,4 @@
-import type { AvatarCharacter } from "./avatar-cast";
+import type { Cast3DId } from "./CastModel3D";
 import {
   GatewayClient,
   type Mode,
@@ -119,7 +119,7 @@ export class Conversation {
     const old = this.active;
     this.active = null;
     if (old) void this.client.cancelTurn(old.sid, old.tid).catch(() => {});
-    this.patch({ busy: false });
+    this.patch({ busy: false, latestCue: null });
   }
   connect() {
     return this.connectToService(null);
@@ -235,7 +235,7 @@ export class Conversation {
         this.patch({ error: String(error), busy: false });
     }
   }
-  async send(voice?: AvatarCharacter) {
+  async send(voice?: Cast3DId) {
     const text = this.state.input.trim(),
       session = this.state.session;
     if (

@@ -11,7 +11,7 @@
 | whisper.cpp | https://github.com/ggml-org/whisper.cpp | 로컬 STT 실행 파일·다국어 모델 별도 설치 |
 | Ollama | https://github.com/ollama/ollama | 로컬 LLM 서버, 모델 라이선스 별도 |
 | Qwen3-4B | https://huggingface.co/Qwen/Qwen3-4B | 소형 초기 기준 모델 후보, 성능 미측정 |
-| Supertonic 2 | [제작사 모델 카드](https://huggingface.co/supertone-oss-archive/supertonic-2) | 로컬 한국어 TTS 워커와 내장 음성 여섯 편 |
+| Supertonic 2 | [제작사 모델 카드](https://huggingface.co/supertone-oss-archive/supertonic-2) | 로컬 한국어 TTS 워커와 여섯 캐릭터의 한국어 데모 음성 |
 | sherpa-onnx | [프로젝트와 라이선스](https://github.com/k2-fsa/sherpa-onnx) | CPU에서 Supertonic 2 INT8 모델 실행 |
 | MeloTTS | https://github.com/myshell-ai/MeloTTS | 별도 한국어 TTS 워커 |
 | MeloTTS Korean | https://huggingface.co/myshell-ai/MeloTTS-Korean | 실제 가중치/부속 파일의 조건도 확인 |
@@ -19,6 +19,8 @@
 | FastAPI | https://github.com/fastapi/fastapi | Gateway |
 | Pydantic | https://github.com/pydantic/pydantic | 계약 검증 |
 | React | https://github.com/facebook/react | React 대화 UI, 진단 화면과 별도 |
+| MakeHuman hm08 · MPFB | [원본과 CC0 고지](../../assets/cast3d/makehuman/README.md) | Blender에서 연령별 체형과 관절을 맞추는 인체 메시·변형·가중치 |
+| three.js r180 | [MIT 라이선스](../../apps/web/public/licenses/three.txt) | 오리지널 3D 캐릭터의 glTF 로딩과 WebGL 렌더링 |
 | Vite | https://github.com/vitejs/vite | React UI 개발·운영 빌드 |
 
 whisper.cpp/Ollama/MeloTTS/Silero의 코드 라이선스 및 Qwen/Melo의 모델 카드 검토는 초기 선정의 근거다. 같은 제품 이름 아래 코드·런타임·가중치의 조건이 항상 같지는 않다. 실제 배포 파일 목록과 해시 기반으로 고지를 작성해야 한다.
@@ -28,6 +30,8 @@ whisper.cpp/Ollama/MeloTTS/Silero의 코드 라이선스 및 Qwen/Melo의 모델
 하나, 서린, 이솔은 이 프로젝트를 위해 생성한 원본 일러스트다. 원화에서 눈·입술·머리·의상을 분리했고, 인사와 가리키기에 쓸 소매와 손도 인물별로 제작했다. 한국 교복 참고 사진에서는 재킷의 깃과 흰 셔츠, 리본의 배치를 관찰했다. 사진과 외부 작품의 스틸은 참고 링크로 제공하며 앱과 영상에는 프로젝트 원화를 사용한다. [한국 교복 사진](https://github.com/uUZINN/gogyobok-blogSite/blob/a21640d0ffb017322668a5d0658dbe08f81c135c/assets/img/main_slide06.jpg) · [세 캐릭터의 원화와 작화 출처](motion-characters.md)
 
 세 인물의 인사·자기소개 대본은 이 프로젝트에서 작성했다. 낭독에는 로컬 Supertonic 2의 F2(하나), F1(서린), F4(이솔) 스타일을 사용했다. 하나는 경쾌한 리듬, 이솔은 밝고 부드러운 음색, 서린은 차분하고 또렷한 말투로 조율했다. 공개 한국어 발화의 속도와 쉼을 참고했으며, 웹 미리듣기와 대화 답변은 합성한 캐릭터 음성을 사용한다. 브라우저에 배포하는 파일은 합성된 음원이며 추론용 모델은 워커를 사용할 때 따로 받는다. 제작사 예제 코드는 MIT, Supertonic 2 가중치는 OpenRAIL-M 조건을 따른다. [제작사 코드와 라이선스](https://github.com/supertone-oss-archive/supertonic#license) · [Supertonic 2 모델 라이선스](https://huggingface.co/supertone-oss-archive/supertonic-2/blob/main/LICENSE) · [INT8 모델 배포 파일과 체크섬](../../workers/tts-supertonic/README.md)
+
+3D 캐릭터 여섯 명의 기준 초상과 배경은 첨부 시안의 인물 설정을 바탕으로 이번 작업에서 생성했다. 초상의 얼굴 특징점을 MediaPipe Face Mesh로 추정해 개인별 메시를 구성했다. 런타임에는 얼굴 텍스처와 움직임을 포함한 GLB, 캐릭터별 배경과 합성 음원을 배포한다. [기준 초상](../../assets/cast3d/portraits) · [MediaPipe Face Mesh](https://github.com/google-ai-edge/mediapipe/blob/master/docs/solutions/face_mesh.md) · [3D 모델과 음성 제작](original-3d-cast.md)
 
 ## Live2D의 별도 배포 관문
 
@@ -57,7 +61,7 @@ Open-LLM-VTuber: https://github.com/Open-LLM-VTuber/Open-LLM-VTuber
 
 설치 문서의 예제가 현재 Windows/macOS 또는 Python 조합에서 검증됐다는 뜻은 아니다. 음성 워커는 Gateway 환경에서 격리하고 실제 호환 revision을 확인한 뒤 고정한다.
 
-## 무료 API와 구독 — 후속 검토, 현재 미구현
+## 외부 API 및 자동 결제 연동 후보
 
 Gemini 가격/한도/약관:
 https://ai.google.dev/gemini-api/docs/pricing

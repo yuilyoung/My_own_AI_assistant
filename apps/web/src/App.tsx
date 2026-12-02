@@ -5,7 +5,13 @@ import { AvatarPanel } from "./AvatarPanel";
 import { DesktopPet, isPetWindow } from "./DesktopPet";
 import { DemoStudio } from "./DemoStudio";
 import { characterForMode, type AvatarCharacter } from "./avatar-cast";
-import { AvatarMotionBridge } from "./avatar-motion";
+import {
+  AvatarMotionBridge,
+  isExpressionCue,
+  isMotionCue,
+} from "./avatar-motion";
+import { CastModel3D, type Cast3DId } from "./CastModel3D";
+import { cast3DIds, cast3DProfiles } from "./cast3d-profiles";
 import { dispatchAvatarCues } from "./avatar-cues";
 import { Conversation } from "./conversation";
 import { Player } from "../../diagnostics/player.mjs";
@@ -23,6 +29,8 @@ function Workspace({
   app,
   character,
   onCharacterChange,
+  model3D,
+  onModel3DChange,
   level,
   brightness,
   bridge,
@@ -30,6 +38,8 @@ function Workspace({
   app: Conversation;
   character: AvatarCharacter;
   onCharacterChange: (character: AvatarCharacter) => void;
+  model3D: Cast3DId | null;
+  onModel3DChange: (id: Cast3DId | null) => void;
   level: number;
   brightness: number;
   bridge: AvatarMotionBridge;
@@ -83,6 +93,11 @@ function Workspace({
   const serviceLabel = serviceLabels[state.service ?? "demo"];
   const model = selectedService?.model ?? state.status?.model;
   const mode = state.mode === "assistant" ? "개인 비서" : "가상 소개팅";
+  const activeModel =
+    model3D && state.mode === "companion" && !cast3DProfiles[model3D].adult
+      ? "seorin"
+      : model3D;
+  const cue = state.latestCue;
   const voiceLabel = {
     idle: "마이크로 입력",
     opening: "마이크 권한 확인 중",
@@ -181,18 +196,55 @@ function Workspace({
       </nav>
       <div className="workspace">
         <aside className="avatar-container">
-          <AvatarPanel
-            key={`${state.mode}:${state.service}`}
-            bridge={bridge}
-            mode={state.mode}
-            defaultCharacter={character}
-            onCharacterChange={onCharacterChange}
-            level={level}
-            brightness={brightness}
-            cue={state.latestCue ?? undefined}
-            busy={state.busy}
-            voiceActive={state.voice !== "idle"}
-          />
+          <label className="avatar-panel__label">
+            캐릭터 표현
+            <select
+              className="avatar-panel__select"
+              value={activeModel ?? ""}
+              disabled={!state.session}
+              onChange={(event) => {
+                app.stop();
+                onModel3DChange(
+                  (event.target.value || null) as Cast3DId | null,
+                );
+              }}
+            >
+              <option value="">2D 아바타</option>
+              {cast3DIds
+                .filter(
+                  (id) =>
+                    state.mode === "assistant" || cast3DProfiles[id].adult,
+                )
+                .map((id) => (
+                  <option key={id} value={id}>
+                    3D · {cast3DProfiles[id].name} · {cast3DProfiles[id].role}
+                  </option>
+                ))}
+            </select>
+          </label>
+          {activeModel ? (
+            <CastModel3D
+              character={activeModel}
+              level={level}
+              brightness={brightness}
+              gesture={isMotionCue(cue?.gesture) ? cue.gesture : "idle"}
+              emotion={isExpressionCue(cue?.emotion) ? cue.emotion : "neutral"}
+              cueToken={cue}
+            />
+          ) : (
+            <AvatarPanel
+              key={`${state.mode}:${state.service}`}
+              bridge={bridge}
+              mode={state.mode}
+              defaultCharacter={character}
+              onCharacterChange={onCharacterChange}
+              level={level}
+              brightness={brightness}
+              cue={state.latestCue ?? undefined}
+              busy={state.busy}
+              voiceActive={state.voice !== "idle"}
+            />
+          )}
         </aside>
         <section className="chat-panel">
           <div className="chat-heading">
@@ -241,7 +293,9 @@ function Workspace({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void app.send(characterForMode(character, state.mode));
+              void app.send(
+                activeModel ?? characterForMode(character, state.mode),
+              );
             }}
           >
             <label htmlFor="message">메시지</label>
@@ -381,6 +435,7 @@ export function App() {
 
 function WebApp() {
   const [token, setToken] = useState("");
+  const [model3D, setModel3D] = useState<Cast3DId | null>(null);
   const [character, setCharacter] = useState<AvatarCharacter>("seorin");
   const [app, setApp] = useState<Conversation | null>(null),
     [level, setLevel] = useState(0),
@@ -444,6 +499,8 @@ function WebApp() {
         <Workspace
           app={app}
           character={character}
+          model3D={model3D}
+          onModel3DChange={setModel3D}
           onCharacterChange={setCharacter}
           level={level}
           brightness={brightness}
@@ -493,7 +550,12 @@ function WebApp() {
           <span>토큰 없이 체험할 수 있어요.</span>
         </p>
       </section>
-      <DemoStudio character={character} onCharacterChange={setCharacter} />
+      <DemoStudio
+        character={character}
+        onCharacterChange={setCharacter}
+        model3D={model3D}
+        onModel3DChange={setModel3D}
+      />
       <section
         id="connection"
         className="site-connection"
