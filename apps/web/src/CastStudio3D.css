@@ -15,6 +15,39 @@
   width: 100%;
 }
 
+/* Keep the full reference portrait in the landscape card, extending only its studio backdrop. */
+.cast-grid-3d .studio-cast-media--photo {
+  background-size: 100% 100%;
+}
+
+.cast-grid-3d .studio-cast-media--photo::before {
+  position: absolute;
+  inset: -4px;
+  background: inherit;
+  background-position: 1.2% center;
+  background-size: 3600% 100%;
+  filter: blur(4px);
+  content: "";
+}
+
+.cast-grid-3d .studio-cast-media--photo img {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+  object-position: center;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 5%,
+    black 95%,
+    transparent
+  );
+}
+
 .cast-grid-3d .studio-cast-media::after {
   inset: 0;
   background: linear-gradient(29deg, #211530df, #21153075 16%, transparent 45%);
@@ -24,6 +57,7 @@
   margin-top: 18px;
 }
 
+.cast-format-select,
 .cast-mode-select {
   display: flex;
   align-items: center;
@@ -33,6 +67,7 @@
   font-weight: 650;
 }
 
+.cast-format-select select,
 .cast-mode-select select {
   min-height: 44px;
   border: 1px solid var(--site-line);
@@ -40,6 +75,17 @@
   padding-inline: 10px;
   background: var(--site-panel);
   color: var(--site-text);
+}
+
+.cast-format-select {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.cast-format-select select {
+  width: auto;
 }
 
 .subscriber-panel {
@@ -102,4 +148,40 @@
 
 .subscriber-panel [role="alert"] {
   color: #922939;
+}
+
+.cast-video-stage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  aspect-ratio: 3 / 5;
+  max-height: 78svh;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #202020;
+}
+
+.cast-video-stage > :is(video, img) {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.cast-video-stage > img {
+  position: relative;
+  background: #202020;
+}
+
+.cast-video-toggle {
+  position: absolute;
+  bottom: 0.5rem;
+  right: 0.5rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #ffffff70;
+  border-radius: 0.5rem;
+  background: #19171ee6;
+  color: white;
+  cursor: pointer;
 }
