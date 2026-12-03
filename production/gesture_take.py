@@ -83,6 +83,22 @@ class Gesture:
                 ).joints
                 for name in source["photographs"]
             ]
+        if self.arm_anchors is not None and actor == "hana":
+            from arm_guides import interpolate_bones
+
+            self.arc_phase = np.linspace(0, self.count, 129)
+            curve = []
+            for position in self.arc_phase:
+                index = min(int(position // 4), 3)
+                joints = interpolate_bones(
+                    self.arm_anchors[index],
+                    self.arm_anchors[index + 1],
+                    position / 4 - index,
+                )
+                curve.append(joints[2:])
+            length = np.linalg.norm(np.diff(curve, axis=0), axis=2).mean(axis=1)
+            self.arc_distance = np.r_[0, np.cumsum(length)]
+            self.arc_distance /= self.arc_distance[-1]
         self.optical = []
         # Short-distance displacement between consecutively inferred photos. This
         # sub-frame resampling permits independent gaze/shoulder/hip phase curves.
@@ -205,6 +221,24 @@ class Gesture:
         else:
             body = pulse(t, 0.17, 0.93, 1.66, 2.57)
             gaze = pulse(t, 0.09, 0.78, 1.65, 2.5)
+            if self.arm_anchors is not None and self.actor == "hana":
+                # Her third photographic interval contains nearly half the wrist path.
+                # Allocate time by hand travel distance, including gentle acceleration
+                # and deceleration, to bound displacement between RIFE inputs.
+                def travel(value):
+                    v = float(np.clip(value, 0, 1))
+                    a = 0.16
+                    if v < a:
+                        return v * v / (2 * a * (1 - a))
+                    if v > 1 - a:
+                        return 1 - (1 - v) ** 2 / (2 * a * (1 - a))
+                    return (v - a / 2) / (1 - a)
+
+                distance = travel((t - 0.09) / 1.22) * (1 - travel((t - 1.90) / 1.22))
+                body = (
+                    float(np.interp(distance, self.arc_distance, self.arc_phase))
+                    / self.count
+                )
             phase = np.full(H, body)
         if self.arm_anchors is not None:
             film = self.sample_fast_wrist(

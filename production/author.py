@@ -247,7 +247,7 @@ class Take:
             self.duration = {
                 "idle": 4.8,
                 "bow": 2.75,
-                "wave": 2.9,
+                "wave": 3.23 if actor == "hana" else 2.9,
                 "point": 2.8,
                 "tilt": 2.6,
                 "nod": 2.3,
