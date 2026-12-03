@@ -1,0 +1,216 @@
+{
+  "actor": "hana",
+  "production": "Editorial jacket and raspberry skirt photographic bank",
+  "wardrobe": "Cropped open ivory bouclé jacket with fine beading over blush satin blouse with rounded collar, jewel raspberry pleated skirt, pearl ankle socks, burgundy Mary Jane flats and small star hair ornament.",
+  "mid_high_bow_references": [
+    "refs/hana/body-front.png",
+    "refs/hana/mid-bow.png",
+    "refs/hana/bow.png",
+    "refs/hana/face-front.png"
+  ],
+  "smile_donor_source": {
+    "file": "gallery/hana/portrait-source.png",
+    "crop_xyxy": [
+      140,
+      0,
+      1262,
+      1122
+    ]
+  },
+  "generator": "OpenAI ImageGen, still-photo reference conditioning. The output stills are the reusable inputs to the native 30fps pose rig.",
+  "gallery_source": "gallery/hana/portrait-source.png",
+  "gallery_xyxy_crop": [
+    1,
+    1,
+    1401,
+    1121
+  ],
+  "gallery_render_size": [
+    800,
+    640
+  ],
+  "gallery_resampler": "Pillow Lanczos, lossless WebP",
+  "origin": {
+    "refs/hana/body-front.png": {
+      "sha256": "364d301ad806eda6eea70b828032552050becc1fffcad962a845a7903b820e06"
+    },
+    "refs/hana/bow.png": {
+      "sha256": "0848793c4ed65b920d192cde0dbe7de193cbf05db9fd716d0576ce88709abfb1"
+    },
+    "refs/hana/face-front.png": {
+      "sha256": "5798ece6e6dc80f1044ef3fdf061ec6891eb06e45eddfc582f60aefe5cf04738"
+    },
+    "refs/hana/mid-bow.png": {
+      "sha256": "b1cb1bbf6c1e3967be71b326d92582a8502699a68b0206df572a9cd4185c6203"
+    },
+    "refs/hana/mid-point.png": {
+      "sha256": "3b37060d58c07ba1acf6fb2e55b218b964e724394cf3098867e57d886d29dfad"
+    },
+    "refs/hana/mid-wave.png": {
+      "sha256": "ae5d50106763de69b311ea4146b8a86bf96cbe40df0626f7534ab469a1df5c1a"
+    },
+    "refs/hana/point.png": {
+      "sha256": "959c47a1b2adc38e7ee30fd7b9c3d5fd0172cc609d36cdc31837619e0f873f21"
+    },
+    "refs/hana/quarter-point.png": {
+      "sha256": "2c2deeabb06ab4f550272598d2164107bcb38b5aff2a7750f2ae6fb3696dfe96"
+    },
+    "refs/hana/quarter-wave.png": {
+      "sha256": "d0342983025acbff89d7d08d4e8227aa4426957fbd5d2794c4dc2f61da3a2617"
+    },
+    "refs/hana/upper-point.png": {
+      "sha256": "b3c080a365a2c3bdfabd545cf9d280dd216ed62bcee8815fb2228a4cd9678507"
+    },
+    "refs/hana/upper-wave.png": {
+      "sha256": "f70af2f0e302edd9673648e22703816b8e6c0baf15d74159c466d3402c0097c1"
+    },
+    "refs/hana/wave.png": {
+      "sha256": "d7db88704e35ddde2ba5dff37051d505d5e38b227b6ed068400773da16f77a30"
+    },
+    "study/people/hana/data/blink.png": {
+      "sha256": "7bcabc77a0a6d99f72808255e3367a660a6c7b638fd07d2dd2b2d2d7b6e08387"
+    },
+    "study/people/hana/data/mouth.png": {
+      "sha256": "c983cad10d678ba15d46fd7f47dc3685158e2c2b841c07494f379084720df20d"
+    }
+  },
+  "files": {
+    "refs/hana/body-front.png": {
+      "sha256": "e5a6015ae77c237f9bdec8d4539424756c6e3706616e9a3c34ba0ad377c332e0",
+      "bytes": 1908911,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "6d272fb7cc75fd8000af75f699b64eb9f99c4ed4d0d48cb91be452302e013266"
+    },
+    "refs/hana/mid-bow.png": {
+      "sha256": "3b7803228e88a6b7d41329329dcb8acbe264e48794c408b3186cbed04d4a44af",
+      "bytes": 1869476,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "11c37fef79ead520cbae21b43c2cc20e64d5fb3434d99bc7cd68dde7a56a7b68"
+    },
+    "refs/hana/mid-high-bow.png": {
+      "sha256": "3b19e27309470a7f3ccc61e5d8bf150e14c15cf531065676fe84f60f9dae3eea",
+      "bytes": 1815818,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "0d22cdad5a82debd3c092f3c88a83fbfe623999e4365897235ee7b964d49c2e1"
+    },
+    "refs/hana/bow.png": {
+      "sha256": "07519d9a16efeb06a04398ba1f1b26b0719ab6ecbb9ecd79695aa74a9c10783a",
+      "bytes": 1801864,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "61dc7554cc796c36467b3758c6898c4433753d140b51f79d9f14ef6c683ea8a1"
+    },
+    "refs/hana/quarter-wave.png": {
+      "sha256": "ff7b3b51329023192b4dcdaff347a45888ffd0faf3ea56771f2a3745465bfabd",
+      "bytes": 1856857,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "b036e25ef17d2268013bb61b4f29880d5ec465acfde1fc9ca303cc0949641a5b"
+    },
+    "refs/hana/mid-wave.png": {
+      "sha256": "b58492cd8d4c47c9d5594a1c2e909c9541bdfb331baa2d53cefe20cd0ea4a1dc",
+      "bytes": 1844410,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "695d6fd568a83d4bef2bc3f6827f0a0d6e6de5adcc5cc6a284c7b649d8cbb0b4"
+    },
+    "refs/hana/upper-wave.png": {
+      "sha256": "a027b8e63f922a613ddec630e3d64bac72c2eab7c68f9e9d23ee1ddcc9ace6c8",
+      "bytes": 1855234,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "a5996d74cd5e2136549dd87ddb7b8cddb92790f44317bcac6bf346565913660b"
+    },
+    "refs/hana/wave.png": {
+      "sha256": "7230bdd2fa8660a7a2a8b3382edb2fc12ffbaab45439467e110bdd0d8f0d6f7d",
+      "bytes": 1853230,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "293f3814e578d289f64039fc194a4ad232bcfb0478ed39b9abe0c28f006a8c75"
+    },
+    "refs/hana/quarter-point.png": {
+      "sha256": "9e9a021224e7c6a407438194d8dba62de036d9b6da3f2b80f9c597f4f735d327",
+      "bytes": 1838129,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "756ad112c2b3586af4adf260207b12b3b98617a71f33c072ce37adb02a38c6a1"
+    },
+    "refs/hana/mid-point.png": {
+      "sha256": "82aff58aca00d32fce4a20623c08a0a71a139d780ea6e12101630da25d5460f7",
+      "bytes": 1870465,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "a624db60a6715574ffa2c9533966c2885f1f0948a604b8fe77631cbf1ce66c29"
+    },
+    "refs/hana/upper-point.png": {
+      "sha256": "9159bdf6366f27cded7f67d3f791fbd3c907645f4e521bbd87f232eb90fc211c",
+      "bytes": 1854631,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "8834a067daa3bd99995c59151b1cfa213d309d76b8836ca1058d653008ed6039"
+    },
+    "refs/hana/point.png": {
+      "sha256": "17b972c194fffd23541adeb1e1b4a14644cfa83bf498869a2bba7511ebeb92f3",
+      "bytes": 1864888,
+      "width": 887,
+      "height": 1774,
+      "rgb_sha256": "a19499956bbc3234308a996369ba65b8c0336d8b6c9d34e0279b1ffeeff28e18"
+    },
+    "refs/hana/face-front.png": {
+      "sha256": "76122d497ab01ebb78a0ca0ebfb44e0db3a5465b2f025c8b81a1713689b67cc5",
+      "bytes": 2402546,
+      "width": 1254,
+      "height": 1254,
+      "rgb_sha256": "3be7f6cae8c7b622ad7b612a425440c1edd59a5e6f05f3e97ef59916ce8cf111"
+    },
+    "study/people/hana/data/front.png": {
+      "sha256": "76122d497ab01ebb78a0ca0ebfb44e0db3a5465b2f025c8b81a1713689b67cc5",
+      "bytes": 2402546,
+      "width": 1254,
+      "height": 1254,
+      "rgb_sha256": "3be7f6cae8c7b622ad7b612a425440c1edd59a5e6f05f3e97ef59916ce8cf111"
+    },
+    "study/people/hana/data/mouth.png": {
+      "sha256": "abc76b4477cef281ae13657429d0531d9021cd2e1561cf6a336bc7212da0c1a7",
+      "bytes": 2485644,
+      "width": 1254,
+      "height": 1254,
+      "rgb_sha256": "62ca785fcd085659b0dfb400828999c99e8fd9d11ef46847cd009ae9cd416470"
+    },
+    "study/people/hana/data/blink.png": {
+      "sha256": "b10c57edd1e5afe4cfe69bac9a72b93ec412f39da732888dc60545e10ad5fe40",
+      "bytes": 2428182,
+      "width": 1254,
+      "height": 1254,
+      "rgb_sha256": "3aa355b9ed342a1decb2eade167733a4f4b874f2d8c0fda3174f4e73d0094cd4"
+    },
+    "study/people/hana/data/smile.png": {
+      "sha256": "848f4137d54067a2254f056bc3eaeb84c651e3a19917acb2e2b63bd8f95be225",
+      "bytes": 1718077,
+      "width": 1122,
+      "height": 1122,
+      "rgb_sha256": "66fbacdf2023219944e201045e11f8fd91d95701928b84b426ce595e4c92549d"
+    },
+    "study/people/hana/data/landmarks.json": {
+      "sha256": "ad6165a1e929f69fbb67f6b23eb8e1bf5d8717a16693515e7b96067b0c02195e",
+      "bytes": 117880
+    },
+    "gallery/hana/portrait-source.png": {
+      "sha256": "76801756b79c12412e90605acb86c6f9b9753415c447d43e0861be186cde6902",
+      "bytes": 2153055,
+      "width": 1402,
+      "height": 1122,
+      "rgb_sha256": "11a0f498591db4a8dc738f19cf6540db0dd52b0fdcbf215c96077898e6c73445"
+    },
+    "gallery/hana/portrait.webp": {
+      "sha256": "b630cc1779f291635e3737336c77031d4a4938e2f9d6e0ea9e4fb16968c36609",
+      "bytes": 475572,
+      "width": 800,
+      "height": 640,
+      "rgb_sha256": "7cedbce2073430c10f4b91963f2d72703de9819d0a281463ae3f03b995ef9a2e"
+    }
+  }
+}

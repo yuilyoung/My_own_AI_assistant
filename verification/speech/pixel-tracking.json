@@ -1,0 +1,146 @@
+{
+  "doyun-dialogue": {
+    "encoded_sha256": "8e4c67cb2a62e6d674512c7168ebf61fc0898e2f58f290436f3dbffcac9348e2",
+    "valid_pairs": 131,
+    "available_pairs": 137,
+    "p95_abs_x_px": 0.166,
+    "maximum_abs_x_px": 0.539,
+    "median_signed_x_px": 0.0
+  },
+  "doyun-greeting": {
+    "encoded_sha256": "81ffe23cda964a7747a5e982a6576433ac287bd37c32ac873c602197d45fad42",
+    "valid_pairs": 85,
+    "available_pairs": 109,
+    "p95_abs_x_px": 0.279,
+    "maximum_abs_x_px": 0.506,
+    "median_signed_x_px": -0.013
+  },
+  "doyun-intro": {
+    "encoded_sha256": "0b16d5c7a66b127bb45d66aaa04d5299ab57f4a6ae007acd8b173f99d764eb6b",
+    "valid_pairs": 169,
+    "available_pairs": 172,
+    "p95_abs_x_px": 0.21,
+    "maximum_abs_x_px": 0.277,
+    "median_signed_x_px": 0.002
+  },
+  "hana-dialogue": {
+    "encoded_sha256": "35d863eb789e1a563b245e2e3e18d2019fe5d090d244cc87bdf2d37a9f914a6d",
+    "valid_pairs": 161,
+    "available_pairs": 164,
+    "p95_abs_x_px": 0.482,
+    "maximum_abs_x_px": 0.669,
+    "median_signed_x_px": -0.01
+  },
+  "hana-greeting": {
+    "encoded_sha256": "15ba0bd88548594af169815465ed0168ccf801623a34822cc15c2b9358b7e175",
+    "valid_pairs": 202,
+    "available_pairs": 212,
+    "p95_abs_x_px": 0.427,
+    "maximum_abs_x_px": 0.723,
+    "median_signed_x_px": 0.003
+  },
+  "hana-intro": {
+    "encoded_sha256": "fbfbf40fe5bbe30342ed723617fd10925bc1cc26ecd9f49068ab5b49bdf06194",
+    "valid_pairs": 234,
+    "available_pairs": 244,
+    "p95_abs_x_px": 0.419,
+    "maximum_abs_x_px": 0.616,
+    "median_signed_x_px": 0.002
+  },
+  "hyeonu-dialogue": {
+    "encoded_sha256": "f61655c3889881deea2134e359ba6aaa9db6147b8be4ad0b11f9d9d54e6a721e",
+    "valid_pairs": 164,
+    "available_pairs": 167,
+    "p95_abs_x_px": 0.277,
+    "maximum_abs_x_px": 0.541,
+    "median_signed_x_px": -0.003
+  },
+  "hyeonu-greeting": {
+    "encoded_sha256": "9bde5b4000256d60c2dcd68b015faf7e0c8d2fc6e781360bbb4178cbeb83c6f4",
+    "valid_pairs": 130,
+    "available_pairs": 139,
+    "p95_abs_x_px": 0.332,
+    "maximum_abs_x_px": 0.419,
+    "median_signed_x_px": 0.008
+  },
+  "hyeonu-intro": {
+    "encoded_sha256": "20c339e7a50c6b9b735028e64eaa14b6aa10d3fea565ff3dc6ff1dec98880b2c",
+    "valid_pairs": 221,
+    "available_pairs": 223,
+    "p95_abs_x_px": 0.265,
+    "maximum_abs_x_px": 0.508,
+    "median_signed_x_px": -0.003
+  },
+  "isol-dialogue": {
+    "encoded_sha256": "fe7c90ea6862c433f300f3deb137c4da3471f8b7314c345c9a879b20952721fe",
+    "valid_pairs": 103,
+    "available_pairs": 120,
+    "p95_abs_x_px": 0.393,
+    "maximum_abs_x_px": 0.632,
+    "median_signed_x_px": 0.0
+  },
+  "isol-greeting": {
+    "encoded_sha256": "6cbf16bf11a7f4a7fba191b5eadaba24fd71c572fc9f81c61ba460619d5ac038",
+    "valid_pairs": 193,
+    "available_pairs": 214,
+    "p95_abs_x_px": 0.432,
+    "maximum_abs_x_px": 0.759,
+    "median_signed_x_px": 0.002
+  },
+  "isol-intro": {
+    "encoded_sha256": "ccdd392f50a5081e9d5103d730b9c55bcbc16180f8ebf35dca15ab733f14d293",
+    "valid_pairs": 175,
+    "available_pairs": 192,
+    "p95_abs_x_px": 0.502,
+    "maximum_abs_x_px": 0.914,
+    "median_signed_x_px": 0.001
+  },
+  "jihu-dialogue": {
+    "encoded_sha256": "92ba19312ac7a7ddbb7052744b2aba7a1678274497ff29e2308de5ef84c42f8c",
+    "valid_pairs": 135,
+    "available_pairs": 137,
+    "p95_abs_x_px": 0.258,
+    "maximum_abs_x_px": 0.396,
+    "median_signed_x_px": 0.003
+  },
+  "jihu-greeting": {
+    "encoded_sha256": "a608366aacbf83d490968efb93e1a39775219ec1ab456856147f10fda07c599c",
+    "valid_pairs": 119,
+    "available_pairs": 125,
+    "p95_abs_x_px": 0.357,
+    "maximum_abs_x_px": 0.506,
+    "median_signed_x_px": -0.002
+  },
+  "jihu-intro": {
+    "encoded_sha256": "a372129bc71e27f3297bbfb8f8df1de8a8ac879ba917dcdcb402934a889807d3",
+    "valid_pairs": 207,
+    "available_pairs": 211,
+    "p95_abs_x_px": 0.239,
+    "maximum_abs_x_px": 0.641,
+    "median_signed_x_px": -0.006
+  },
+  "seorin-dialogue": {
+    "encoded_sha256": "0ebc32fed48c70538c887348c21066961b874c1f5223a27c1d8d71b9c7783f07",
+    "valid_pairs": 162,
+    "available_pairs": 189,
+    "p95_abs_x_px": 0.272,
+    "maximum_abs_x_px": 0.372,
+    "median_signed_x_px": 0.0
+  },
+  "seorin-greeting": {
+    "encoded_sha256": "52abe485215ade85a2d33f3b80c903dc0594756055331fa4a340a24828593608",
+    "valid_pairs": 212,
+    "available_pairs": 238,
+    "p95_abs_x_px": 0.352,
+    "maximum_abs_x_px": 0.701,
+    "median_signed_x_px": 0.003
+  },
+  "seorin-intro": {
+    "encoded_sha256": "b437189778046c1695e82aa45508919e47bf41ffedd66ad46f9217dc9ea13282",
+    "valid_pairs": 212,
+    "available_pairs": 235,
+    "p95_abs_x_px": 0.295,
+    "maximum_abs_x_px": 0.659,
+    "median_signed_x_px": -0.006
+  }
+}

@@ -1,0 +1,1171 @@
+{
+  "format": 1,
+  "common": {
+    "app/apps/web/src/audio3d/korean-syllables.json": {
+      "sha256": "95e36787c5edddc689d89f680e1e4dae78f6776e3540a80191f9ee4df1c40875",
+      "bytes": 10033
+    },
+    "app/scripts/verify_cast_films.py": {
+      "sha256": "134a90614d08ce7e471b42a73e4cfe22f2c95bb8ceb4a07984534e3725066fc1",
+      "bytes": 11068
+    },
+    "app/scripts/prepare_cast_returns.py": {
+      "sha256": "d9474aa2e730e37509e3a8b4e3af15e5177d7727d9d1c6539e95442f1d2a1c77",
+      "bytes": 4494
+    },
+    "app/scripts/prepare_live_cast_tracks.py": {
+      "sha256": "578b97a47105f5089e30c78f994be25a4ff178b233bb2d708cb18cda1b7cea70",
+      "bytes": 3722
+    },
+    "app/scripts/align_cast_speech.py": {
+      "sha256": "b358d227ddbf707e487a22cee7ce18f4e79bbf3671fbe61c530d7f70c688302e",
+      "bytes": 3559
+    },
+    "app/docs/design/cast-voice-verification.json": {
+      "sha256": "f44dd8b1498fbfc49161f055198180cf1c14232a4c9721af87823bf1cffb5b04",
+      "bytes": 9405
+    }
+  },
+  "actors": {
+    "hana": {
+      "package": "packages/hana.zip",
+      "bytes": 37819993,
+      "sha256": "0433df91b3e39bd6aa311988ef14ff5e9ebf979d8ca607d72fb5bdc09091d65f",
+      "files": {
+        "app/apps/web/src/audio/hana-greeting.mp3": {
+          "bytes": 80698,
+          "sha256": "1f0d45a7571fce0a9a6b7a89d7a31d932b075f2a7d935bd2655eba286d4f5f7b"
+        },
+        "app/apps/web/src/audio/hana-intro.mp3": {
+          "bytes": 93697,
+          "sha256": "f092d4f18f361383e79d092bcf82dba949af075e3967505fffd0e6ef61e63c49"
+        },
+        "app/apps/web/src/audio3d/hana-dialogue.mp3": {
+          "bytes": 63051,
+          "sha256": "b43ad35fef3e2af8637f397ac62b6825a6724cadefbcec8f207f26f931a11052"
+        },
+        "arm-sources/hana/arm-matte.png": {
+          "bytes": 2429,
+          "sha256": "1c2e82249f0fa0e030d7527aaf1ec6795746af4ba563573e0f830482992ee387"
+        },
+        "arm-sources/hana/body-front-hand-matte.png": {
+          "bytes": 2044,
+          "sha256": "e27374daba4a381636b880366458d44b155432a8edf2ce9a87ca80859a6ba0b3"
+        },
+        "arm-sources/hana/body-front-hand.json": {
+          "bytes": 1046,
+          "sha256": "78a113f961a8fbf2695f96d6ecbbced480a8fa3c1f14574db91cf48e67f11f6f"
+        },
+        "arm-sources/hana/mid-point-hand-matte.png": {
+          "bytes": 1732,
+          "sha256": "1c31f5a47a478353773d158dc37eeba3edd48ac4a3ca9ffdea09c3628bf79639"
+        },
+        "arm-sources/hana/mid-point-hand.json": {
+          "bytes": 1032,
+          "sha256": "44e08fde6b7012efce2661e270ead6a9adb909d3cf16f6d2ef17f1f30d65975b"
+        },
+        "arm-sources/hana/mid-wave-hand-matte.png": {
+          "bytes": 1965,
+          "sha256": "520ef452014fb6dc2bb5ca0f55a9d770daa0ea6f5635e7c435aa4227504817c2"
+        },
+        "arm-sources/hana/mid-wave-hand.json": {
+          "bytes": 1037,
+          "sha256": "c448f64f63e47db96273f29071f718c569709f07ac20d52812f2ce8711c5d422"
+        },
+        "arm-sources/hana/point-hand-matte.png": {
+          "bytes": 1744,
+          "sha256": "c162d5c41cd90dfbbeab49b5e58e1e0eac81d3447c92799eb4ececb4bafe887f"
+        },
+        "arm-sources/hana/point-hand.json": {
+          "bytes": 1027,
+          "sha256": "59ff166c8aac7a22d27af3eaeca41c781767f258c0b1ee81fadbffad41222ba4"
+        },
+        "arm-sources/hana/quarter-point-hand-matte.png": {
+          "bytes": 1814,
+          "sha256": "a034bbf08fa975c990763b1c72c705cfa550a4ec4f1ca7b4e76c291a3805ca5b"
+        },
+        "arm-sources/hana/quarter-point-hand.json": {
+          "bytes": 1036,
+          "sha256": "4b02efe6afe1255d9c73aa81487c3e1ba2d2ffdc05d20681dec0ae2998c31173"
+        },
+        "arm-sources/hana/quarter-wave-hand-matte.png": {
+          "bytes": 1739,
+          "sha256": "79d38d19cce3bebfcd4cdc3b2b72254837ca418c897bc0844e41c2a9343c94dc"
+        },
+        "arm-sources/hana/quarter-wave-hand.json": {
+          "bytes": 1036,
+          "sha256": "36f717a291aaf943d84b051f241fe2508efc30ae0a9a8852410a8ad006294688"
+        },
+        "arm-sources/hana/sleeve-seam.json": {
+          "bytes": 650,
+          "sha256": "a0da94d6f23d433fd839743f66a61d076b84284fa03c28f340bef02959028cd5"
+        },
+        "arm-sources/hana/upper-point-hand-matte.png": {
+          "bytes": 1730,
+          "sha256": "ac77eb9a2059392a50469f9935cb921f89510a376f7e1a7eaf27e3c09cfc0d02"
+        },
+        "arm-sources/hana/upper-point-hand.json": {
+          "bytes": 1034,
+          "sha256": "44fc3f860ef23668454641a51ec8f0c6e7bc5466d74471b6bd3d0b85b3236325"
+        },
+        "arm-sources/hana/upper-wave-hand-matte.png": {
+          "bytes": 2126,
+          "sha256": "6705ce61d794d70cb83deef4bbf68a35d2497a43f4193d2a48bb56aa61a505a1"
+        },
+        "arm-sources/hana/upper-wave-hand.json": {
+          "bytes": 1054,
+          "sha256": "3e54d92c64d16fc38d4fee4d2d68e7653a19bb820c363e725ee95f95272c0349"
+        },
+        "arm-sources/hana/wave-hand-matte.png": {
+          "bytes": 2403,
+          "sha256": "df9c70ee99363a44b7c48cf3ebccf1875f3d9cf466c87919714beb62b9ca6c8f"
+        },
+        "arm-sources/hana/wave-hand.json": {
+          "bytes": 1045,
+          "sha256": "d17540acb71ffe00cd26c9a4e336be5730890348318b83dc6c1b43580ffcf9c3"
+        },
+        "gallery/hana/portrait-source.png": {
+          "bytes": 2153055,
+          "sha256": "76801756b79c12412e90605acb86c6f9b9753415c447d43e0861be186cde6902"
+        },
+        "gallery/hana/portrait.webp": {
+          "bytes": 475572,
+          "sha256": "b630cc1779f291635e3737336c77031d4a4938e2f9d6e0ea9e4fb16968c36609"
+        },
+        "refs/hana/body-front.png": {
+          "bytes": 1908911,
+          "sha256": "e5a6015ae77c237f9bdec8d4539424756c6e3706616e9a3c34ba0ad377c332e0"
+        },
+        "refs/hana/bow.png": {
+          "bytes": 1801864,
+          "sha256": "07519d9a16efeb06a04398ba1f1b26b0719ab6ecbb9ecd79695aa74a9c10783a"
+        },
+        "refs/hana/face-front.png": {
+          "bytes": 2402546,
+          "sha256": "76122d497ab01ebb78a0ca0ebfb44e0db3a5465b2f025c8b81a1713689b67cc5"
+        },
+        "refs/hana/mid-bow.png": {
+          "bytes": 1869476,
+          "sha256": "3b7803228e88a6b7d41329329dcb8acbe264e48794c408b3186cbed04d4a44af"
+        },
+        "refs/hana/mid-high-bow.png": {
+          "bytes": 1815818,
+          "sha256": "3b19e27309470a7f3ccc61e5d8bf150e14c15cf531065676fe84f60f9dae3eea"
+        },
+        "refs/hana/mid-point.png": {
+          "bytes": 1870465,
+          "sha256": "82aff58aca00d32fce4a20623c08a0a71a139d780ea6e12101630da25d5460f7"
+        },
+        "refs/hana/mid-wave.png": {
+          "bytes": 1844410,
+          "sha256": "b58492cd8d4c47c9d5594a1c2e909c9541bdfb331baa2d53cefe20cd0ea4a1dc"
+        },
+        "refs/hana/point.png": {
+          "bytes": 1864888,
+          "sha256": "17b972c194fffd23541adeb1e1b4a14644cfa83bf498869a2bba7511ebeb92f3"
+        },
+        "refs/hana/quarter-point.png": {
+          "bytes": 1838129,
+          "sha256": "9e9a021224e7c6a407438194d8dba62de036d9b6da3f2b80f9c597f4f735d327"
+        },
+        "refs/hana/quarter-wave.png": {
+          "bytes": 1856857,
+          "sha256": "ff7b3b51329023192b4dcdaff347a45888ffd0faf3ea56771f2a3745465bfabd"
+        },
+        "refs/hana/upper-point.png": {
+          "bytes": 1854631,
+          "sha256": "9159bdf6366f27cded7f67d3f791fbd3c907645f4e521bbd87f232eb90fc211c"
+        },
+        "refs/hana/upper-wave.png": {
+          "bytes": 1855234,
+          "sha256": "a027b8e63f922a613ddec630e3d64bac72c2eab7c68f9e9d23ee1ddcc9ace6c8"
+        },
+        "refs/hana/wave.png": {
+          "bytes": 1853230,
+          "sha256": "7230bdd2fa8660a7a2a8b3382edb2fc12ffbaab45439467e110bdd0d8f0d6f7d"
+        },
+        "registration/hana/body-front.npz": {
+          "bytes": 520661,
+          "sha256": "868397207ed9189bbd0d90a38e4eaec3c953c16a0008ea49045e72ecb746ed6a"
+        },
+        "registration/hana/bow.npz": {
+          "bytes": 437223,
+          "sha256": "ddf27f6eacc8e09f07a98eaf0bf917c7e0a6dfd74bf1e85875c4d2327d9332f9"
+        },
+        "registration/hana/mid-bow.npz": {
+          "bytes": 486118,
+          "sha256": "627b1c68aaa099ddd7a3caaae86e96fabeb8e12868a0fab6906aa61febd52399"
+        },
+        "registration/hana/mid-high-bow.npz": {
+          "bytes": 456874,
+          "sha256": "0ce9d603ec68a60d2c3fe812a8a9060b4a635a9a697a1ee32216d8f403803632"
+        },
+        "registration/hana/mid-point.npz": {
+          "bytes": 495482,
+          "sha256": "af3f5e3b79b14ee3c4d19da014c14db04e401f40d5d840133b3f1c83bb114654"
+        },
+        "registration/hana/mid-wave.npz": {
+          "bytes": 491540,
+          "sha256": "dc15d17d94cc0b4316d46c1f4b386284346143921be5ed81365b19b1891e302b"
+        },
+        "registration/hana/point.npz": {
+          "bytes": 505156,
+          "sha256": "0fc7a8945bbbffcfde1166e2385789aa19fb4b1a878313824eedf5ae369c2a42"
+        },
+        "registration/hana/quarter-point.npz": {
+          "bytes": 501263,
+          "sha256": "3ecbcaa0548e27db7667fa59ec571750a2a6582b8b5671c2af9d2b322eea67a1"
+        },
+        "registration/hana/quarter-wave.npz": {
+          "bytes": 511435,
+          "sha256": "6d129ba634ea2081e95fff2925a20bde5b4a1014e4b165c1d02064a3ae103612"
+        },
+        "registration/hana/upper-point.npz": {
+          "bytes": 507857,
+          "sha256": "10180dabf1b5cc35304dda4faf203d493a762a0b552d3026fad7aecb174d7d67"
+        },
+        "registration/hana/upper-wave.npz": {
+          "bytes": 504636,
+          "sha256": "c5855eb391a1c9e8c2ec892dd8888f39203a8fd269e302f7ac9b6e3400dbc125"
+        },
+        "registration/hana/wave.npz": {
+          "bytes": 505236,
+          "sha256": "85c13c44d7285322e6f3719cd66d47ef42c8a3653662e324d45e3b23c5672f34"
+        },
+        "study/people/hana/data/blink.png": {
+          "bytes": 2428182,
+          "sha256": "b10c57edd1e5afe4cfe69bac9a72b93ec412f39da732888dc60545e10ad5fe40"
+        },
+        "study/people/hana/data/front.png": {
+          "bytes": 2402546,
+          "sha256": "76122d497ab01ebb78a0ca0ebfb44e0db3a5465b2f025c8b81a1713689b67cc5",
+          "member": "refs/hana/face-front.png"
+        },
+        "study/people/hana/data/landmarks.json": {
+          "bytes": 117880,
+          "sha256": "ad6165a1e929f69fbb67f6b23eb8e1bf5d8717a16693515e7b96067b0c02195e"
+        },
+        "study/people/hana/data/mouth.png": {
+          "bytes": 2485644,
+          "sha256": "abc76b4477cef281ae13657429d0531d9021cd2e1561cf6a336bc7212da0c1a7"
+        },
+        "study/people/hana/data/smile.png": {
+          "bytes": 1718077,
+          "sha256": "848f4137d54067a2254f056bc3eaeb84c651e3a19917acb2e2b63bd8f95be225"
+        }
+      }
+    },
+    "isol": {
+      "package": "packages/isol.zip",
+      "bytes": 18123166,
+      "sha256": "07dee1c09b655d229e3bfe462714a53b3260b0c2e17233be188c98dfb1c7bb8e",
+      "files": {
+        "app/apps/web/src/audio/isol-greeting.mp3": {
+          "bytes": 79243,
+          "sha256": "03c5885fbdc566855ab84207f374316a51c4d438948ef5d4d8ac367c5b9d8e05"
+        },
+        "app/apps/web/src/audio/isol-intro.mp3": {
+          "bytes": 71755,
+          "sha256": "48ffe28c0ec6cdad80ce8f731e398a6143984ba72469c6b6b5d7c04eb02b78b1"
+        },
+        "app/apps/web/src/audio3d/isol-dialogue.mp3": {
+          "bytes": 45394,
+          "sha256": "134231f3e7ee469d553ab2d9767b337e2d8a21772bec1a9d4958aa1db14138fc"
+        },
+        "arm-sources/isol/arm-matte.png": {
+          "bytes": 2482,
+          "sha256": "3857eb66a32d5abcc835304fa64ad7ab834d7a36885e33ee768914460d6fe318"
+        },
+        "arm-sources/isol/body-front-hand-matte.png": {
+          "bytes": 1976,
+          "sha256": "845009262d41f7812915101ec856e075824d9ec6928d480c958886efb9ee2a9f"
+        },
+        "arm-sources/isol/body-front-hand.json": {
+          "bytes": 1033,
+          "sha256": "202066a93a89e0d323cec0dbe3b83da9b884dcfc107d5d2cef920ebfcb4833c1"
+        },
+        "arm-sources/isol/mid-point-hand-matte.png": {
+          "bytes": 1701,
+          "sha256": "5bc8eeb74556c1c5745441611a1fd9fb5f173bbb9d215d61c29ddc3918b646a7"
+        },
+        "arm-sources/isol/mid-point-hand.json": {
+          "bytes": 1030,
+          "sha256": "34ef76819c1f56c9c22d0cf4563dadf3cbdd58e06538a5be45f99c9f305568d4"
+        },
+        "arm-sources/isol/mid-wave-hand-matte.png": {
+          "bytes": 1979,
+          "sha256": "d60163822843cc85c6feb1bf18338989febd5b976664b217d4db3dd4470563b1"
+        },
+        "arm-sources/isol/mid-wave-hand.json": {
+          "bytes": 1038,
+          "sha256": "fb0dbda229c2e88da863dd2ca2efbf33e59169b60bf33a4a753aec8952fed74d"
+        },
+        "arm-sources/isol/point-hand-matte.png": {
+          "bytes": 1655,
+          "sha256": "63a3e52e4d6e98d8927bf61c51a222a8f0dc254dd769870ad70f8a6f524fc57c"
+        },
+        "arm-sources/isol/point-hand.json": {
+          "bytes": 1026,
+          "sha256": "750b6759644bf6057dcd13a2053ef7f5b7b22e926b192d19999e73b902c2d784"
+        },
+        "arm-sources/isol/wave-hand-matte.png": {
+          "bytes": 2384,
+          "sha256": "4afbaf7aeaadd058433b9c4750653ec77f3d29ddb2c2d75ca02622ef532189b6"
+        },
+        "arm-sources/isol/wave-hand.json": {
+          "bytes": 1048,
+          "sha256": "20226d702f9786e023b99a6d81555569d72a1e81f1336cb9e0a856044a311aaf"
+        },
+        "gallery/isol/portrait.webp": {
+          "bytes": 244088,
+          "sha256": "be39d5626a1b20f752ca1632cc4f4696fb206d07801a3d9835a63857b87f2f58"
+        },
+        "refs/isol/body-front.png": {
+          "bytes": 609124,
+          "sha256": "31bdf6031b44424ac9cdd61bd4194afa750b76dba66d32b1734477a585938f0b"
+        },
+        "refs/isol/bow.png": {
+          "bytes": 1899065,
+          "sha256": "5649feeb013cc7d5ac3ba56d93aaef9ee44550897499cf5b404f04b950446cd3"
+        },
+        "refs/isol/face-front.png": {
+          "bytes": 356286,
+          "sha256": "49926587acf26ca19f901ecaab3d657af126a2142c8b20be5b76f3b173e49bcb"
+        },
+        "refs/isol/mid-bow.png": {
+          "bytes": 1846536,
+          "sha256": "177131071e065af39d98dee6d9ad4fe81d9e2d375cab552096d7771633e60e7b"
+        },
+        "refs/isol/mid-high-bow.png": {
+          "bytes": 1823381,
+          "sha256": "2132e41d4a782416db74ca368b206ea6ed25e8966d61f8f865238e05da3ff80a"
+        },
+        "refs/isol/mid-point.png": {
+          "bytes": 1857996,
+          "sha256": "a896f09be79ad33bd61ead95813bc2cff774e3834fadeae57ddae31f4b70d990"
+        },
+        "refs/isol/mid-wave.png": {
+          "bytes": 1852337,
+          "sha256": "2f482d2d12e63c5dd69911085c9302b885fa974788e60443ecb9494a9347d88f"
+        },
+        "refs/isol/point.png": {
+          "bytes": 1916344,
+          "sha256": "e139e6682ed360850d8217cff1aa45f3eabf369e0386eaf0d0f33bd8e370b28c"
+        },
+        "refs/isol/wave.png": {
+          "bytes": 1922180,
+          "sha256": "aab69301360936356d162e82206d7b3e453e75707a26505c015bfed478176f59"
+        },
+        "registration/isol/body-front.npz": {
+          "bytes": 507964,
+          "sha256": "579d5a47d8c3277b539d5e6d1cf7b129d50e7a2608ef1959c3b808f7293ae2db"
+        },
+        "registration/isol/bow.npz": {
+          "bytes": 460518,
+          "sha256": "c0c330c1c8e6848419998fbbc56fa49133dfa66eed4db91a1272b70cefa648e7"
+        },
+        "registration/isol/mid-bow.npz": {
+          "bytes": 472966,
+          "sha256": "ffa5c435e04392a56aed1ad811b47ea87c045ae32f25b37c6777d4528d9a9526"
+        },
+        "registration/isol/mid-high-bow.npz": {
+          "bytes": 454295,
+          "sha256": "2758dcd1e9b835a64bc5af677503369c2ef36720883874dd74262f91fd90b166"
+        },
+        "registration/isol/mid-point.npz": {
+          "bytes": 477518,
+          "sha256": "7c1439cbd973e44647fafb0ab97629b0f1ae936d988523b57e1c8dc8a1067087"
+        },
+        "registration/isol/mid-wave.npz": {
+          "bytes": 479796,
+          "sha256": "eda711b86204e095f830d07adc6b7112b28b08b9d221643cf74b5ef83be6a26a"
+        },
+        "registration/isol/point.npz": {
+          "bytes": 480530,
+          "sha256": "cde938184df7082b9a92d9a6a33155338e35291d4acc778990c2a624ce536848"
+        },
+        "registration/isol/wave.npz": {
+          "bytes": 481517,
+          "sha256": "8d34d6bb3b2952b0d5b3bf271a2e7b0ab02e13874d638aacd36aba20c779c51e"
+        },
+        "study/data/blink.png": {
+          "bytes": 355109,
+          "sha256": "ab0080db36adf7acdc520138d27cca642cd0e4314336f18cfcfc9ba9d5e3a033"
+        },
+        "study/data/landmarks.json": {
+          "bytes": 204945,
+          "sha256": "0dbe9ee02da1fc7a767e94ea04eeac27746e149559ea93b780198e9e004b9738"
+        },
+        "study/data/mouth.png": {
+          "bytes": 355400,
+          "sha256": "f7d26e0fd4dea7cf77e39a7c3f77a166671a87986013339142a9089fb11811d0"
+        }
+      }
+    },
+    "seorin": {
+      "package": "packages/seorin.zip",
+      "bytes": 36145060,
+      "sha256": "36e0324ccb92b0afacdd279f11b8a9dc91fb79b6fce60a7a2a6a5c375f8cb898",
+      "files": {
+        "app/apps/web/src/audio/seorin-greeting.mp3": {
+          "bytes": 86444,
+          "sha256": "9965688ec97ad379e044d0c10502e291c34aead1bf67a8f376546c846b724b67"
+        },
+        "app/apps/web/src/audio/seorin-intro.mp3": {
+          "bytes": 86722,
+          "sha256": "809241f8e722bf4af1a0c6857d8efeb5d8e4e23a22f4e62f6b6df85a3d01b660"
+        },
+        "app/apps/web/src/audio3d/seorin-dialogue.mp3": {
+          "bytes": 71525,
+          "sha256": "c67472e83af7bfd4215ec6a63419c3e9657497ebd21b2a8a0eef8efb5c687788"
+        },
+        "arm-sources/seorin/arm-matte.png": {
+          "bytes": 2274,
+          "sha256": "8fd71154af29292a5f28c86c85a78de49adcca49879c08ff21b81baba14f43b4"
+        },
+        "arm-sources/seorin/body-front-hand-matte.png": {
+          "bytes": 1973,
+          "sha256": "73bec8ced90458659fe993f53f7cc05395a51eb5430d23106d4b29d0cbe5ae09"
+        },
+        "arm-sources/seorin/body-front-hand.json": {
+          "bytes": 1055,
+          "sha256": "c5a616615ff5d4c5cf64b8791f29885a1977f90cdf21cc7628f35bf4ff06a73c"
+        },
+        "arm-sources/seorin/mid-point-hand-matte.png": {
+          "bytes": 1712,
+          "sha256": "1a1047db42b27f799e2f22fe874bbf50f4631ce3cb7d8b168b993b2c43062e52"
+        },
+        "arm-sources/seorin/mid-point-hand.json": {
+          "bytes": 1032,
+          "sha256": "c426a18068bee60061bb054bd0743e36b5bc62ffbe646c50d231c5e173295e7a"
+        },
+        "arm-sources/seorin/mid-wave-hand-matte.png": {
+          "bytes": 2088,
+          "sha256": "49b08933d96987b1e49e2f68c5012a9c5b891a03b4a3a838da6c6cc2d184ab0b"
+        },
+        "arm-sources/seorin/mid-wave-hand.json": {
+          "bytes": 1037,
+          "sha256": "12c99e11e2ee88d48d669ff4f973854a8baa95495c7a2f8fdb219779a72fcf8e"
+        },
+        "arm-sources/seorin/point-hand-matte.png": {
+          "bytes": 1747,
+          "sha256": "fb60632234636880939d3d20563118c1a0bb6626c773d38e02f1f58514c924b7"
+        },
+        "arm-sources/seorin/point-hand.json": {
+          "bytes": 1028,
+          "sha256": "673f22e567fc731e847b7ba3635d414fa1d9cdc62322b52ff4a85dd436541b89"
+        },
+        "arm-sources/seorin/quarter-point-hand-matte.png": {
+          "bytes": 1763,
+          "sha256": "95c5c5c00263048894894978c271a410afcdbc0554155064dd1caf30d89dcc64"
+        },
+        "arm-sources/seorin/quarter-point-hand.json": {
+          "bytes": 1059,
+          "sha256": "41e6a991c015d5cbe1643beeb4be3191170df890b9c053c25d27d9e27dbcbcf4"
+        },
+        "arm-sources/seorin/quarter-wave-hand-matte.png": {
+          "bytes": 1775,
+          "sha256": "5734db58b0cd4c7645dcfcddf0e5ca897df63bd8d0d37c606c03273a48e477df"
+        },
+        "arm-sources/seorin/quarter-wave-hand.json": {
+          "bytes": 1049,
+          "sha256": "dff832b497a9b1a64ddb7a77b8938915e63254cd448acd2a99f8b83cde89a8bd"
+        },
+        "arm-sources/seorin/sleeve-seam.json": {
+          "bytes": 660,
+          "sha256": "219b649b0e02c7a6adccb9e3883c2f47cfde0d48896d0f096271cec8ffd8554b"
+        },
+        "arm-sources/seorin/upper-point-hand-matte.png": {
+          "bytes": 1737,
+          "sha256": "dc88134518063dfad3e99e0ca26f320befb99ad07c7fd4c106bf963114d57c16"
+        },
+        "arm-sources/seorin/upper-point-hand.json": {
+          "bytes": 1035,
+          "sha256": "c069a03a1c9a77bd8a4352acc72ba43436a35529d573c59d7b69a9d38ce3e2b6"
+        },
+        "arm-sources/seorin/upper-wave-hand-matte.png": {
+          "bytes": 2230,
+          "sha256": "08b8ccbbbad6d0ce6b7931dc4cc995e78e5f12cd20916bd2757dedc8aa351a28"
+        },
+        "arm-sources/seorin/upper-wave-hand.json": {
+          "bytes": 1055,
+          "sha256": "661620701dc6d59316980bea1be83b7ee903df834467c22de4d6997ffa040922"
+        },
+        "arm-sources/seorin/wave-hand-matte.png": {
+          "bytes": 2432,
+          "sha256": "acc82329170058e868f4667606fcdb64dae2b123aa9c8b1acde0198bea353418"
+        },
+        "arm-sources/seorin/wave-hand.json": {
+          "bytes": 1048,
+          "sha256": "9f8da2defaaddae2876f1ade774730829a8016587d36ec588b874f7cd3d12290"
+        },
+        "gallery/seorin/portrait.webp": {
+          "bytes": 67262,
+          "sha256": "57ffdddafc1203b68789d22fb76c92ae5f468c24c4b0ff66318d27e251e1168f"
+        },
+        "refs/seorin/body-front.png": {
+          "bytes": 1851269,
+          "sha256": "2f6bd7bd2e0efd408923102682ba3561265b42534c766fa2af3cb296e628f193"
+        },
+        "refs/seorin/bow.png": {
+          "bytes": 1734825,
+          "sha256": "b0603b5a38799cff01d437aab96428e2da88ee62d33ad762d25c0c03dd8c556e"
+        },
+        "refs/seorin/face-front.png": {
+          "bytes": 2401082,
+          "sha256": "361674103189a483a33126e808dd7894e3a9a8d0515eaa5c1dc5ca5e90d1ab71"
+        },
+        "refs/seorin/mid-bow.png": {
+          "bytes": 1768048,
+          "sha256": "df193f369cde35d4643b553949cba251434a27c18cb1afe10e4346c6836cca54"
+        },
+        "refs/seorin/mid-high-bow.png": {
+          "bytes": 1741311,
+          "sha256": "08668dfcbd45e95fe3477ef64ef0371a51c908bfeb8a906035267855002e966d"
+        },
+        "refs/seorin/mid-point.png": {
+          "bytes": 1773863,
+          "sha256": "69ecf1e3a291e912570202be559bdf4abe914f7edb44d4e7c4d2e205413616a1"
+        },
+        "refs/seorin/mid-wave.png": {
+          "bytes": 1772262,
+          "sha256": "5788604bd94dcdd25ebd3b91b18cd1f0a1164c1d61aee51256d84e63ffa03457"
+        },
+        "refs/seorin/point.png": {
+          "bytes": 1803057,
+          "sha256": "ea10df618ce9a7251daf69b39ec0b1eb274924d4e5ff1918f3d9dfa1f3819d2d"
+        },
+        "refs/seorin/portrait.png": {
+          "bytes": 2137047,
+          "sha256": "eb8fffb9e816baff6ea594ee2fe5689ab0b8b0ab69376fb75bcfab1c4e5e2702"
+        },
+        "refs/seorin/quarter-point.png": {
+          "bytes": 1766147,
+          "sha256": "24439cb1743d0b91d16ec25e01cb455eccd431e0902bc704a5700b82bfd172ef"
+        },
+        "refs/seorin/quarter-wave.png": {
+          "bytes": 1771615,
+          "sha256": "f454b6fc9f1dc038163193265a40ef98460ae96ab3bd3abfca267e7a03d823a2"
+        },
+        "refs/seorin/upper-point.png": {
+          "bytes": 1801253,
+          "sha256": "3a68a39447a866a7cebc1de7d6e28862dc95b82d599bdc2f09cba85317fa9971"
+        },
+        "refs/seorin/upper-wave.png": {
+          "bytes": 1795902,
+          "sha256": "9427d2d18b50a737047ffedd87393ac80e1872f4dd86a4e6c74ca7e1e9cf71b6"
+        },
+        "refs/seorin/wave.png": {
+          "bytes": 1795033,
+          "sha256": "b7be19b217cf261b3b1a4e2d445649158afc59daf6bfc805c5d33785d9517399"
+        },
+        "registration/seorin/body-front.npz": {
+          "bytes": 457861,
+          "sha256": "3e17df6f52ef3ec39a5b5f3f38dcd2cb6cde0078d7f335378f7621ab8e4e735c"
+        },
+        "registration/seorin/bow.npz": {
+          "bytes": 395836,
+          "sha256": "0f2861ef63c595e5b9db45b3f53aa54ff40af37eb6ff712aa252b78c063d0c7a"
+        },
+        "registration/seorin/mid-bow.npz": {
+          "bytes": 433846,
+          "sha256": "a9b6910df7433075a573ffc71ac5c47ceef4469ed3e2c144619b6d0b0438ae2e"
+        },
+        "registration/seorin/mid-high-bow.npz": {
+          "bytes": 415862,
+          "sha256": "8ca90563b1a13b11d58e1a47f032bfd0c7361331afccba4da75dbe67f4aa3481"
+        },
+        "registration/seorin/mid-point.npz": {
+          "bytes": 448025,
+          "sha256": "d3043202f111adb11aaff46360dfe647e7fd8c3daf66421989e57cb13c27c852"
+        },
+        "registration/seorin/mid-wave.npz": {
+          "bytes": 446906,
+          "sha256": "26cbdf96dfc5e346a2f23b4efac2afaa659f2382157f4ec355b56f4ae15fa2b3"
+        },
+        "registration/seorin/point.npz": {
+          "bytes": 449449,
+          "sha256": "9adc1f316ec4a912643ff22f48fef0c1ee66825f7e7744e696b6d91f3911c3c7"
+        },
+        "registration/seorin/quarter-point.npz": {
+          "bytes": 448573,
+          "sha256": "8323048c95e9604db092a0de7c63ea05291928f8e0903a12c2194d5a508bdfa2"
+        },
+        "registration/seorin/quarter-wave.npz": {
+          "bytes": 456322,
+          "sha256": "da2e4f34ebb9cca579af9911fe0471a61e4724ba3a0f441eb4634bb60af4bdca"
+        },
+        "registration/seorin/upper-point.npz": {
+          "bytes": 454341,
+          "sha256": "b3e39381972297c5882f73b37922a23a749c146e0c28998ca8d6683893c26ddf"
+        },
+        "registration/seorin/upper-wave.npz": {
+          "bytes": 450791,
+          "sha256": "77cfc2cc50f6e549af2738ecc13334890a4d325e0aca39c503acb61208e3dc25"
+        },
+        "registration/seorin/wave.npz": {
+          "bytes": 445933,
+          "sha256": "d9354f5082a837ab20db383b5044cb82031b7f42f72388938942913fc097e552"
+        },
+        "study/people/seorin/data/blink.png": {
+          "bytes": 2406872,
+          "sha256": "6a1fba2d9fb86e0e805e51b88c925744597e4b522f6ff14ebcc6b76b0a20c473"
+        },
+        "study/people/seorin/data/front.png": {
+          "bytes": 2401082,
+          "sha256": "361674103189a483a33126e808dd7894e3a9a8d0515eaa5c1dc5ca5e90d1ab71",
+          "member": "refs/seorin/face-front.png"
+        },
+        "study/people/seorin/data/landmarks.json": {
+          "bytes": 117369,
+          "sha256": "21b38f43c2d30e17112ff6cd81bf6c9dc33db381627531fcf588cee9f13dae0d"
+        },
+        "study/people/seorin/data/mouth.png": {
+          "bytes": 2364989,
+          "sha256": "e942c997ffb022de05427762e1e4a1f5c08d6f638aca640ad3781173fc7cadef"
+        },
+        "study/people/seorin/data/smile.png": {
+          "bytes": 2419231,
+          "sha256": "2cac27a3819f1bfb5d161b86574ebc045bcd556ed848e1afe1d348c8f0c9bc63"
+        }
+      }
+    },
+    "doyun": {
+      "package": "packages/doyun.zip",
+      "bytes": 20700004,
+      "sha256": "f34a75d7b149bbd6569283dda6e2943ac3260aced0eb33ebf2eb77dcebe7134e",
+      "files": {
+        "app/apps/web/src/audio3d/doyun-dialogue.mp3": {
+          "bytes": 51519,
+          "sha256": "10c8e4ecfaceb551cbd777737eda2accf9379bb94bd5d9429af9e798cd6b1ede"
+        },
+        "app/apps/web/src/audio3d/doyun-greeting.mp3": {
+          "bytes": 40017,
+          "sha256": "e413852401b1056a992be12fbfb284add999760a2a9aee9280b87469a25dbb45"
+        },
+        "app/apps/web/src/audio3d/doyun-intro.mp3": {
+          "bytes": 68320,
+          "sha256": "9393808ae9ca6ff4761ef3df811bb512443e4e4bb609612054d31f49f2f00d7d"
+        },
+        "arm-sources/doyun/arm-matte.png": {
+          "bytes": 2512,
+          "sha256": "b21ebbea231774993c3691e25fe57b2aa8c163f01b2515d716cf1e7248a85d54"
+        },
+        "arm-sources/doyun/body-front-hand-matte.png": {
+          "bytes": 1977,
+          "sha256": "c8031ace432e36bc6577b32a3243a608bbb34b62b14b52e8c81963080d436cd3"
+        },
+        "arm-sources/doyun/body-front-hand.json": {
+          "bytes": 1049,
+          "sha256": "e1868e6d89714406a0f7a97271c7d95265bbc1f42210a39be2f381bdbbb70322"
+        },
+        "arm-sources/doyun/mid-point-hand-matte.png": {
+          "bytes": 1774,
+          "sha256": "4e889118881921d308eb3876ddb233cadfe92e2bcda68eab17c4441689e1bf5d"
+        },
+        "arm-sources/doyun/mid-point-hand.json": {
+          "bytes": 1029,
+          "sha256": "93f1be1c7d5bae98e352860eb50419b977505200afc7f65700773c03c2093a59"
+        },
+        "arm-sources/doyun/mid-wave-hand-matte.png": {
+          "bytes": 2069,
+          "sha256": "c8d3299fef60a8deeace9d38a506e72e226aaef9e6851afbd6b1071661971253"
+        },
+        "arm-sources/doyun/mid-wave-hand.json": {
+          "bytes": 1035,
+          "sha256": "2bd56c3c7c811c6d409b3f2e44909f7acb7baf1bafd5a66532d3247116e3c7e0"
+        },
+        "arm-sources/doyun/point-hand-matte.png": {
+          "bytes": 1761,
+          "sha256": "da581ee67f6f98cbb10927e7050e5cde092a0b534a9977cc784fd09eecb52674"
+        },
+        "arm-sources/doyun/point-hand.json": {
+          "bytes": 1029,
+          "sha256": "6a5696ce93565e270ccf41d54282f73c039fb026df4126eddbcd8148d30ebff4"
+        },
+        "arm-sources/doyun/quarter-wave-hand-matte.png": {
+          "bytes": 1743,
+          "sha256": "88f5b5db3287793ae5a19c633384d72f09eca1e81fdee11d029a1ea8530f5f47"
+        },
+        "arm-sources/doyun/quarter-wave-hand.json": {
+          "bytes": 1032,
+          "sha256": "918cdcaa3b785327448de0cb8d74797b35d7bc8b90102fcd5dbe7894cda197c1"
+        },
+        "arm-sources/doyun/upper-wave-hand-matte.png": {
+          "bytes": 2300,
+          "sha256": "58b65d1703175fe6a80a63632110759c2a8014486c35d018b2f883cb0b8b341e"
+        },
+        "arm-sources/doyun/upper-wave-hand.json": {
+          "bytes": 1054,
+          "sha256": "8aa19207c9c3a8005e0e8c9eb6a05b36198ef3d5419359d4c986b40ebdae941b"
+        },
+        "arm-sources/doyun/wave-hand-matte.png": {
+          "bytes": 2380,
+          "sha256": "94a99eabe492a94159057302e3da017342583bff3ec7171f5c66e9988bc6c4c5"
+        },
+        "arm-sources/doyun/wave-hand.json": {
+          "bytes": 1051,
+          "sha256": "baadc79b2862b9a5b19dd41cf649060a5365c46eb83064faa13abf91826b162f"
+        },
+        "gallery/doyun/portrait.webp": {
+          "bytes": 240590,
+          "sha256": "51f701f6d8bc375f029b9db89577c91e11de3854e47eeade5c09fbc91235abca"
+        },
+        "refs/doyun/body-front.png": {
+          "bytes": 561145,
+          "sha256": "09d8f1a13e6da8260993417c2bc38c1ea8eb3d336620de1647778c771e6b23dd"
+        },
+        "refs/doyun/bow.png": {
+          "bytes": 1727893,
+          "sha256": "2ece6044806c9c3e02398989b3415350ea47723e0e0366c69b7725ac4519f138"
+        },
+        "refs/doyun/face-front.png": {
+          "bytes": 353443,
+          "sha256": "76e29ad657541ee41fa1eea65094932ca643017391248cfd942381d11dd18fd5"
+        },
+        "refs/doyun/mid-bow.png": {
+          "bytes": 1765977,
+          "sha256": "764f7df3b8049884cb021a2002e25728af2e0f2043dd383dd2ad34855b3eb51b"
+        },
+        "refs/doyun/mid-high-bow.png": {
+          "bytes": 1736687,
+          "sha256": "429fce1beb59a4e76267a370dbfe6d2c3cb7a37ebaaf792a0c3e62a2c67d223c"
+        },
+        "refs/doyun/mid-point.png": {
+          "bytes": 1773540,
+          "sha256": "9fcf86e2a55d4db8fece83d5ab05500ccfc4e1ef31d27753fe5969cd4465416c"
+        },
+        "refs/doyun/mid-wave.png": {
+          "bytes": 1788126,
+          "sha256": "fe5f8d1628c57b30c3096acb87de954877c31da7ecd657d5bc460cd03bc94a9b"
+        },
+        "refs/doyun/point.png": {
+          "bytes": 1823908,
+          "sha256": "e0a06b571d9b9a91a9c16b893a4bef33047639eb4792f8aaa2f5ca2c77f384e5"
+        },
+        "refs/doyun/quarter-wave.png": {
+          "bytes": 1772244,
+          "sha256": "c6ccc4a5789175bf2956014e2d45fdb2c88646d18225097a4af7bb5baf5455b4"
+        },
+        "refs/doyun/upper-wave.png": {
+          "bytes": 1758251,
+          "sha256": "17c259ed8ff75c93c47321c99146ac6015f9e56d92bb5ef79161ca7de2a21b37"
+        },
+        "refs/doyun/wave.png": {
+          "bytes": 1802490,
+          "sha256": "c77e9787a7daa9ed5d4855da08c0d92529674c915c851b6e8f8639acb38bde98"
+        },
+        "registration/doyun/body-front.npz": {
+          "bytes": 446731,
+          "sha256": "73c6ea703865c7186414b97ae38ada6d329c150490547d9b4f4daadae44abc25"
+        },
+        "registration/doyun/bow.npz": {
+          "bytes": 384064,
+          "sha256": "185d4410a8837461faa92cf04d4ecfe41aa86a09eb83a8b21593a6cf87bfcfa9"
+        },
+        "registration/doyun/mid-bow.npz": {
+          "bytes": 420959,
+          "sha256": "4e4cb71f1d719dd98d1e63c45a3f396da4241ebbdb72e7fb1a539b09f81243c2"
+        },
+        "registration/doyun/mid-high-bow.npz": {
+          "bytes": 405247,
+          "sha256": "b1389ddf789100b2fccc02693c256f9d45e3bafa2245dcb8266efaffa40302d5"
+        },
+        "registration/doyun/mid-point.npz": {
+          "bytes": 432774,
+          "sha256": "458a89c427cb3c8bc203a046d9b2dad55ab5e6c78c75f19304a0c9864b2f5eb0"
+        },
+        "registration/doyun/mid-wave.npz": {
+          "bytes": 429368,
+          "sha256": "f04e244f22bac68342a0cdc69dfa67b86f33f50f6ca627d9bb21484b384e22ad"
+        },
+        "registration/doyun/point.npz": {
+          "bytes": 427718,
+          "sha256": "8ddddbbe4a7e47957132bcfd1213bdcd320591867da393a33ec5ced0ee9076b4"
+        },
+        "registration/doyun/quarter-wave.npz": {
+          "bytes": 433730,
+          "sha256": "9f36a66ca5ee15b67a9bb01ea79377e7e4a12e57bd2c83c1fb7cb5843b727b1e"
+        },
+        "registration/doyun/upper-wave.npz": {
+          "bytes": 433066,
+          "sha256": "cf3cdb0ba1ac1031148481bab26be1e3a44ae8a903caa6ab6b2ead5fc3a5995a"
+        },
+        "registration/doyun/wave.npz": {
+          "bytes": 427773,
+          "sha256": "445023f0ac252fdd58aabc551b906f32fd120c5e1c95cfe71acce87a590a5ef6"
+        },
+        "study/people/doyun/data/blink.png": {
+          "bytes": 355704,
+          "sha256": "90241f0861a0e4031e563099e5ff65f5b1e0f5ec1aa2676abff972b452ea9036"
+        },
+        "study/people/doyun/data/landmarks.json": {
+          "bytes": 205453,
+          "sha256": "a7472781e208323e2a68a21039cac254e8730d2495cec66259c93080275debdf"
+        },
+        "study/people/doyun/data/mouth.png": {
+          "bytes": 353260,
+          "sha256": "09b09ad1840b04ae757bfa53fc263723efef36ab965a828ae1591b3423d45be4"
+        }
+      }
+    },
+    "jihu": {
+      "package": "packages/jihu.zip",
+      "bytes": 24251357,
+      "sha256": "94064354164f39464dcc11a2208cf25f64180434aa4c8a92ec929eeb13182694",
+      "files": {
+        "app/apps/web/src/audio3d/jihu-dialogue.mp3": {
+          "bytes": 54485,
+          "sha256": "22e1cc4dbcf13694c218597302a0d84a58ed9634d1f32903c71973e0a98f04e6"
+        },
+        "app/apps/web/src/audio3d/jihu-greeting.mp3": {
+          "bytes": 49765,
+          "sha256": "be87bfe7c171807c510dd1b66ae8de3856d1982fe9de3db7d174f611fd934faa"
+        },
+        "app/apps/web/src/audio3d/jihu-intro.mp3": {
+          "bytes": 84838,
+          "sha256": "275019cfddaf975dab7ec215a03da5ada8da536afb5e3050bf9d2c9fe370c32b"
+        },
+        "arm-sources/jihu/arm-matte.png": {
+          "bytes": 2529,
+          "sha256": "5e58e872aaab18fc00188655f2af38489032b3ba2bf762a41ef0b9659a0d73e5"
+        },
+        "arm-sources/jihu/body-front-hand-matte.png": {
+          "bytes": 1914,
+          "sha256": "b1982071992970d1baebfe5045ebb165af6e8d4d2fddca7aae0abb2a3f5cca6c"
+        },
+        "arm-sources/jihu/body-front-hand.json": {
+          "bytes": 1055,
+          "sha256": "85454c3fdccc78353545fbf9b32e0e549a89c9169c569ca78fec8c9aa9b11d43"
+        },
+        "arm-sources/jihu/mid-point-hand-matte.png": {
+          "bytes": 1737,
+          "sha256": "16fd48651de8338438d3fb70aa7678a908c63a33a078fb18b778deda36677f81"
+        },
+        "arm-sources/jihu/mid-point-hand.json": {
+          "bytes": 1033,
+          "sha256": "5ea6d10a499bc9d9b83d9f7a63861fa39dccb274515894cfba068fc51a4392be"
+        },
+        "arm-sources/jihu/mid-wave-hand-matte.png": {
+          "bytes": 1896,
+          "sha256": "f202ac770b16b09b586c9e54744f4424b25028b0c3fe0bf97c4dd92f80a15810"
+        },
+        "arm-sources/jihu/mid-wave-hand.json": {
+          "bytes": 1047,
+          "sha256": "975e43f1e6e78de5e6e8097ede89ff009ccc25acb2cf8103049b5abf7ced3eec"
+        },
+        "arm-sources/jihu/point-hand-matte.png": {
+          "bytes": 1765,
+          "sha256": "197af35c8c242cac0d9938de867744580750d2974635e8a66f18ef0c0eda39c9"
+        },
+        "arm-sources/jihu/point-hand.json": {
+          "bytes": 1024,
+          "sha256": "b2bba162d0c02655de88493f5226d492fc9cc9f95d640f81cad5f4024728abd2"
+        },
+        "arm-sources/jihu/wave-hand-matte.png": {
+          "bytes": 2347,
+          "sha256": "ccb2bcb4fe5da993b25c033ab47269d4601cd365d66f09802c4dfd0e9e4a234d"
+        },
+        "arm-sources/jihu/wave-hand.json": {
+          "bytes": 1050,
+          "sha256": "57a2515d8dcefc33778508adc5f1f0e32f28daffd767221746f0fd93cd838656"
+        },
+        "gallery/jihu/portrait.webp": {
+          "bytes": 250016,
+          "sha256": "ef972ba9a627d1108ee3eb6ecb8b5d70771165e0ae0df0871427880bd8fad921"
+        },
+        "refs/jihu/body-front.png": {
+          "bytes": 708844,
+          "sha256": "27fdb2644651938091758042c119e0a190812d74e6508a92c4f06aad206c9e8a"
+        },
+        "refs/jihu/bow.png": {
+          "bytes": 2030003,
+          "sha256": "61f04993763a1882191493707c4b61662f626fc17423deda36521823ec7dd04e"
+        },
+        "refs/jihu/face-front.png": {
+          "bytes": 373800,
+          "sha256": "2fd0b8a959c8d71955004c052313b4d4b75619807b9c349e8afd3c5d29408df2"
+        },
+        "refs/jihu/medium-bow.png": {
+          "bytes": 1945526,
+          "sha256": "78bcb04b10d9d8d7583fc7301e21f63f4b064e169e3d29415d9fb76c5eebf9c3"
+        },
+        "refs/jihu/medium-high-bow.png": {
+          "bytes": 1959986,
+          "sha256": "c4be2fda5a3275842dcbd7dcec91ae5b327e14ac5e69ed98ab26587ce7d04ad9"
+        },
+        "refs/jihu/mid-bow.png": {
+          "bytes": 2005459,
+          "sha256": "1d59becd08903c9859283ab2712ea3e0f0e614f724c13407f69fa78e23047d2b"
+        },
+        "refs/jihu/mid-high-bow.png": {
+          "bytes": 1968194,
+          "sha256": "cd843163acb464e5c3821489a04fc83d7e96c79382a4052b7aec30c4c25d25a0"
+        },
+        "refs/jihu/mid-point.png": {
+          "bytes": 2057865,
+          "sha256": "ba1f004f3e442841e3e26f5d4ca87e5b64f41e981963996b2df26b9531c835e0"
+        },
+        "refs/jihu/mid-wave.png": {
+          "bytes": 2050030,
+          "sha256": "5033941d464ca6358626195fbde54e20f2265c2bb6cb9c9408323265ab4ce312"
+        },
+        "refs/jihu/point.png": {
+          "bytes": 2124054,
+          "sha256": "003e2d158c32f2e8510bea3aedc2f4f0df0b4344306db063787dc369267ccd1b"
+        },
+        "refs/jihu/wave.png": {
+          "bytes": 2087472,
+          "sha256": "64a5e82cfee43fbe976ab0327ace399d7d9d54973698bbdb1e30bfe96822ecd1"
+        },
+        "registration/jihu/body-front.npz": {
+          "bytes": 537951,
+          "sha256": "bd359509cd06ec9eb48ba155abe60c5a91ba52d4c22fc60c8e3a17e94ee22217"
+        },
+        "registration/jihu/bow.npz": {
+          "bytes": 440240,
+          "sha256": "f6b7ed6fa6d85b9cf28c7db04244a5c593aaa5b46d73e44e6dcf1423e2edfd8c"
+        },
+        "registration/jihu/medium-bow.npz": {
+          "bytes": 478803,
+          "sha256": "3a521020f1f6abb2fe3a7c645087c409e83c93b28c4706ea3d5930716e61df03"
+        },
+        "registration/jihu/medium-high-bow.npz": {
+          "bytes": 464999,
+          "sha256": "b4264325d5229755d8c34a9fca0bca6c273be6d9f021c39f0b3c5cf8601d2e0e"
+        },
+        "registration/jihu/mid-bow.npz": {
+          "bytes": 475359,
+          "sha256": "4c208900dd466af7c4d5386e49d1745eedb53974f130c0015aae9d0487bfa0d5"
+        },
+        "registration/jihu/mid-high-bow.npz": {
+          "bytes": 448533,
+          "sha256": "18ebcde872bf1ca2606ca4c44233ffb61d928d5c4007fc7ba16bbcba0434dfdd"
+        },
+        "registration/jihu/mid-point.npz": {
+          "bytes": 502523,
+          "sha256": "6e1735e9d12516dc92f7cba4058edb7619cb9e91170797d60a30a75601543c20"
+        },
+        "registration/jihu/mid-wave.npz": {
+          "bytes": 498764,
+          "sha256": "a374c62aa53704d021efe7a4c6e6867707e0a3cd6320084f61b5fe0d3ce84d87"
+        },
+        "registration/jihu/point.npz": {
+          "bytes": 502217,
+          "sha256": "4711b0aba24b6b4f70afa71069acb9ea44e38e1fc47290e194caeb031036805e"
+        },
+        "registration/jihu/wave.npz": {
+          "bytes": 496458,
+          "sha256": "583b820003bd0da754f9c1309ed181bdb7c104cbd586cfc80ae793f99ccd7b51"
+        },
+        "study/people/jihu/data/blink.png": {
+          "bytes": 373721,
+          "sha256": "1e893761aaf104b9af1468c211d8bb65c3f45bb133f8bd5b9dc6dbab2905aeb7"
+        },
+        "study/people/jihu/data/landmarks.json": {
+          "bytes": 205279,
+          "sha256": "3b1d5024814b3460ec0b9ec2e78dc3a15b1c54ba54df0387b39796a6929efebb"
+        },
+        "study/people/jihu/data/mouth.png": {
+          "bytes": 373817,
+          "sha256": "40ddb90653967cf4744b237f8bcb8788272323823d356832881ecde5e9223823"
+        }
+      }
+    },
+    "hyeonu": {
+      "package": "packages/hyeonu.zip",
+      "bytes": 26842647,
+      "sha256": "d3d36bf08d462cce0b43c99785f06e9ea3e926c96a5cf620f3a6ef68271362f0",
+      "files": {
+        "app/apps/web/src/audio3d/hyeonu-dialogue.mp3": {
+          "bytes": 62524,
+          "sha256": "890b90030620e59aa2b9a1a219d843332209fe361e0cd066cdabde9f220d08f4"
+        },
+        "app/apps/web/src/audio3d/hyeonu-greeting.mp3": {
+          "bytes": 49591,
+          "sha256": "bb48b1be954b901c620a7b65d2396bb90b160f7cc0d982e617c910b06fabba4e"
+        },
+        "app/apps/web/src/audio3d/hyeonu-intro.mp3": {
+          "bytes": 86201,
+          "sha256": "2d49fe1d856982c5e3a5e4e295a6cc96772bde2d17034fe41e02d857dc8b8afc"
+        },
+        "arm-sources/hyeonu/arm-matte.png": {
+          "bytes": 2423,
+          "sha256": "6d37d876a28dce5520aa069509c58098d0dae21452af29100c1db50d8249787a"
+        },
+        "arm-sources/hyeonu/body-front-hand-matte.png": {
+          "bytes": 1949,
+          "sha256": "6dca05486b22efb5f19dc706f71a8af82685fc47fbd60cb41fe7435975cc6fce"
+        },
+        "arm-sources/hyeonu/body-front-hand.json": {
+          "bytes": 1052,
+          "sha256": "165bac43bec97e867299132e9c208af2cdbd7c225de795043da4877cdec9d213"
+        },
+        "arm-sources/hyeonu/mid-point-hand-matte.png": {
+          "bytes": 1743,
+          "sha256": "1e958dff5a6653424b52db30f1814089dd55808e280b403bca9d87673bc75f39"
+        },
+        "arm-sources/hyeonu/mid-point-hand.json": {
+          "bytes": 1033,
+          "sha256": "7b9ed62abda6c1234dc245fda46ad496150b26650ed729af0ca4841913e09895"
+        },
+        "arm-sources/hyeonu/mid-wave-hand-matte.png": {
+          "bytes": 1952,
+          "sha256": "3f3a543202ba758ef6bf60434e5311ee52450776be1f9b4ab96ffc048938c18a"
+        },
+        "arm-sources/hyeonu/mid-wave-hand.json": {
+          "bytes": 1039,
+          "sha256": "2a1f89ef787a3954dbe230bb14e0d0ea8c8ed4e45aeae7b18c2a493532d238e1"
+        },
+        "arm-sources/hyeonu/point-hand-matte.png": {
+          "bytes": 1750,
+          "sha256": "83f1ea17e926702b67e66cd1c405972c7b39f23818325c7e53516f05d5b3ebca"
+        },
+        "arm-sources/hyeonu/point-hand.json": {
+          "bytes": 1025,
+          "sha256": "b59a4c044e67d1503b612f397d91dc60bee0e794fcfb3972f32b2cc17198af69"
+        },
+        "arm-sources/hyeonu/quarter-wave-hand-matte.png": {
+          "bytes": 1727,
+          "sha256": "6d24ab0c19a091cda6f80a601d5d5a7c3e13a31f077c197e4c56ce2f11eb8934"
+        },
+        "arm-sources/hyeonu/quarter-wave-hand.json": {
+          "bytes": 1034,
+          "sha256": "1f6fc9d1b14d40ea43bc6d5b42c00e5d91a683f9887a8bea029a1954b94f292b"
+        },
+        "arm-sources/hyeonu/upper-wave-hand-matte.png": {
+          "bytes": 2289,
+          "sha256": "c2c0ca100478b66b726193e6a51d5d51c78e8767c15383645073fe13d666b4ae"
+        },
+        "arm-sources/hyeonu/upper-wave-hand.json": {
+          "bytes": 1054,
+          "sha256": "91ed6bb362a6289ef9d66afa9c4290e2e111ff409d8e5e2b39466c1130b7ece6"
+        },
+        "arm-sources/hyeonu/wave-hand-matte.png": {
+          "bytes": 2359,
+          "sha256": "24ee8cbbb165c3170f460fed154a219437bcdcce10954ef3a45754b7f2065de9"
+        },
+        "arm-sources/hyeonu/wave-hand.json": {
+          "bytes": 1049,
+          "sha256": "ba3d5c5bfb41eb02dd4b0cf4f44ca79dc5fab6b3f00968c932c33dc5393723dc"
+        },
+        "gallery/hyeonu/portrait.webp": {
+          "bytes": 254236,
+          "sha256": "61411ac6c3d77b094ef338aa02e6c6d418354edc2220f6e4262ff1c6b8d65032"
+        },
+        "refs/hyeonu/body-front.png": {
+          "bytes": 624358,
+          "sha256": "911d9c32d3ecb68fcd866a5e1d82a02358eff71f70f44aaf23fb08b989ed046e"
+        },
+        "refs/hyeonu/bow.png": {
+          "bytes": 1853735,
+          "sha256": "9e57952a39f60aba476628d59698b572acf4393fb598da0b0a20a8496c124e7a"
+        },
+        "refs/hyeonu/face-front.png": {
+          "bytes": 380732,
+          "sha256": "0f0b52daf538e9bd997429bf42b2fb1294fa333dadac3fb8706b5c8f41cd7e61"
+        },
+        "refs/hyeonu/medium-bow.png": {
+          "bytes": 1852035,
+          "sha256": "3ad9c6960fd72e7a4971ab170fea18a646943262a502c21b305128c4c5b428fe"
+        },
+        "refs/hyeonu/medium-high-bow.png": {
+          "bytes": 1828521,
+          "sha256": "ec2b094925ce908fbd2609d5d3b9e238e4e759c1e1745e454f05ed6a5202bb65"
+        },
+        "refs/hyeonu/mid-bow.png": {
+          "bytes": 1919413,
+          "sha256": "85030ae805be8478085b49eca37d4dcb8ae32c2e7b28f9751a24ef51f6a9b7f2"
+        },
+        "refs/hyeonu/mid-high-bow.png": {
+          "bytes": 1819834,
+          "sha256": "35307ced098f9b2c1471b1a367ecd59eda71d8427ab100530f89f255228df38b"
+        },
+        "refs/hyeonu/mid-point.png": {
+          "bytes": 1925334,
+          "sha256": "2369096b4767c9486b541c7f76470d1c21a3547ad9a47a468c942721c4698abb"
+        },
+        "refs/hyeonu/mid-wave.png": {
+          "bytes": 1933649,
+          "sha256": "8761e7c39d59b769abbde97b592e3d992f7e700f21e80d56b3ce60d9a3cf359f"
+        },
+        "refs/hyeonu/point.png": {
+          "bytes": 1993008,
+          "sha256": "1394e87721c05b9b24c6540cd5252e7de925124c449ee3939c4d6339e9f8556d"
+        },
+        "refs/hyeonu/quarter-wave.png": {
+          "bytes": 1937086,
+          "sha256": "5473916b738a5fe4a9bb9a8593afc8961e411a56d1cba735c53162aede9f572d"
+        },
+        "refs/hyeonu/upper-wave.png": {
+          "bytes": 1891851,
+          "sha256": "a5a80010fcadac70aaefcf26080f01128f2be8f06077e4694ef1c40071c11d6b"
+        },
+        "refs/hyeonu/wave.png": {
+          "bytes": 1982242,
+          "sha256": "db3b026bc463a427ab21175fe97faed87c88f806ac908c5b311ee5988cdd5425"
+        },
+        "registration/hyeonu/body-front.npz": {
+          "bytes": 471969,
+          "sha256": "5ed5883e9602ff0a30ba86f4a84ab8e645e2bf48e872aedc9190a1c7128812c1"
+        },
+        "registration/hyeonu/bow.npz": {
+          "bytes": 393799,
+          "sha256": "8f576efcc3d658115a25b92a1e2bb4c666ad58750c9c15d1ccdecde5d973141c"
+        },
+        "registration/hyeonu/medium-bow.npz": {
+          "bytes": 437005,
+          "sha256": "e9100b0a4927553cb2c24137d10fdca9a5df62c48b30516f6caff0f5c549f1ae"
+        },
+        "registration/hyeonu/medium-high-bow.npz": {
+          "bytes": 414995,
+          "sha256": "ad6258dafccbad64c6179c90990845828b2c95f4997b0671c5e7b5099bf6613e"
+        },
+        "registration/hyeonu/mid-bow.npz": {
+          "bytes": 436484,
+          "sha256": "230fc1383873489925ddc9287b26d0a83b5cb106f6410f64b652327d2b35d237"
+        },
+        "registration/hyeonu/mid-high-bow.npz": {
+          "bytes": 399944,
+          "sha256": "d2e9eae19c134df81a3e9041a54452a88b699c056a17239a4ac3546a3d9ee0f8"
+        },
+        "registration/hyeonu/mid-point.npz": {
+          "bytes": 455601,
+          "sha256": "b9498920261ea5eccb8e40c082301f3972bc9a3fc3a1b53058c80535e3cbf48c"
+        },
+        "registration/hyeonu/mid-wave.npz": {
+          "bytes": 458577,
+          "sha256": "a3c425945b88b95fa2a4d78569b33bf794c136f1ecefec676505f00d4fbfb787"
+        },
+        "registration/hyeonu/point.npz": {
+          "bytes": 452960,
+          "sha256": "a21c4e3da0341d80d36d0e6f1c04adeab7528a94d867ab6537261243d4d4a71f"
+        },
+        "registration/hyeonu/quarter-wave.npz": {
+          "bytes": 460445,
+          "sha256": "fbc0e405fdc478c8e6dc4835bff8f9242065dc4737b29d8b67c61e6c8999f29b"
+        },
+        "registration/hyeonu/upper-wave.npz": {
+          "bytes": 451666,
+          "sha256": "b0fa191bccd1bef678db236e3e03510f977d85c5df8e674178868cd3f1cb2cbb"
+        },
+        "registration/hyeonu/wave.npz": {
+          "bytes": 456695,
+          "sha256": "f7230a0f36ff2436c8c745d9bd24a5e3b5d2e464601c70c94b7f7bd806007c9a"
+        },
+        "study/people/hyeonu/data/blink.png": {
+          "bytes": 383281,
+          "sha256": "b833bb2a2671a72452af0ff11bfbe6614454b12ccd6b5051de00cc2c61982565"
+        },
+        "study/people/hyeonu/data/landmarks.json": {
+          "bytes": 205286,
+          "sha256": "3e89d825117d47f9662d7f09b85f019ddbed5ef4d955df6a64796cdd4faaeb5b"
+        },
+        "study/people/hyeonu/data/mouth.png": {
+          "bytes": 379346,
+          "sha256": "e278ba9e2ec8d87c67405f8e7e81f2c3e7fd04cb0cbbabe23e3bbdce5febab7f"
+        }
+      }
+    }
+  }
+}

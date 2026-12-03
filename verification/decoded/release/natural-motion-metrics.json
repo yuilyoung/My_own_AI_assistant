@@ -1,0 +1,543 @@
+{
+  "baseline_commit": "1417669f923353b16de886cf1c7d673bf7226e77",
+  "image_size_wh": [
+    384,
+    640
+  ],
+  "fps": 30,
+  "actors": {
+    "hana": {
+      "clips": {
+        "idle": {
+          "sha256": "85361fe7217f16d0a941010cfe356237d58e1185e1a6d30d7be4226181d020dc",
+          "frames": 144,
+          "sampled": 32
+        },
+        "greeting": {
+          "sha256": "15ba0bd88548594af169815465ed0168ccf801623a34822cc15c2b9358b7e175",
+          "frames": 213,
+          "sampled": 59
+        },
+        "intro": {
+          "sha256": "fbfbf40fe5bbe30342ed723617fd10925bc1cc26ecd9f49068ab5b49bdf06194",
+          "frames": 245,
+          "sampled": 49
+        },
+        "dialogue": {
+          "sha256": "35d863eb789e1a563b245e2e3e18d2019fe5d090d244cc87bdf2d37a9f914a6d",
+          "frames": 165,
+          "sampled": 36
+        },
+        "bow": {
+          "sha256": "6f403ffab0cb1fc6ebef6d3ee12b133a01d38b392b383f36837b4de28a66e8b0",
+          "frames": 84,
+          "sampled": 37
+        },
+        "wave": {
+          "sha256": "92643dcf73ea67fffc789928f079247cf08905b38bdbf88fceae964be655b3d5",
+          "frames": 101,
+          "sampled": 40
+        },
+        "point": {
+          "sha256": "8b19d4e1c7e757649dcc06676265b38a03a74d7ba944d4711c7f2fe6fb4af0d9",
+          "frames": 95,
+          "sampled": 39
+        },
+        "nod": {
+          "sha256": "392f46c218291e47f10429d00ccb53852a03359de39d8d90c1567920814318af",
+          "frames": 69,
+          "sampled": 17
+        },
+        "tilt": {
+          "sha256": "15665b5560f2ad3c3c8e017352604bf02dc5f3c68565f7271d2e6fa4a65bbce0",
+          "frames": 80,
+          "sampled": 20
+        }
+      },
+      "bow_minimum_head_detail_ratio_before_after": [
+        0.24,
+        0.47
+      ],
+      "bow_shoulder_drop_px_before_after": [
+        56.9,
+        29.1
+      ],
+      "dialogue_eye_width_px_p05_p95": [
+        32.7,
+        33.3
+      ],
+      "dialogue_apparent_chin_to_shoulder_px_p05_p95": [
+        34.7,
+        37.3
+      ],
+      "dialogue_mouth_gap_px_p05_p95": [
+        0.0,
+        5.5
+      ],
+      "gesture_metrics": {
+        "wave": {
+          "min_screen_left_margin_px": 14,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        },
+        "point": {
+          "min_screen_left_margin_px": 14,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        }
+      },
+      "point_iris_shift_f0_to_f18_px": -0.92,
+      "max_median_shoe_displacement_px": 0.07,
+      "lower_body_floating_skin_flags": {
+        "bow": 0,
+        "greeting": 0
+      },
+      "bow_projected_skirt_hem_y_px_min_max": [
+        413.0,
+        415.0
+      ]
+    },
+    "isol": {
+      "clips": {
+        "idle": {
+          "sha256": "8a343d6e6899dddd4fe71bb1ccdd2fe68b67178411dde2fb7f052ac26ed048c2",
+          "frames": 144,
+          "sampled": 32
+        },
+        "greeting": {
+          "sha256": "6cbf16bf11a7f4a7fba191b5eadaba24fd71c572fc9f81c61ba460619d5ac038",
+          "frames": 215,
+          "sampled": 59
+        },
+        "intro": {
+          "sha256": "ccdd392f50a5081e9d5103d730b9c55bcbc16180f8ebf35dca15ab733f14d293",
+          "frames": 193,
+          "sampled": 40
+        },
+        "dialogue": {
+          "sha256": "fe7c90ea6862c433f300f3deb137c4da3471f8b7314c345c9a879b20952721fe",
+          "frames": 121,
+          "sampled": 28
+        },
+        "bow": {
+          "sha256": "3b6d78bfb0e84222ad20bc445ac5e76a14bf4da5ea8371e76ff3cb37e90b42d5",
+          "frames": 84,
+          "sampled": 37
+        },
+        "wave": {
+          "sha256": "7a8a3e900e240ba5cbbb0d6029d4a21c2686be73de4b4a1ba0ba782c3f55d58b",
+          "frames": 103,
+          "sampled": 40
+        },
+        "point": {
+          "sha256": "8dccb43286d2fbdf430eb73635d1ddbd101e7e43350c4fa7ca9aab15f3966585",
+          "frames": 97,
+          "sampled": 39
+        },
+        "nod": {
+          "sha256": "5335d000090a0766b9955e16c2a1a8027a786388045eff8bdfab3a5935b898b9",
+          "frames": 69,
+          "sampled": 17
+        },
+        "tilt": {
+          "sha256": "a5c12e2a1c0cb216d8d07ffaef869a31e770241469baaa7c762ec970929b8dec",
+          "frames": 80,
+          "sampled": 20
+        }
+      },
+      "bow_minimum_head_detail_ratio_before_after": [
+        0.47,
+        0.71
+      ],
+      "bow_shoulder_drop_px_before_after": [
+        25.3,
+        30.0
+      ],
+      "dialogue_eye_width_px_p05_p95": [
+        32.4,
+        33.0
+      ],
+      "dialogue_apparent_chin_to_shoulder_px_p05_p95": [
+        41.7,
+        44.0
+      ],
+      "dialogue_mouth_gap_px_p05_p95": [
+        0.0,
+        7.4
+      ],
+      "gesture_metrics": {
+        "wave": {
+          "min_screen_left_margin_px": 14,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        },
+        "point": {
+          "min_screen_left_margin_px": 14,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        }
+      },
+      "point_iris_shift_f0_to_f18_px": -1.23,
+      "max_median_shoe_displacement_px": 0.06,
+      "lower_body_floating_skin_flags": {
+        "bow": 0,
+        "greeting": 0
+      }
+    },
+    "seorin": {
+      "clips": {
+        "idle": {
+          "sha256": "7e460531ba248b06d6374799a13d0b30197c42dab01ad3376d9bd53e595df554",
+          "frames": 144,
+          "sampled": 32
+        },
+        "greeting": {
+          "sha256": "52abe485215ade85a2d33f3b80c903dc0594756055331fa4a340a24828593608",
+          "frames": 239,
+          "sampled": 63
+        },
+        "intro": {
+          "sha256": "b437189778046c1695e82aa45508919e47bf41ffedd66ad46f9217dc9ea13282",
+          "frames": 236,
+          "sampled": 48
+        },
+        "dialogue": {
+          "sha256": "0ebc32fed48c70538c887348c21066961b874c1f5223a27c1d8d71b9c7783f07",
+          "frames": 190,
+          "sampled": 40
+        },
+        "bow": {
+          "sha256": "f24c89b37058becff16c3d04a9427788ee1e9c3d119a5b605baa221d73137d34",
+          "frames": 84,
+          "sampled": 37
+        },
+        "wave": {
+          "sha256": "55b9c412a1a0163ec3e0cbb82fe70b3b24bd73c8d3a09db6d7e567b46960c1b9",
+          "frames": 105,
+          "sampled": 41
+        },
+        "point": {
+          "sha256": "00fec1de77bf18d3c0868970d1b2b964df415f71ef078fd324b16a8d29200c08",
+          "frames": 99,
+          "sampled": 40
+        },
+        "nod": {
+          "sha256": "bdbf12da8c4a0a6025b0fbd9760f9005742f22692a8e64d927cc9c919f5b5407",
+          "frames": 69,
+          "sampled": 17
+        },
+        "tilt": {
+          "sha256": "c025ced03d88050c3be5e8783b4080a02d81a643e6c7068f7c90345c41083ef5",
+          "frames": 80,
+          "sampled": 20
+        }
+      },
+      "bow_minimum_head_detail_ratio_before_after": [
+        0.38,
+        0.49
+      ],
+      "bow_shoulder_drop_px_before_after": [
+        45.9,
+        23.2
+      ],
+      "dialogue_eye_width_px_p05_p95": [
+        32.1,
+        32.6
+      ],
+      "dialogue_apparent_chin_to_shoulder_px_p05_p95": [
+        38.6,
+        42.3
+      ],
+      "dialogue_mouth_gap_px_p05_p95": [
+        0.0,
+        7.2
+      ],
+      "gesture_metrics": {
+        "wave": {
+          "min_screen_left_margin_px": 14,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        },
+        "point": {
+          "min_screen_left_margin_px": 14,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        }
+      },
+      "point_iris_shift_f0_to_f18_px": -1.03,
+      "max_median_shoe_displacement_px": 0.27,
+      "lower_body_floating_skin_flags": {
+        "bow": 0,
+        "greeting": 0
+      },
+      "bow_projected_skirt_hem_y_px_min_max": [
+        513.0,
+        514.0
+      ]
+    },
+    "doyun": {
+      "clips": {
+        "idle": {
+          "sha256": "6bbfbbfd24f644f19dcde7a4982051758ad37d714ef349f9981c0a4676e91ab6",
+          "frames": 144,
+          "sampled": 32
+        },
+        "greeting": {
+          "sha256": "81ffe23cda964a7747a5e982a6576433ac287bd37c32ac873c602197d45fad42",
+          "frames": 110,
+          "sampled": 42
+        },
+        "intro": {
+          "sha256": "0b16d5c7a66b127bb45d66aaa04d5299ab57f4a6ae007acd8b173f99d764eb6b",
+          "frames": 173,
+          "sampled": 37
+        },
+        "dialogue": {
+          "sha256": "8e4c67cb2a62e6d674512c7168ebf61fc0898e2f58f290436f3dbffcac9348e2",
+          "frames": 138,
+          "sampled": 31
+        },
+        "bow": {
+          "sha256": "5e80a477aa7f71f075247c63870067db83e4a74fa640a2cb8a98ee8356813a79",
+          "frames": 84,
+          "sampled": 37
+        },
+        "wave": {
+          "sha256": "7c80357f45e52c6a70f180b7e2c097470e68dfa39ff916d6c88c725d2dcbb14b",
+          "frames": 101,
+          "sampled": 40
+        },
+        "point": {
+          "sha256": "c02ac9eb0fb32f97a490af1ddc7138643ec2bee4f9c7324de6a5a1bd051e602e",
+          "frames": 95,
+          "sampled": 39
+        },
+        "nod": {
+          "sha256": "260ea0f03b6c59cf109581c1a597a8cefd98c0c358025203cc4c949af6660b6a",
+          "frames": 69,
+          "sampled": 17
+        },
+        "tilt": {
+          "sha256": "2372d2cba78e9091715c028e58a2eb3c0c5c09f577f32c2d576dfd1e1df44b7b",
+          "frames": 80,
+          "sampled": 20
+        }
+      },
+      "bow_minimum_head_detail_ratio_before_after": [
+        0.11,
+        0.4
+      ],
+      "bow_shoulder_drop_px_before_after": [
+        34.6,
+        27.4
+      ],
+      "dialogue_eye_width_px_p05_p95": [
+        31.6,
+        31.9
+      ],
+      "dialogue_apparent_chin_to_shoulder_px_p05_p95": [
+        42.1,
+        43.8
+      ],
+      "dialogue_mouth_gap_px_p05_p95": [
+        0.0,
+        4.8
+      ],
+      "gesture_metrics": {
+        "wave": {
+          "min_screen_left_margin_px": 16,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        },
+        "point": {
+          "min_screen_left_margin_px": 14,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        }
+      },
+      "point_iris_shift_f0_to_f18_px": -0.98,
+      "max_median_shoe_displacement_px": 0.16,
+      "lower_body_floating_skin_flags": {
+        "bow": 0,
+        "greeting": 0
+      }
+    },
+    "jihu": {
+      "clips": {
+        "idle": {
+          "sha256": "41b42a542ddc8b826c1d27dcf04914cbd46caa491b0050a9d1a94dbe73dbc1bf",
+          "frames": 144,
+          "sampled": 32
+        },
+        "greeting": {
+          "sha256": "a608366aacbf83d490968efb93e1a39775219ec1ab456856147f10fda07c599c",
+          "frames": 126,
+          "sampled": 44
+        },
+        "intro": {
+          "sha256": "a372129bc71e27f3297bbfb8f8df1de8a8ac879ba917dcdcb402934a889807d3",
+          "frames": 212,
+          "sampled": 44
+        },
+        "dialogue": {
+          "sha256": "92ba19312ac7a7ddbb7052744b2aba7a1678274497ff29e2308de5ef84c42f8c",
+          "frames": 138,
+          "sampled": 31
+        },
+        "bow": {
+          "sha256": "112c92ad87a064cca962d1bc9341bf730b3a7888b0055e64e27912444da9dc3c",
+          "frames": 84,
+          "sampled": 37
+        },
+        "wave": {
+          "sha256": "8751d1d06503a0664ab5037119d9284d5ac05404080640d0a3ad20a07d9891fb",
+          "frames": 103,
+          "sampled": 40
+        },
+        "point": {
+          "sha256": "7b9cfb39d811d8fe40892e55082d7f6c10c598452331ea5c3bcab0107a659f99",
+          "frames": 97,
+          "sampled": 39
+        },
+        "nod": {
+          "sha256": "e3fbbbdd0c364a7ff6cec47ba5e537525f8c61fa325eccac51504c77184d561f",
+          "frames": 69,
+          "sampled": 17
+        },
+        "tilt": {
+          "sha256": "23bb3cf863f78bd312948ac884eb400d1e8b06975258437c6c4eb6c0d9a30896",
+          "frames": 80,
+          "sampled": 20
+        }
+      },
+      "bow_minimum_head_detail_ratio_before_after": [
+        0.26,
+        0.38
+      ],
+      "bow_shoulder_drop_px_before_after": [
+        44.6,
+        26.4
+      ],
+      "dialogue_eye_width_px_p05_p95": [
+        30.9,
+        31.6
+      ],
+      "dialogue_apparent_chin_to_shoulder_px_p05_p95": [
+        40.5,
+        42.9
+      ],
+      "dialogue_mouth_gap_px_p05_p95": [
+        0.0,
+        3.9
+      ],
+      "gesture_metrics": {
+        "wave": {
+          "min_screen_left_margin_px": 16,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        },
+        "point": {
+          "min_screen_left_margin_px": 16,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        }
+      },
+      "point_iris_shift_f0_to_f18_px": -0.92,
+      "max_median_shoe_displacement_px": 0.02,
+      "lower_body_floating_skin_flags": {
+        "bow": 0,
+        "greeting": 0
+      }
+    },
+    "hyeonu": {
+      "clips": {
+        "idle": {
+          "sha256": "a8c6f7f859cee21baccff0993169f4bf43d29a1f96cfbae3ab52d6cefb45b09e",
+          "frames": 144,
+          "sampled": 32
+        },
+        "greeting": {
+          "sha256": "9bde5b4000256d60c2dcd68b015faf7e0c8d2fc6e781360bbb4178cbeb83c6f4",
+          "frames": 140,
+          "sampled": 47
+        },
+        "intro": {
+          "sha256": "20c339e7a50c6b9b735028e64eaa14b6aa10d3fea565ff3dc6ff1dec98880b2c",
+          "frames": 224,
+          "sampled": 46
+        },
+        "dialogue": {
+          "sha256": "f61655c3889881deea2134e359ba6aaa9db6147b8be4ad0b11f9d9d54e6a721e",
+          "frames": 168,
+          "sampled": 36
+        },
+        "bow": {
+          "sha256": "3f21ed46a3b3cf23bc1d4a7853a468b239b1c04e21d66fcc360d5840a6890aa4",
+          "frames": 84,
+          "sampled": 37
+        },
+        "wave": {
+          "sha256": "5191e32383c2c7a0d5c3225ee3644761d734b676b2528fbe27617199c74889e2",
+          "frames": 105,
+          "sampled": 41
+        },
+        "point": {
+          "sha256": "9cef1a15113379134fe0c167694ddf2c3390eab2d3f8cc6ebeaf456d8671d64d",
+          "frames": 99,
+          "sampled": 40
+        },
+        "nod": {
+          "sha256": "3d8589ce10e767ffea8bd10dc34eaa6cab04142128e7b971a246b1ee02ecc1bf",
+          "frames": 69,
+          "sampled": 17
+        },
+        "tilt": {
+          "sha256": "816cf4cbac818f606cbcc7815943ce76172f54a40e7ba416b5cffc347c92add6",
+          "frames": 80,
+          "sampled": 20
+        }
+      },
+      "bow_minimum_head_detail_ratio_before_after": [
+        0.33,
+        0.55
+      ],
+      "bow_shoulder_drop_px_before_after": [
+        32.3,
+        21.7
+      ],
+      "dialogue_eye_width_px_p05_p95": [
+        31.0,
+        31.3
+      ],
+      "dialogue_apparent_chin_to_shoulder_px_p05_p95": [
+        42.8,
+        44.6
+      ],
+      "dialogue_mouth_gap_px_p05_p95": [
+        0.0,
+        4.3
+      ],
+      "gesture_metrics": {
+        "wave": {
+          "min_screen_left_margin_px": 12,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        },
+        "point": {
+          "min_screen_left_margin_px": 18,
+          "frames_touching_border": 0,
+          "max_neutral_hand_overlap_at_apex": 0.0
+        }
+      },
+      "point_iris_shift_f0_to_f18_px": -0.97,
+      "max_median_shoe_displacement_px": 0.15,
+      "lower_body_floating_skin_flags": {
+        "bow": 0,
+        "greeting": 0
+      }
+    }
+  },
+  "total_frames": 6708,
+  "anatomy_samples": 1894,
+  "gesture_frames_examined_at_borders": 1200
+}

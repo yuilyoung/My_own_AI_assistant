@@ -1,0 +1,258 @@
+{
+  "hana": {
+    "idle": {
+      "before": {
+        "frames": 145,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 144,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "bow": {
+      "before": {
+        "frames": 83,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 84,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "wave": {
+      "before": {
+        "frames": 97,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 101,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "point": {
+      "before": {
+        "frames": 85,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 95,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "tilt": {
+      "before": {
+        "frames": 79,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 80,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "nod": {
+      "before": {
+        "frames": 69,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 69,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "greeting": {
+      "before": {
+        "frames": 213,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 213,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "intro": {
+      "before": {
+        "frames": 245,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 245,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    },
+    "dialogue": {
+      "before": {
+        "frames": 165,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 165,
+        "minimum_percent": 100.0,
+        "median_percent": 100.0,
+        "maximum_percent": 100.0
+      }
+    }
+  },
+  "seorin": {
+    "idle": {
+      "before": {
+        "frames": 145,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 144,
+        "minimum_percent": 78.9,
+        "median_percent": 82.1,
+        "maximum_percent": 85.0
+      }
+    },
+    "bow": {
+      "before": {
+        "frames": 83,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 84,
+        "minimum_percent": 66.4,
+        "median_percent": 80.0,
+        "maximum_percent": 83.6
+      }
+    },
+    "wave": {
+      "before": {
+        "frames": 87,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 105,
+        "minimum_percent": 48.6,
+        "median_percent": 63.6,
+        "maximum_percent": 80.0
+      }
+    },
+    "point": {
+      "before": {
+        "frames": 85,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 99,
+        "minimum_percent": 65.4,
+        "median_percent": 68.2,
+        "maximum_percent": 80.0
+      }
+    },
+    "tilt": {
+      "before": {
+        "frames": 79,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 80,
+        "minimum_percent": 66.4,
+        "median_percent": 78.4,
+        "maximum_percent": 85.7
+      }
+    },
+    "nod": {
+      "before": {
+        "frames": 69,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 69,
+        "minimum_percent": 78.6,
+        "median_percent": 81.8,
+        "maximum_percent": 85.0
+      }
+    },
+    "greeting": {
+      "before": {
+        "frames": 239,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 239,
+        "minimum_percent": 66.4,
+        "median_percent": 82.1,
+        "maximum_percent": 85.0
+      }
+    },
+    "intro": {
+      "before": {
+        "frames": 237,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 236,
+        "minimum_percent": 74.3,
+        "median_percent": 83.6,
+        "maximum_percent": 85.7
+      }
+    },
+    "dialogue": {
+      "before": {
+        "frames": 191,
+        "minimum_percent": 0.0,
+        "median_percent": 0.0,
+        "maximum_percent": 0.0
+      },
+      "after": {
+        "frames": 190,
+        "minimum_percent": 78.6,
+        "median_percent": 81.8,
+        "maximum_percent": 85.7
+      }
+    }
+  }
+}

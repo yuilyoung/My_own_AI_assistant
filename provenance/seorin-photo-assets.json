@@ -1,0 +1,178 @@
+{
+  "actor": "seorin",
+  "generator": "ImageGen",
+  "wardrobe": "Korean news-anchor styling: fitted slate-cerulean notch-lapel blazer, ivory draped blouse, ink-navy straight pencil midi skirt, small pearl earrings and dark low heels.",
+  "canonical": "refs/seorin/body-front.png",
+  "original_identity_revision": "332806557ac867d384e35489c6adc8d050a810dc",
+  "original_identity": {
+    "body-front.png": "f3a72dd277548bfd9868dca8a96eacb75abc5f96a03e36fe2d4a2bd518db3576",
+    "face-front.png": "4905e4b2387325dc9413c757b5098ac1f2fe6b003c354d27b74b8d1b54299620"
+  },
+  "canonical_conditioning": "New wardrobe and pose were reference-conditioned edits of the same fictional Seorin character. Neutral body and face carried identity through an earlier studio wardrobe study. Those conditioning photographs are identified by hash.",
+  "neutral_conditioning": {
+    "body-front.png": "60a88c0df3017f8878aa9256f8736c64cd1f084b345839e0fff673ac395b0365",
+    "face-front.png": "e4778d4e70f98a43852a19c8b42173ac2025f2e0d915678b5eaa571f4c074c91"
+  },
+  "pose_conditioning": "Every new photograph referenced the new blue blazer neutral plus the same actor in the corresponding expression, arm or bow pose. Mid-high bow used the new shallow and deep bow exposures plus the new neutral. The neutral face photograph is also the front expression donor.",
+  "gallery": {
+    "source": "refs/seorin/portrait.png",
+    "framing": "A separately photographed 5:4 head and shoulders portrait from the new canonical wardrobe and same fictional identity. Both blue lapels and ivory neckline visible.",
+    "filter": "FFmpeg Lanczos scale to 800x640",
+    "codec": "libwebp quality=93, compression_level=6",
+    "path": "gallery/seorin/portrait.webp"
+  },
+  "files": {
+    "refs/seorin/body-front.png": {
+      "bytes": 1851269,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "2f6bd7bd2e0efd408923102682ba3561265b42534c766fa2af3cb296e628f193"
+    },
+    "refs/seorin/bow.png": {
+      "bytes": 1734825,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "b0603b5a38799cff01d437aab96428e2da88ee62d33ad762d25c0c03dd8c556e"
+    },
+    "refs/seorin/face-front.png": {
+      "bytes": 2401082,
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "361674103189a483a33126e808dd7894e3a9a8d0515eaa5c1dc5ca5e90d1ab71"
+    },
+    "refs/seorin/mid-bow.png": {
+      "bytes": 1768048,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "df193f369cde35d4643b553949cba251434a27c18cb1afe10e4346c6836cca54"
+    },
+    "refs/seorin/mid-high-bow.png": {
+      "bytes": 1741311,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "08668dfcbd45e95fe3477ef64ef0371a51c908bfeb8a906035267855002e966d"
+    },
+    "refs/seorin/mid-point.png": {
+      "bytes": 1773863,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "69ecf1e3a291e912570202be559bdf4abe914f7edb44d4e7c4d2e205413616a1"
+    },
+    "refs/seorin/mid-wave.png": {
+      "bytes": 1772262,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "5788604bd94dcdd25ebd3b91b18cd1f0a1164c1d61aee51256d84e63ffa03457"
+    },
+    "refs/seorin/point.png": {
+      "bytes": 1803057,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "ea10df618ce9a7251daf69b39ec0b1eb274924d4e5ff1918f3d9dfa1f3819d2d"
+    },
+    "refs/seorin/portrait.png": {
+      "bytes": 2137047,
+      "size": [
+        1402,
+        1122
+      ],
+      "sha256": "eb8fffb9e816baff6ea594ee2fe5689ab0b8b0ab69376fb75bcfab1c4e5e2702"
+    },
+    "refs/seorin/quarter-point.png": {
+      "bytes": 1766147,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "24439cb1743d0b91d16ec25e01cb455eccd431e0902bc704a5700b82bfd172ef"
+    },
+    "refs/seorin/quarter-wave.png": {
+      "bytes": 1771615,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "f454b6fc9f1dc038163193265a40ef98460ae96ab3bd3abfca267e7a03d823a2"
+    },
+    "refs/seorin/upper-point.png": {
+      "bytes": 1801253,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "3a68a39447a866a7cebc1de7d6e28862dc95b82d599bdc2f09cba85317fa9971"
+    },
+    "refs/seorin/upper-wave.png": {
+      "bytes": 1795902,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "9427d2d18b50a737047ffedd87393ac80e1872f4dd86a4e6c74ca7e1e9cf71b6"
+    },
+    "refs/seorin/wave.png": {
+      "bytes": 1795033,
+      "size": [
+        887,
+        1774
+      ],
+      "sha256": "b7be19b217cf261b3b1a4e2d445649158afc59daf6bfc805c5d33785d9517399"
+    },
+    "study/people/seorin/data/blink.png": {
+      "bytes": 2406872,
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "6a1fba2d9fb86e0e805e51b88c925744597e4b522f6ff14ebcc6b76b0a20c473"
+    },
+    "study/people/seorin/data/front.png": {
+      "bytes": 2401082,
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "361674103189a483a33126e808dd7894e3a9a8d0515eaa5c1dc5ca5e90d1ab71"
+    },
+    "study/people/seorin/data/mouth.png": {
+      "bytes": 2364989,
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "e942c997ffb022de05427762e1e4a1f5c08d6f638aca640ad3781173fc7cadef"
+    },
+    "study/people/seorin/data/smile.png": {
+      "bytes": 2419231,
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "2cac27a3819f1bfb5d161b86574ebc045bcd556ed848e1afe1d348c8f0c9bc63"
+    },
+    "gallery/seorin/portrait.webp": {
+      "bytes": 67262,
+      "size": [
+        800,
+        640
+      ],
+      "sha256": "57ffdddafc1203b68789d22fb76c92ae5f468c24c4b0ff66318d27e251e1168f"
+    }
+  }
+}

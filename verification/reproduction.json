@@ -1,0 +1,60 @@
+{
+  "procedure": "Restore the actor ZIP inputs into a new, empty working directory. Compile photo_surface.cpp there on first render; render full films at 30 Hz. Compare complete MP4 and decoded RGB24 hashes to the installed application; compare the raw 144-frame idle landmark track to the production track.",
+  "source": "This branch, packages + production/",
+  "system": "Linux x86-64, Python 3.12.14, FFmpeg 7.1.5, libx264 0.164.3108+git31e19f9, CPU RIFE 4.6 (bow)",
+  "films": [
+    {
+      "actor": "seorin",
+      "action": "idle",
+      "frames": 144,
+      "encoded_mp4_sha256": "7e460531ba248b06d6374799a13d0b30197c42dab01ad3376d9bd53e595df554",
+      "decoded_rgb24_sha256": "d4ec94094a9fc6b0547603b59c24fc61013528cf1f0b83aac831216f11829d52"
+    },
+    {
+      "actor": "seorin",
+      "action": "bow",
+      "frames": 84,
+      "encoded_mp4_sha256": "f24c89b37058becff16c3d04a9427788ee1e9c3d119a5b605baa221d73137d34",
+      "decoded_rgb24_sha256": "bd92deb4bce9c45bde31c9df1a1c930838ff0a0b754ef255797af240b00149df"
+    },
+    {
+      "actor": "doyun",
+      "action": "point",
+      "frames": 95,
+      "encoded_mp4_sha256": "c02ac9eb0fb32f97a490af1ddc7138643ec2bee4f9c7324de6a5a1bd051e602e",
+      "decoded_rgb24_sha256": "6403bacfbbf32e508052da2c36df3f78fd3529c351dbaa303c3318a17e61183f"
+    },
+    {
+      "actor": "hana",
+      "action": "bow",
+      "frames": 84,
+      "encoded_mp4_sha256": "6f403ffab0cb1fc6ebef6d3ee12b133a01d38b392b383f36837b4de28a66e8b0",
+      "decoded_rgb24_sha256": "e4a7e26466e26f340f11227271ba79c949e1339efa19a42213e7c47ce17824b2"
+    }
+  ],
+  "live_track": {
+    "file": "live-tracks/seorin-idle.json",
+    "frames": 144,
+    "raw_production_sha256": "20c4aafe29cacb0baff29faa0b2552a1a5f659eb595fe67aedea1067924890d8"
+  },
+  "release_file_count": 54,
+  "registered_photographs": 64,
+  "hand_observations": 42,
+  "live_faces": {
+    "assets_sha256": {
+      "doyun/body.webp": "8399a96147de35d1c3152ace1619e71d1104899422ffc4b1b421cc19fd5f55df",
+      "doyun/mouth.webp": "17ff438f916cce81442f9ddf9e2de574f0be1602faa7c569951fb6fcd97d49e7",
+      "hana/body.webp": "b266f66c2542e4edc4abc3319b2b7989c6fda18693a120c7606a804c3d1b1f42",
+      "hana/mouth.webp": "38fa77bd2d1727898115da5207a9af823559bfbecd722429f62ab961fc729b80",
+      "hyeonu/body.webp": "8bb34cfbad046d88a988f87ff897a6916985f7e6b952fe8e7a4a6f08d35126a3",
+      "hyeonu/mouth.webp": "b35720a8733a7d2352899e9ba256d339a733f6972e85bf0ac6d41df9a41e0c14",
+      "isol/body.webp": "6b963c11413d92609313e1b465de1bb151639f24c770a3eb0389fa4bc7da63c0",
+      "isol/mouth.webp": "6373032734eab5f42538be5dc751676951d682cb1e7bc62386330fa640d3ab9d",
+      "jihu/body.webp": "a3773babe6ef12425d11bbf3d1d036fd46d24f609c2d2755dc23850d2e913012",
+      "jihu/mouth.webp": "5894d53c80f185f16460b16e69f8be3c1b058a048829a41860e3ee2f1d1628f7",
+      "seorin/body.webp": "48839acb7fe55144b9e9f383f3c29e0264ad8e15b6b694596945bc8aecacf585",
+      "seorin/mouth.webp": "2a173514b49489fd78e0b3873ca5fb6577687ba9d543613aa7ef3ead6ea87257"
+    },
+    "layout_json_equal": true
+  }
+}
