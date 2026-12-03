@@ -50,6 +50,7 @@ export type View = {
   notes: Item[];
   storageErrors: Partial<Record<StorageOperation, string>>;
   busy: boolean;
+  speaking: boolean;
   voice: VoiceKind;
   error: string;
   warning: string;
@@ -68,6 +69,7 @@ export class Conversation {
     notes: [],
     storageErrors: {},
     busy: false,
+    speaking: false,
     voice: "idle",
     error: "",
     warning: "",
@@ -119,7 +121,7 @@ export class Conversation {
     const old = this.active;
     this.active = null;
     if (old) void this.client.cancelTurn(old.sid, old.tid).catch(() => {});
-    this.patch({ busy: false, latestCue: null });
+    this.patch({ busy: false, speaking: false, latestCue: null });
   }
   connect() {
     return this.connectToService(null);
@@ -303,10 +305,14 @@ export class Conversation {
                 controller.signal,
               );
               if (!current()) return;
+              this.patch({ speaking: true });
               await this.player.play(bytes, current);
             } catch (error) {
               if (current())
                 this.patch({ error: "음성 재생 실패: " + String(error) });
+            } finally {
+              if (current() && this.state.speaking)
+                this.patch({ speaking: false });
             }
           }
         }

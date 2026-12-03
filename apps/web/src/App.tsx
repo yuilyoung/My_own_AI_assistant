@@ -10,6 +10,9 @@ import {
   isExpressionCue,
   isMotionCue,
 } from "./avatar-motion";
+import { LiveCastPortrait } from "./LiveCastPortrait";
+import { CastVideoStage } from "./CastVideoStage";
+import { castMedia } from "./cast-video";
 import { CastModel3D, type Cast3DId } from "./CastModel3D";
 import { cast3DIds, cast3DProfiles } from "./cast3d-profiles";
 import { dispatchAvatarCues } from "./avatar-cues";
@@ -102,6 +105,7 @@ function Workspace({
         ? firstDatingModel
         : datingModel
       : model3D;
+  const film = activeModel ? castMedia[activeModel].film : undefined;
   const cue = state.latestCue;
   const voiceLabel = {
     idle: "마이크로 입력",
@@ -224,12 +228,29 @@ function Workspace({
                 )
                 .map((id) => (
                   <option key={id} value={id}>
-                    3D · {cast3DProfiles[id].name} · {cast3DProfiles[id].role}
+                    {castMedia[id].film ? "영상" : "3D"} ·{" "}
+                    {cast3DProfiles[id].name} · {cast3DProfiles[id].role}
                   </option>
                 ))}
             </select>
           </label>
-          {activeModel ? (
+          {activeModel && film ? (
+            <CastVideoStage
+              key={`${state.mode}/${activeModel}`}
+              film={film}
+              name={cast3DProfiles[activeModel].name}
+            >
+              {state.speaking ? (
+                <LiveCastPortrait
+                  actor={activeModel}
+                  gesture={isMotionCue(cue?.gesture) ? cue.gesture : undefined}
+                  name={cast3DProfiles[activeModel].name}
+                  level={level}
+                  brightness={brightness}
+                />
+              ) : undefined}
+            </CastVideoStage>
+          ) : activeModel ? (
             <CastModel3D
               character={activeModel}
               level={level}
@@ -442,7 +463,8 @@ export function App() {
 
 function WebApp() {
   const [token, setToken] = useState("");
-  const [model3D, setModel3D] = useState<Cast3DId | null>(null);
+  // The landing preview can feature a film before the visitor chooses a workspace avatar.
+  const [model3D, setModel3D] = useState<Cast3DId | null>();
   const [character, setCharacter] = useState<AvatarCharacter>("seorin");
   const [app, setApp] = useState<Conversation | null>(null),
     [level, setLevel] = useState(0),
@@ -506,7 +528,7 @@ function WebApp() {
         <Workspace
           app={app}
           character={character}
-          model3D={model3D}
+          model3D={model3D ?? null}
           onModel3DChange={setModel3D}
           onCharacterChange={setCharacter}
           level={level}

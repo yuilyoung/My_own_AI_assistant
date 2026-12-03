@@ -6,6 +6,12 @@ import { afterEach, expect, it, vi } from "vitest";
 import { DemoStudio } from "./DemoStudio";
 import type { AvatarCharacter } from "./avatar-cast";
 
+// Exercise the legacy renderer even when video packs are installed.
+vi.mock("./cast-video", async () => {
+  const { cast3DIds } = await import("./cast3d-profiles");
+  return { castMedia: Object.fromEntries(cast3DIds.map((id) => [id, {}])) };
+});
+
 vi.mock("./usePortraitReady", () => ({ usePortraitReady: () => "ready" }));
 vi.mock("./usePortraitPose", () => ({ usePortraitPose: () => true }));
 vi.mock("./CastModel3D", () => ({
