@@ -1,0 +1,518 @@
+{
+  "model": "RIFE v4.6 (ncnn CPU), official 20221029 release",
+  "upstream": "https://github.com/nihui/rife-ncnn-vulkan/releases/tag/20221029",
+  "weights_sha256": "f334ed2260149ce0188a6dcf049844e8b0cdd912e01cbcfb63553157d2508958",
+  "guide_digest": "SHA-256 of concatenated lowercase hexdigests of PNG files, ascending by integer frame number",
+  "h264_digest": "ffmpeg -v error -i CLIP -map 0:v:0 -c copy -f hash -hash sha256 -",
+  "frame_rate": 30,
+  "width": 384,
+  "height": 640,
+  "clips": {
+    "hana": {
+      "idle": {
+        "frames": 145,
+        "guides": 73,
+        "inferred": 72,
+        "distinct_from_both_guides": 72,
+        "distinct_from_linear_blend": 72,
+        "guides_sha256": "4a714b1df334142326f905ce4ad1422745af53727bcd9ab2b56ccb73c298b222",
+        "video_track_sha256": "831250912c4845d3527f46265860ae2b16cb6f5219e1710dd288e6028bf779c8"
+      },
+      "greeting": {
+        "frames": 213,
+        "guides": 107,
+        "inferred": 106,
+        "distinct_from_both_guides": 106,
+        "distinct_from_linear_blend": 106,
+        "guides_sha256": "367a8ea00ac8de3a75cbba75756a11397f103a940f1903bb6d9cf23a4b6b43d7",
+        "video_track_sha256": "05a7f70b472dca74dff91381144a0430a4c1d82fec200275d62f19a6540df9f4"
+      },
+      "intro": {
+        "frames": 245,
+        "guides": 123,
+        "inferred": 122,
+        "distinct_from_both_guides": 122,
+        "distinct_from_linear_blend": 122,
+        "guides_sha256": "a2a918ecef14424f6e7de5d751322f88b2cdbcfdf48f4754092285e7ca52d494",
+        "video_track_sha256": "cbca59cefc8a2c9b9b30c2a58a8aa5a5a86298b330bf4605fe1466c447d537cb"
+      },
+      "dialogue": {
+        "frames": 165,
+        "guides": 83,
+        "inferred": 82,
+        "distinct_from_both_guides": 82,
+        "distinct_from_linear_blend": 82,
+        "guides_sha256": "b34ffea6bfafac262a84ea1f0ba2f9833a614f9a43ba7d66b3dedb5ac3a00442",
+        "video_track_sha256": "47b234c4ceff647d9c8ce8f050a2ad3488014e1c7ba8a8c412e14695f721e192"
+      },
+      "bow": {
+        "frames": 83,
+        "guides": 42,
+        "inferred": 41,
+        "distinct_from_both_guides": 41,
+        "distinct_from_linear_blend": 41,
+        "guides_sha256": "8f617bc822153f3a215dc2b280fa62ba47ef002982072eef78991c1f67321fcb",
+        "video_track_sha256": "839853101ad0933f7ec5025adc1bb2809733edb87aa1689b00f7431ad21eae5a"
+      },
+      "wave": {
+        "frames": 97,
+        "guides": 49,
+        "inferred": 48,
+        "distinct_from_both_guides": 48,
+        "distinct_from_linear_blend": 48,
+        "guides_sha256": "909c405ff8d0993f917969d2d0597ea1fede05bb945407d3f861cfcbceb57f5a",
+        "video_track_sha256": "5c97da4b9eca862e4f39774218748feb19354276f371d9356cb2f3a5b5d4adcf"
+      },
+      "point": {
+        "frames": 85,
+        "guides": 43,
+        "inferred": 42,
+        "distinct_from_both_guides": 42,
+        "distinct_from_linear_blend": 42,
+        "guides_sha256": "e083760915c4378200a7877790cf20540d1692b7c86a34fed9d243b7bd070bb5",
+        "video_track_sha256": "c74233385ebe84425d27036b371b01adde7d5cc51673480e52f8f7eea59d239a"
+      },
+      "nod": {
+        "frames": 69,
+        "guides": 35,
+        "inferred": 34,
+        "distinct_from_both_guides": 34,
+        "distinct_from_linear_blend": 34,
+        "guides_sha256": "78b25e99fdcb3860b5df94e6fe2c283b04c2e500400b6cda68a74556c61c4c22",
+        "video_track_sha256": "bd6072015f1808e2e575f5f5bbd7e08de4585241f24a6a128bfb79d1040d1e10"
+      },
+      "tilt": {
+        "frames": 79,
+        "guides": 40,
+        "inferred": 39,
+        "distinct_from_both_guides": 39,
+        "distinct_from_linear_blend": 39,
+        "guides_sha256": "5f7eba609575c97b650db2403e43b29950a46bf62147ed99f8e4767d5a9ec5d2",
+        "video_track_sha256": "54909eb55ca2cacc2cd6e9aec22e3ef0ccb473350919b8914b61584e6ceb74c0"
+      }
+    },
+    "isol": {
+      "idle": {
+        "frames": 145,
+        "guides": 73,
+        "inferred": 72,
+        "distinct_from_both_guides": 72,
+        "distinct_from_linear_blend": 72,
+        "guides_sha256": "718cd2424108f62b106568b409ea471f131065e1706080bed61fa98bd202e059",
+        "video_track_sha256": "ddd8081265b456509a5901d60bde9621ded30b997528c41cd8c97c9c2ba4f5f9"
+      },
+      "greeting": {
+        "frames": 215,
+        "guides": 108,
+        "inferred": 107,
+        "distinct_from_both_guides": 107,
+        "distinct_from_linear_blend": 107,
+        "guides_sha256": "29e4bd337edd53f934c3a22712f097ad7abd796c33e4ea56fe88f310275f4e03",
+        "video_track_sha256": "d8df10c0b5f0409b54da775fada7b2535a188e214e27dedaca384b346d0cdea4"
+      },
+      "intro": {
+        "frames": 193,
+        "guides": 97,
+        "inferred": 96,
+        "distinct_from_both_guides": 96,
+        "distinct_from_linear_blend": 96,
+        "guides_sha256": "5aeba039100b20d2becdecd20721669489a49de16620b167c205b5ceb5bd0626",
+        "video_track_sha256": "e032a6df30b2f3bb194e50683a1e6ac203ab3e704b50a19e6cccb5967a1bbe64"
+      },
+      "dialogue": {
+        "frames": 121,
+        "guides": 61,
+        "inferred": 60,
+        "distinct_from_both_guides": 60,
+        "distinct_from_linear_blend": 60,
+        "guides_sha256": "77fa5b7b847f1c33e264faad302843badee0012fdd4560847ea86ed5e97e3b36",
+        "video_track_sha256": "31abdefcd99eb6d66e957b0a75279ed40c902f7a71bef40c1166d72c942e0e0e"
+      },
+      "bow": {
+        "frames": 83,
+        "guides": 42,
+        "inferred": 41,
+        "distinct_from_both_guides": 41,
+        "distinct_from_linear_blend": 41,
+        "guides_sha256": "27ddc6a2ad3a73a75051684366bd15665ddaa80972d5571509ce8d48fc16510b",
+        "video_track_sha256": "beb7d94f7b6cd567b16273c8010e66fd67156530d1b6cc7ea39f756eb2b7be9a"
+      },
+      "wave": {
+        "frames": 87,
+        "guides": 44,
+        "inferred": 43,
+        "distinct_from_both_guides": 43,
+        "distinct_from_linear_blend": 43,
+        "guides_sha256": "daf4354d6e6889de3ab5b33d5ee378d3a1beca75038f1e6133028159c78fcaba",
+        "video_track_sha256": "ab87d43668e46e15bdc8cba1e85de67be0d69566d4728b935e653742013b1fd4"
+      },
+      "point": {
+        "frames": 85,
+        "guides": 43,
+        "inferred": 42,
+        "distinct_from_both_guides": 42,
+        "distinct_from_linear_blend": 42,
+        "guides_sha256": "a4b14e4773d9b40586b9d0b506a526b8beafb6a5b1cde1cc589c4209f4b7288b",
+        "video_track_sha256": "3c4ec61963965546abec6312e507ab9a8f12c4cba0a6fbf7b9a456429e1524ad"
+      },
+      "nod": {
+        "frames": 69,
+        "guides": 35,
+        "inferred": 34,
+        "distinct_from_both_guides": 34,
+        "distinct_from_linear_blend": 34,
+        "guides_sha256": "89e4e372bcdc18e20720826f52e0d245531c9336b2da171078b4157859d38f20",
+        "video_track_sha256": "60592570159b117370e42ec2afff798ebd904da4c83bed101ab32e808e44ac3f"
+      },
+      "tilt": {
+        "frames": 79,
+        "guides": 40,
+        "inferred": 39,
+        "distinct_from_both_guides": 39,
+        "distinct_from_linear_blend": 39,
+        "guides_sha256": "273b53469afb2dc7d57d1e8f5ea5f43e845e9de8c395277601ff8e96cbe9242b",
+        "video_track_sha256": "3ed788f7f713afe5b5dc0522a9abcffa701f1b9a31fe2ac4ea942c33e2753868"
+      }
+    },
+    "seorin": {
+      "idle": {
+        "frames": 145,
+        "guides": 73,
+        "inferred": 72,
+        "distinct_from_both_guides": 72,
+        "distinct_from_linear_blend": 72,
+        "guides_sha256": "a2871786c79b34f9ce7471d507a0b2790160cbc6cdd4d57d0f1d104def07e6ac",
+        "video_track_sha256": "b0ef527f7cfec6534f3cdb93da2c7822fa4b26c16bbf435d28e8b0da47cdbc9e"
+      },
+      "greeting": {
+        "frames": 239,
+        "guides": 120,
+        "inferred": 119,
+        "distinct_from_both_guides": 119,
+        "distinct_from_linear_blend": 119,
+        "guides_sha256": "4580b892a7c9c524f46ebbce43d7fcad22d5c7ac6ba8a5d92530f7572d96fd77",
+        "video_track_sha256": "a626527bcc077bf51763aa9409813200c42c74c4af99b257f976e090b01d96d5"
+      },
+      "intro": {
+        "frames": 237,
+        "guides": 119,
+        "inferred": 118,
+        "distinct_from_both_guides": 118,
+        "distinct_from_linear_blend": 118,
+        "guides_sha256": "2db322a0d1c2129131d6e7e0a68c6689822fe758dc39577bf231ba335e4d91a6",
+        "video_track_sha256": "ca1f1dee4c073db70468c69df93bb190a3a07eb60560ac5e760e79ccb1f3efcb"
+      },
+      "dialogue": {
+        "frames": 191,
+        "guides": 96,
+        "inferred": 95,
+        "distinct_from_both_guides": 95,
+        "distinct_from_linear_blend": 95,
+        "guides_sha256": "5496fb95adc2c58c95ae52ede74460ef0b1af7e439eeb48eaa352b3e0923c757",
+        "video_track_sha256": "428faacc53696d748120b0c70b956c1cc1ec88e5f79ea1d0560f3f88f1c608d8"
+      },
+      "bow": {
+        "frames": 83,
+        "guides": 42,
+        "inferred": 41,
+        "distinct_from_both_guides": 41,
+        "distinct_from_linear_blend": 41,
+        "guides_sha256": "dbf209bf345032dce6c725cc21d63ec4360abc41baff2df6a51005d8e270ab08",
+        "video_track_sha256": "09f68298566e8294be5eaff5454b3ad9d09d0bdbb617fd5eda267134c1e7055f"
+      },
+      "wave": {
+        "frames": 87,
+        "guides": 44,
+        "inferred": 43,
+        "distinct_from_both_guides": 43,
+        "distinct_from_linear_blend": 43,
+        "guides_sha256": "5a10306eef2bda4215501c7bb3ac2b3a42b9dc5c8a00042ab0245817b1b0f51f",
+        "video_track_sha256": "9cdbc5b4069dcf476780ec329cc354372a9a864630d8de2206025e706967c912"
+      },
+      "point": {
+        "frames": 85,
+        "guides": 43,
+        "inferred": 42,
+        "distinct_from_both_guides": 42,
+        "distinct_from_linear_blend": 42,
+        "guides_sha256": "9c47d32036b282b2a81d0db40412215288d0225833d3b145fb95c5c9e6f53a52",
+        "video_track_sha256": "db257802ba65c4a0bb37713cc5b782c9b8c09669d6f74f43e023097b1ba13bc7"
+      },
+      "nod": {
+        "frames": 69,
+        "guides": 35,
+        "inferred": 34,
+        "distinct_from_both_guides": 34,
+        "distinct_from_linear_blend": 34,
+        "guides_sha256": "9ceaf3514b9e7771e220c90694acec24f1584144760a24d44b4779f1c9a29354",
+        "video_track_sha256": "8c7dcde691c1ca9d3be34e42d495347ec790a8fc898c6a98d459bed7f868e917"
+      },
+      "tilt": {
+        "frames": 79,
+        "guides": 40,
+        "inferred": 39,
+        "distinct_from_both_guides": 39,
+        "distinct_from_linear_blend": 39,
+        "guides_sha256": "4d78d230d16fb41946bf9a3861075ffccd45c1d34ad128e9b85e5f1647748b2b",
+        "video_track_sha256": "fa139189861f31857bacd1b5fa4f4075e3ba3739e66a81a79cfd52b637686f9a"
+      }
+    },
+    "doyun": {
+      "idle": {
+        "frames": 145,
+        "guides": 73,
+        "inferred": 72,
+        "distinct_from_both_guides": 72,
+        "distinct_from_linear_blend": 72,
+        "guides_sha256": "d2b97a1fdbbe7773fa2d7131743ba08caf15aef3cd050c78146532cc65b0bdf8",
+        "video_track_sha256": "60c75c4c30fd1709e1485c53703281952b5927270544d03d2b0c3ae9ff029159"
+      },
+      "greeting": {
+        "frames": 111,
+        "guides": 56,
+        "inferred": 55,
+        "distinct_from_both_guides": 55,
+        "distinct_from_linear_blend": 55,
+        "guides_sha256": "f99cb8f346479cd841a1372f1f0f64d20557b1f891c5531429e1213d71b68183",
+        "video_track_sha256": "646b2e45b2d368cf49ff83ac3bf5a2dc61a154bd41a3f44be8772ba79dd3450d"
+      },
+      "intro": {
+        "frames": 173,
+        "guides": 87,
+        "inferred": 86,
+        "distinct_from_both_guides": 86,
+        "distinct_from_linear_blend": 86,
+        "guides_sha256": "b7387553b0ef2f11613645efe6dd35bce2f013f00c0cde6a01687654219cffbd",
+        "video_track_sha256": "70c8e77999249d2d11556e804c87fc00767bc1145b28bd2a18f649d990b5d113"
+      },
+      "dialogue": {
+        "frames": 139,
+        "guides": 70,
+        "inferred": 69,
+        "distinct_from_both_guides": 69,
+        "distinct_from_linear_blend": 69,
+        "guides_sha256": "d050590a35b39e760e2658f2cf08a87d394756f01438b8b839662aae49225510",
+        "video_track_sha256": "7a0cef4026803524c79fbbc41b7d35be266b71168ed91a6211841a68d231fe66"
+      },
+      "bow": {
+        "frames": 83,
+        "guides": 42,
+        "inferred": 41,
+        "distinct_from_both_guides": 41,
+        "distinct_from_linear_blend": 41,
+        "guides_sha256": "394cce30ffeac2924cb9dc0e2960f693ef631b78307c109ac1e48e1143062b3e",
+        "video_track_sha256": "425a449a0af3b4e5ac7b50d027028674adff4692e1262c676029625c7059f0d0"
+      },
+      "wave": {
+        "frames": 87,
+        "guides": 44,
+        "inferred": 43,
+        "distinct_from_both_guides": 43,
+        "distinct_from_linear_blend": 43,
+        "guides_sha256": "21b56ec7a390367ea92466b313ab47454e64bbad7e5517a3c8b82676d4170af9",
+        "video_track_sha256": "88204b5664f61df5170ff6506a92217c86595de741680c2e6a2f7882414ddab7"
+      },
+      "point": {
+        "frames": 85,
+        "guides": 43,
+        "inferred": 42,
+        "distinct_from_both_guides": 42,
+        "distinct_from_linear_blend": 42,
+        "guides_sha256": "df156bdcf0c476f61c47544be42411f120f31fa2a70ac06c549295ee0309991e",
+        "video_track_sha256": "c55768a0cad8cd95e6aa4ee07187314e0fd32a39864f081b4c215b121ed9aea7"
+      },
+      "nod": {
+        "frames": 69,
+        "guides": 35,
+        "inferred": 34,
+        "distinct_from_both_guides": 34,
+        "distinct_from_linear_blend": 34,
+        "guides_sha256": "a639ac76f803f78150f415a11639653cbe7ddde353c5d9ec28fec1105a56162b",
+        "video_track_sha256": "0900e2066888b8e76c4ab3748a7484c89b776a573d8161aa315efef6f9309afc"
+      },
+      "tilt": {
+        "frames": 79,
+        "guides": 40,
+        "inferred": 39,
+        "distinct_from_both_guides": 39,
+        "distinct_from_linear_blend": 39,
+        "guides_sha256": "f0a3ccbd2fcb778a4a6b8708376534a376c8f7594a831dcd3f88d9d3d2d61313",
+        "video_track_sha256": "489369dd17dfddd53129d389ac8e39b0ac9d3b039ccbb6c96df3f85f8c3e08a2"
+      }
+    },
+    "jihu": {
+      "idle": {
+        "frames": 145,
+        "guides": 73,
+        "inferred": 72,
+        "distinct_from_both_guides": 72,
+        "distinct_from_linear_blend": 72,
+        "guides_sha256": "99e8189ef4226fd16a3f3ffe412d176a008ebc502e2fe70fdb7728e39bbf1fe0",
+        "video_track_sha256": "eb92ad4248633fe68f53340cd0afa7cffd1b306edf533c6458d9b18c3f647795"
+      },
+      "greeting": {
+        "frames": 127,
+        "guides": 64,
+        "inferred": 63,
+        "distinct_from_both_guides": 63,
+        "distinct_from_linear_blend": 63,
+        "guides_sha256": "e820eed13b26c7b9a016c66720a34b768b7c1bea11c7123c35879869a9219088",
+        "video_track_sha256": "8e8a32b1ba6295639fd2bd26158f718ba83481006a1cc0c48db70d7b1d8213de"
+      },
+      "intro": {
+        "frames": 213,
+        "guides": 107,
+        "inferred": 106,
+        "distinct_from_both_guides": 106,
+        "distinct_from_linear_blend": 106,
+        "guides_sha256": "65930130d26bb9e7f773f746581abe98786c628c9c639c67c54ddda90b3d4ebe",
+        "video_track_sha256": "640768f7cbf344fadccb9945077e7b3950862160f5589c170fb6aefa13c2836c"
+      },
+      "dialogue": {
+        "frames": 139,
+        "guides": 70,
+        "inferred": 69,
+        "distinct_from_both_guides": 69,
+        "distinct_from_linear_blend": 69,
+        "guides_sha256": "4b9a4fb52e09c951d7a19626bbc4f8ba8a6e15ddd9fff2c477d583d022e6e954",
+        "video_track_sha256": "285b5014ad66167e41966ad181663a80fc304eab8988361871f135941e933704"
+      },
+      "bow": {
+        "frames": 83,
+        "guides": 42,
+        "inferred": 41,
+        "distinct_from_both_guides": 41,
+        "distinct_from_linear_blend": 41,
+        "guides_sha256": "7ec30495822dcabc912df2d8a6acb16b794d155ba9728dd052c1917ef925c9a4",
+        "video_track_sha256": "87b2c20ca6b12e0a4b7dc19cc06bd11731ee1a2acd362b9e3dcf9bca5bfda9a9"
+      },
+      "wave": {
+        "frames": 87,
+        "guides": 44,
+        "inferred": 43,
+        "distinct_from_both_guides": 43,
+        "distinct_from_linear_blend": 43,
+        "guides_sha256": "3669718f8439e563455ac4e8a14d7169813614bd20174e4bd7f8942148aa011f",
+        "video_track_sha256": "0582e140a9ec27027db7687e99cec9d42b12bcd87d38d2a7e454c65c1a943925"
+      },
+      "point": {
+        "frames": 85,
+        "guides": 43,
+        "inferred": 42,
+        "distinct_from_both_guides": 42,
+        "distinct_from_linear_blend": 42,
+        "guides_sha256": "bf8e2c683f9cc47dbb43230424c09635231ac632d40935672f21b9637091ecd1",
+        "video_track_sha256": "5df5273b734e771e3e1cf618a7b5505ba34eefa9dccacb43222051f3787ecbeb"
+      },
+      "nod": {
+        "frames": 69,
+        "guides": 35,
+        "inferred": 34,
+        "distinct_from_both_guides": 34,
+        "distinct_from_linear_blend": 34,
+        "guides_sha256": "355fa0bd42063c0ae45a58bf8f4245edcb37e5b8d838f2694943c8f3808b4f66",
+        "video_track_sha256": "c1a248dc3573f400ee67ac847dce12a83ec1af49795d2e28025c8fa6c534a9b2"
+      },
+      "tilt": {
+        "frames": 79,
+        "guides": 40,
+        "inferred": 39,
+        "distinct_from_both_guides": 39,
+        "distinct_from_linear_blend": 39,
+        "guides_sha256": "6c7c56e02c63ddef0cb99ee8c0655bf34ecbb6031804f62ec977af841ba70047",
+        "video_track_sha256": "2a740e70800a57246c25ae621a813260a3a93639803f93851d9fcbf42d3d296a"
+      }
+    },
+    "hyeonu": {
+      "idle": {
+        "frames": 145,
+        "guides": 73,
+        "inferred": 72,
+        "distinct_from_both_guides": 72,
+        "distinct_from_linear_blend": 72,
+        "guides_sha256": "c4a7903b3a8c04c9c93e639d7c5d886e4229893266a31ea3e0c8b160dc71c4ca",
+        "video_track_sha256": "2a6244b2ce4a91e23ac8fd08b3547533ed00695829f41b3bff7fd63f25e9309a"
+      },
+      "greeting": {
+        "frames": 141,
+        "guides": 71,
+        "inferred": 70,
+        "distinct_from_both_guides": 70,
+        "distinct_from_linear_blend": 70,
+        "guides_sha256": "f9b1ba3c4af8665f57c918e55cf5fe8585cd31e65c55f39d41d8ae262c873036",
+        "video_track_sha256": "ff851169221c345c6aca454c2b64bd49dd276523e792bb7ef6818be2f34f3ba8"
+      },
+      "intro": {
+        "frames": 225,
+        "guides": 113,
+        "inferred": 112,
+        "distinct_from_both_guides": 112,
+        "distinct_from_linear_blend": 112,
+        "guides_sha256": "85ec3f5e47a7d2f2e38b0f4b3b9d16b405b76ca3f163cea20a2c666ae0f6ee0e",
+        "video_track_sha256": "39b3f8dc7e57c43e7bc6b8f5e4cf737b230dc1fd403918b302b99ae246d3733b"
+      },
+      "dialogue": {
+        "frames": 169,
+        "guides": 85,
+        "inferred": 84,
+        "distinct_from_both_guides": 84,
+        "distinct_from_linear_blend": 84,
+        "guides_sha256": "7cd65272b0ba5fd8cf91e69d2ecce034991e31febd1c6be67b9d8344cb383d89",
+        "video_track_sha256": "b1b9d44022dbbd4222a21f311fcde07fd9a58fbb7428606a405758fd4799372c"
+      },
+      "bow": {
+        "frames": 83,
+        "guides": 42,
+        "inferred": 41,
+        "distinct_from_both_guides": 41,
+        "distinct_from_linear_blend": 41,
+        "guides_sha256": "f45ea4977e71a07daf75e232b00561dcbb1b2189e8b73acd5408cf72a92eaa2f",
+        "video_track_sha256": "3340af206d07601d3f0a7d2a5ad51ea46f7cc1e049cb637f422395e19bbc43de"
+      },
+      "wave": {
+        "frames": 87,
+        "guides": 44,
+        "inferred": 43,
+        "distinct_from_both_guides": 43,
+        "distinct_from_linear_blend": 43,
+        "guides_sha256": "83acd7f8acbcca97f7f7e1365bcc228af5d96980c3ae4543eee04ddda1603365",
+        "video_track_sha256": "9b45ac7420cde56e7220b3008a9dd3e1d9eb58b73e1bada9679db027c4141965"
+      },
+      "point": {
+        "frames": 85,
+        "guides": 43,
+        "inferred": 42,
+        "distinct_from_both_guides": 42,
+        "distinct_from_linear_blend": 42,
+        "guides_sha256": "16feb82a7cbc46bebf6a81f3295c3a8d91f45002a9b99173ba0ee0e447ad3108",
+        "video_track_sha256": "fa3c089caf16f880f897926c952d888532fa14d3431173db6c40709d0ee32e3e"
+      },
+      "nod": {
+        "frames": 69,
+        "guides": 35,
+        "inferred": 34,
+        "distinct_from_both_guides": 34,
+        "distinct_from_linear_blend": 34,
+        "guides_sha256": "58ef41d24469bb44da9231cea39f4d614638bd57a58370c36b859195ecdc5096",
+        "video_track_sha256": "5302faaa333ab1673caf765cf9f9c5d9323b4317401f50fd4674674a1d9d85b5"
+      },
+      "tilt": {
+        "frames": 79,
+        "guides": 40,
+        "inferred": 39,
+        "distinct_from_both_guides": 39,
+        "distinct_from_linear_blend": 39,
+        "guides_sha256": "ef0c09d6d32f44d2825ed992f3a15cf7dd7ea94e5b7ee2c621e95fd1ae933039",
+        "video_track_sha256": "e025759abfabca80802ab3a1a1ecde23973c7489c2cb2b6a6c7bed03e77d7fc4"
+      }
+    }
+  },
+  "totals": {
+    "clips": 54,
+    "frames": 6554,
+    "guides": 3304,
+    "inferred": 3250,
+    "distinct_from_both_guides": 3250,
+    "distinct_from_linear_blend": 3250
+  }
+}

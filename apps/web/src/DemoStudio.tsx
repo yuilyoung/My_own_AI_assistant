@@ -16,6 +16,7 @@ import { useNarrationPreview, type SpeechSample } from "./useNarrationPreview";
 import { StudioCastGallery } from "./StudioCastGallery";
 
 import type { Cast3DId } from "./CastModel3D";
+import { castMedia } from "./cast-video";
 import { cast3DProfiles } from "./cast3d-profiles";
 import "./CastStudio3D.css";
 
@@ -75,7 +76,10 @@ export function DemoStudio({
   model3D,
   onModel3DChange,
 }: DemoStudioProps) {
-  const [localModel, setLocalModel] = useState<Cast3DId | null>(null);
+  const [localModel, setLocalModel] = useState<Cast3DId | null>(() =>
+    castMedia.seorin.film ? "seorin" : null,
+  );
+  const [castFormat, setCastFormat] = useState<"film" | "model">("film");
   const preview = useRef<HTMLElement>(null);
   const [focusRequest, focusPreview] = useReducer(
     (count: number) => count + 1,
@@ -83,9 +87,10 @@ export function DemoStudio({
   );
   const selected = model3D === undefined ? localModel : model3D;
   const previewLabel = selected
-    ? `${cast3DProfiles[selected].name}의 3D 대화 미리보기`
+    ? `${cast3DProfiles[selected].name}의 ${castFormat === "film" && castMedia[selected].film ? "영상" : "3D"} 대화 미리보기`
     : `${avatarNames[character]}의 2D 대화 미리보기`;
   const chooseModel = (id: Cast3DId | null) => {
+    if (selected !== id) setCastFormat("film");
     setLocalModel(id);
     onModel3DChange?.(id);
   };
@@ -117,8 +122,13 @@ export function DemoStudio({
         ref={preview}
       >
         {selected ? (
-          <Suspense fallback={<p role="status">3D 캐릭터 불러오는 중…</p>}>
-            <CastStudio3D key={selected} character={selected} />
+          <Suspense fallback={<p role="status">캐릭터 불러오는 중…</p>}>
+            <CastStudio3D
+              key={selected}
+              character={selected}
+              format={castFormat}
+              onFormatChange={setCastFormat}
+            />
           </Suspense>
         ) : (
           <PaintedStudio key={character} character={character} />

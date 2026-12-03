@@ -41,6 +41,16 @@ def validate_input_wav(data: bytes) -> float:
     return frames / SAMPLE_RATE
 
 
+async def _settle_after_cancel(task: asyncio.Task):
+    """Drain a shielded OS operation even if shutdown repeats cancellation."""
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            continue
+    return task.result()
+
+
 class WhisperCpp:
     def __init__(self, executable: Path, model: Path, temp_dir: Path, timeout: float = 90):
         self.executable = executable.resolve()
@@ -59,23 +69,35 @@ class WhisperCpp:
             source.write_bytes(data)
             process = None
             try:
-                process = await asyncio.create_subprocess_exec(
-                    str(self.executable),
-                    "-m",
-                    str(self.model),
-                    "-f",
-                    str(source),
-                    "-l",
-                    "ko",
-                    "-otxt",
-                    "-of",
-                    str(output),
-                    "-nt",
-                    "-np",
-                    stdin=asyncio.subprocess.DEVNULL,
-                    stdout=asyncio.subprocess.DEVNULL,
-                    stderr=asyncio.subprocess.DEVNULL,
+                spawn = asyncio.create_task(
+                    asyncio.create_subprocess_exec(
+                        str(self.executable),
+                        "-m",
+                        str(self.model),
+                        "-f",
+                        str(source),
+                        "-l",
+                        "ko",
+                        "-otxt",
+                        "-of",
+                        str(output),
+                        "-nt",
+                        "-np",
+                        stdin=asyncio.subprocess.DEVNULL,
+                        stdout=asyncio.subprocess.DEVNULL,
+                        stderr=asyncio.subprocess.DEVNULL,
+                    )
                 )
+                try:
+                    process = await asyncio.shield(spawn)
+                except asyncio.CancelledError:
+                    # A cancellation can race OS process creation. Keep the handle
+                    # so finally can terminate the child before removing its WAV.
+                    try:
+                        process = await _settle_after_cancel(spawn)
+                    except Exception:
+                        pass
+                    raise
                 code = await asyncio.wait_for(process.wait(), self.timeout)
                 if code != 0:
                     raise RuntimeError("STT process failed")
@@ -93,4 +115,9 @@ class WhisperCpp:
                         process.kill()
                     except ProcessLookupError:
                         pass
-                    await asyncio.shield(process.wait())
+                    reap = asyncio.create_task(process.wait())
+                    try:
+                        await asyncio.shield(reap)
+                    except asyncio.CancelledError:
+                        await _settle_after_cancel(reap)
+                        raise

@@ -4,7 +4,7 @@ COPY apps/web/package*.json ./
 RUN npm ci
 COPY apps/web/ ./
 COPY apps/diagnostics/ /build/apps/diagnostics/
-RUN npm run build
+RUN npm run build && chmod -R a+rX dist
 
 FROM python:3.12-slim-bookworm
 WORKDIR /app

@@ -130,3 +130,79 @@ def test_inconsistent_riff_length_rejected():
     data[4:8] = (len(data) + 4096).to_bytes(4, "little")
     with pytest.raises(ValueError):
         s.validate_input_wav(bytes(data))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("spawn_fails", [False, True])
+async def test_cancel_during_spawn_drains_child_and_removes_wav(tmp_path, monkeypatch, spawn_fails):
+    s = speech_module()
+    entered, release = asyncio.Event(), asyncio.Event()
+    proc = FakeProcess(finish=False)
+
+    async def spawn(*args, **kwargs):
+        entered.set()
+        await release.wait()
+        if spawn_fails:
+            raise OSError("spawn failed")
+        return proc
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", spawn)
+    exe, model, temp = paths(tmp_path)
+    provider = s.WhisperCpp(exe, model, temp)
+    task = asyncio.create_task(provider.transcribe(wav_bytes()))
+    await entered.wait()
+    task.cancel()
+    await asyncio.sleep(0)
+    task.cancel()
+    await asyncio.sleep(0)
+    try:
+        assert not task.done()
+        assert list(temp.glob("stt-*/input.wav"))
+    finally:
+        release.set()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert proc.killed is not spawn_fails
+    assert list(temp.iterdir()) == []
+
+
+@pytest.mark.asyncio
+async def test_repeated_cancel_during_reap_keeps_wav_until_child_exits(tmp_path, monkeypatch):
+    s = speech_module()
+    entered, killed, release = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+    class SlowReap(FakeProcess):
+        async def wait(self):
+            if not self.killed:
+                entered.set()
+                await asyncio.Event().wait()
+            await release.wait()
+            self.returncode = -9
+            return self.returncode
+
+        def kill(self):
+            super().kill()
+            killed.set()
+
+    proc = SlowReap(finish=False)
+
+    async def spawn(*args, **kwargs):
+        return proc
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", spawn)
+    exe, model, temp = paths(tmp_path)
+    task = asyncio.create_task(s.WhisperCpp(exe, model, temp).transcribe(wav_bytes()))
+    await entered.wait()
+    task.cancel()
+    await killed.wait()
+    task.cancel()
+    await asyncio.sleep(0)
+    try:
+        assert not task.done()
+        assert list(temp.glob("stt-*/input.wav"))
+    finally:
+        release.set()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    assert proc.returncode == -9
+    assert list(temp.iterdir()) == []
