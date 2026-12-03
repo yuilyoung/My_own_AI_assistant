@@ -1,4 +1,5 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useId, useLayoutEffect, useRef, useState } from "react";
+import { CastFrameSurface, retainCastFrame } from "./last-cast-frame";
 import type { MotionCue } from "./avatar-motion";
 import type { Cast3DId } from "./CastModel3D";
 import { castMedia } from "./cast-video";
@@ -35,6 +36,7 @@ export function LiveCastPortrait(props: Props) {
 function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
   const reduced = useReducedMotion();
   const mask = useId();
+  const surface = useContext(CastFrameSurface);
   const anchor = useRef<SVGGElement>(null);
   const mouth = useRef<SVGSVGElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -62,7 +64,10 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
     const group = anchor.current;
     if (!group) return;
     group.removeAttribute("transform");
-    if (!player || !source || !track) return;
+    if (!player || !source || !track) {
+      surface?.current?.replaceChildren();
+      return;
+    }
     let active = true;
     let callback = 0;
     const nativeClock = typeof player.requestVideoFrameCallback === "function";
@@ -101,6 +106,7 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
     player.addEventListener("error", reject);
     window.addEventListener("pagehide", pause);
     player.src = source;
+    const hold = retainCastFrame(player, surface?.current);
     if (nativeClock) callback = player.requestVideoFrameCallback(decoded);
     else callback = requestAnimationFrame(painted);
     void player.play().catch(reject);
@@ -111,12 +117,13 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
       player.removeEventListener("loadedmetadata", metadata);
       player.removeEventListener("error", reject);
       window.removeEventListener("pagehide", pause);
+      hold();
       player.pause();
       player.removeAttribute("src");
       player.load();
       group.removeAttribute("transform");
     };
-  }, [source, track]);
+  }, [source, track, surface]);
 
   useLayoutEffect(() => {
     const node = mouth.current;

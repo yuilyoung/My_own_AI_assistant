@@ -16,6 +16,17 @@ WEB = Path(__file__).resolve().parents[1] / "apps/web/src"
 ACTORS = ("hana", "isol", "seorin", "doyun", "jihu", "hyeonu")
 SPEECH = ("greeting", "intro", "dialogue")
 SILENT = ("idle", "bow", "wave", "nod", "point", "tilt")
+MAX_NEUTRAL_CUT_DELTA = 6.0
+# Resting palm positions in the locked 384×640 studio camera, measured from
+# each actor's neutral source. The raised hand must clear this area during a take.
+RESTING_PALM = {
+    "hana": (101, 345),
+    "isol": (78, 345),
+    "seorin": (125, 343),
+    "doyun": (122, 349),
+    "jihu": (150, 342),
+    "hyeonu": (143, 342),
+}
 
 
 def command(*args):
@@ -72,7 +83,81 @@ def check_speech(path, reference):
     return {"waveform_correlation": round(scores[peak], 4), "offset_ms": (peak - search) / 4}
 
 
-def verify(path, recording):
+def neutral_cut_delta(frame, neutral):
+    # Evaluate the strongest 5% of changes inside the actor's part of the shot.
+    # Averaging the whole studio would hide jumps at a sleeve, face or hem.
+    difference = np.abs(frame[:, 20:-20].astype(np.int16) - neutral[:, 20:-20])
+    count = max(1, difference.size // 20)
+    return float(np.partition(difference.ravel(), -count)[-count:].mean())
+
+
+def check_hand_framing(path, height):
+    # Read the outermost native RGB columns. Scaling the frame for this check
+    # loses fingertips touching the border for only a handful of pixels.
+    raw = command(
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-i",
+        path,
+        "-filter_complex_threads",
+        "1",
+        "-filter_complex",
+        "[0:v]format=rgb24,split=2[left][right];"
+        "[left]crop=1:ih:0:0[l];[right]crop=1:ih:iw-1:0[r];[l][r]hstack",
+        "-an",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "-",
+    )
+    edges = np.frombuffer(raw, dtype=np.uint8).reshape(-1, height, 2, 3).astype(np.int16)
+    changed = np.max(np.abs(edges - edges[:1]), axis=-1) > 28
+    # Two adjacent changed pixels on the same edge reject a clipped outline
+    # while tolerating isolated H.264 ringing in the fixed studio background.
+    contact = (changed[:, 1:] & changed[:, :-1]).any(axis=(1, 2))
+    clipped = np.flatnonzero(contact)
+    if clipped.size:
+        raise ValueError(f"Gesture leaves the frame at frames {clipped[:12].tolist()}")
+    return len(contact)
+
+
+def resting_hand_residue(path):
+    x, y = RESTING_PALM[path.parent.name]
+    raw = command(
+        "ffmpeg",
+        "-nostdin",
+        "-v",
+        "error",
+        "-i",
+        path,
+        "-an",
+        "-vf",
+        f"scale=384:640:flags=area,format=rgb24,crop=36:44:{x - 18}:{y - 22}",
+        "-threads",
+        "1",
+        "-f",
+        "rawvideo",
+        "-",
+    )
+    patches = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 44, 36, 3).astype(np.int16)
+    red, green, blue = np.moveaxis(patches, -1, 0)
+    palm = (red > green + 8) & (red > blue + 13) & (red < 248) & (green > 47)
+    if palm[0].sum() < 80:
+        raise ValueError("Recheck the resting palm location for this costume")
+    # At the hold, count neutral hand pixels that still have the same colour in
+    # the same place. This catches a floating hand left behind under a raised arm.
+    hold = slice(len(patches) // 3, len(patches) * 3 // 5)
+    matches = np.abs(patches[hold] - patches[0]).mean(axis=-1) < 14
+    fraction = float(np.median((matches & palm[hold])[:, palm[0]].mean(axis=1)))
+    if fraction > 0.15:
+        raise ValueError(f"Original resting hand remains visible during gesture ({fraction:.0%})")
+    return round(fraction, 3)
+
+
+def verify(path, recording, neutral):
     info = probe(path, "-show_streams", "-show_format")
     streams = info["streams"]
     videos = [s for s in streams if s["codec_type"] == "video"]
@@ -132,13 +217,35 @@ def verify(path, recording):
         "frames": len(stamps),
         "changed_frames": distinct,
     }
+    if neutral is None:
+        neutral = thumbnails[0].copy()
+    # The application cuts between idle and an authored take in both directions.
+    cuts = [neutral_cut_delta(thumbnails[index], neutral) for index in (0, -1)]
+    if max(cuts) > MAX_NEUTRAL_CUT_DELTA:
+        raise ValueError(f"Visible jump between idle and the start/end of this take: {cuts}")
+    result["neutral_cut_delta_8bit"] = [round(value, 2) for value in cuts]
+    if path.stem in ("wave", "point"):
+        result["frames_checked_for_hand_clipping"] = check_hand_framing(path, height)
+        result["resting_hand_residue"] = resting_hand_residue(path)
     if recording:
         if audio[0]["codec_name"] != "aac":
             raise ValueError("Expected AAC Korean sample")
         if abs(float(video["duration"]) - float(audio[0]["duration"])) > 0.12:
             raise ValueError("Audio and picture end at different times")
         result.update(check_speech(path, recording))
-    return result
+    return result, neutral
+
+
+def check_live_track(track, clip):
+    transforms = np.asarray(track["frames"])
+    if (
+        track["sha256"] != clip["sha256"]
+        or track.get("fps") != float(Fraction(clip["fps"]))
+        or transforms.shape != (clip["frames"], 6)
+        or not np.issubdtype(transforms.dtype, np.number)
+        or not np.isfinite(transforms).all()
+    ):
+        raise ValueError("Live mouth coordinates or timing do not match this film")
 
 
 def main():
@@ -147,20 +254,37 @@ def main():
     parser.add_argument("--json", type=Path)
     args = parser.parse_args()
     tracks = json.loads((WEB / "cast-live/tracks.json").read_text())
+    returns = json.loads((WEB / "cast-returns.json").read_text())
     results = {}
     for actor in args.actor or ACTORS:
         directory = WEB / "cast-video" / actor
-        for name in (*SPEECH, *SILENT):
+        neutral = None
+        for name in (*SILENT, *SPEECH):
             path = directory / f"{name}.mp4"
             recording = None
             if name in SPEECH:
                 (recording,) = WEB.glob(f"audio*/{actor}-{name}.mp3")
             try:
-                clip = verify(path, recording)
+                clip, neutral = verify(path, recording, neutral)
                 if name in ("idle", "nod", "tilt"):
-                    track = tracks[actor][name]
-                    if track["sha256"] != clip["sha256"] or len(track["frames"]) != clip["frames"]:
-                        raise ValueError("Live mouth coordinates belong to a different film")
+                    check_live_track(tracks[actor][name], clip)
+                if name in SILENT and name != "idle":
+                    track = returns[actor][name]
+                    end = track["end"]
+                    matches = track["match"]
+                    stops = track["stop"]
+                    if (
+                        track["sha256"] != clip["sha256"]
+                        or len(matches) != clip["frames"]
+                        or len(stops) != clip["frames"]
+                        or not 0 <= end < len(matches)
+                        or any(
+                            (start, stop) != (-1, -1)
+                            and not (i <= start < stop <= end and stop - start <= 26)
+                            for i, (start, stop) in enumerate(zip(matches, stops))
+                        )
+                    ):
+                        raise ValueError("Regenerate the gesture return poses for this film")
                 results[f"{actor}/{name}"] = clip
             except (ValueError, OSError, subprocess.CalledProcessError) as error:
                 raise SystemExit(f"{path}: {error}") from error

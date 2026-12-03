@@ -28,11 +28,14 @@ ENDPOINTS = {
     "speech": "/v1/videos/lip-sync",
 }
 CAST = {
-    "hana": "a Korean high school student in a navy blazer with pale piping, a white shirt and "
-    "burgundy bow, gray trousers and black loafers",
+    "hana": "a Korean high school student with long dark hair and a small star barrette, in a "
+    "shell-pink blouse, open pearl-trimmed ivory boucle jacket, raspberry pleated skirt, "
+    "ivory socks and burgundy Mary Janes, styled for a contemporary idol editorial",
     "isol": "a Korean university student in an open pale blue shirt, white top, dark blue jeans "
     "and white sneakers",
-    "seorin": "a Korean office worker in her thirties in an ivory blouse, charcoal trousers and black loafers",
+    "seorin": "a Korean office worker in her thirties with a neat side-parted bob and small pearl "
+    "studs, wearing a tailored blue news anchor jacket over an ivory blouse, a straight navy midi "
+    "skirt and black low-heel pumps, styled for a contemporary Korean broadcast portrait",
     "doyun": "a Korean high school student in a navy piped blazer, white shirt and blue striped "
     "tie, gray trousers and black loafers",
     "jihu": "a Korean university student in a cream cable-knit sweater, blue jeans and white sneakers",

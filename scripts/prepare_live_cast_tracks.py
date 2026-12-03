@@ -71,19 +71,22 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sources", type=Path)
-    parser.add_argument("--out", type=Path, default=WEB / "cast-live/tracks.json")
+    parser.add_argument("--web", type=Path, default=WEB, help="app src containing cast-live")
+    parser.add_argument("--out", type=Path, help="defaults to WEB/cast-live/tracks.json")
     args = parser.parse_args()
-    layout = json.loads((WEB / "cast-live/layout.json").read_text())
+    layout = json.loads((args.web / "cast-live/layout.json").read_text())
     result = {}
     for actor, box in layout.items():
-        base = cv2.imread(str(WEB / "cast-live" / actor / "body.webp"), cv2.IMREAD_GRAYSCALE)
+        base = cv2.imread(str(args.web / "cast-live" / actor / "body.webp"), cv2.IMREAD_GRAYSCALE)
         result[actor] = {}
         for motion in ("idle", "nod", "tilt"):
             data = json.loads((args.sources / "live-tracks" / f"{actor}-{motion}.json").read_text())
             result[actor][motion] = verify_track(
                 args.sources / "video" / actor / f"{motion}.mp4", data, base, box
             )
-    args.out.write_text(json.dumps(result, separators=(",", ":")) + "\n")
+    (args.out or args.web / "cast-live/tracks.json").write_text(
+        json.dumps(result, separators=(",", ":")) + "\n"
+    )
 
 
 if __name__ == "__main__":
