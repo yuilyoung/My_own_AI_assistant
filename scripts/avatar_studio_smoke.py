@@ -47,7 +47,7 @@ def has_film(character):
 def verify_native_video(page, stage, *, spoken=False, loop=True):
     from playwright.sync_api import expect
 
-    video = stage.locator("video")
+    video = stage.locator("video:not([data-gesture-return])")
     expect(video).to_be_visible()
     handle = video.element_handle()
     page.wait_for_function(
@@ -75,6 +75,114 @@ def verify_video_bytes(page, handle, character, clip):
     finally:
         response.dispose()
     return hashlib.sha256(content).hexdigest()
+
+
+def check_gesture_interruption(page, preview, cast, actor):
+    """A rapid replacement/Stop/actor change may not start delayed audio or leave a stale pose."""
+    from playwright.sync_api import expect
+
+    data = json.loads((ROOT / "apps/web/src/cast-returns.json").read_text())[actor]["bow"]
+    candidates = [i for i, j in enumerate(data["match"]) if i + 2 < j and j <= data["stop"][i] - 9]
+    assert candidates, f"{actor}: no matching return segment to exercise"
+    stage = preview.locator(".cast-video-stage")
+    button = preview.get_by_role("button", name="재생 중지", exact=True)
+    for next_action in ("sample", "stop", "reduce", "actor"):
+        # Use the published 1.10-second bow comparison for the normal handoff.
+        # The other cases exercise a seek from an earlier matching pose.
+        frame = 33 if next_action == "sample" else candidates[len(candidates) // 2]
+        assert data["match"][frame] >= 0 and data["stop"][frame] > data["match"][frame]
+        preview.get_by_role("button", name="인사하기", exact=True).click()
+        outgoing = verify_native_video(page, stage, loop=False)
+        page.wait_for_function(
+            """({v, end}) => Array.from({length: v.buffered.length}, (_, i) => i)
+              .some(i => v.buffered.start(i) <= v.currentTime && v.buffered.end(i) >= end)""",
+            arg={"v": outgoing, "end": (data["stop"][frame] + 1) / 30},
+        )
+        outgoing.evaluate(
+            """(v,frame)=>new Promise(resolve=>{
+          v.pause();
+          v.addEventListener('seeked',resolve,{once:true});
+          v.currentTime=frame/30;
+        })""",
+            frame,
+        )
+        pending = []
+        page.route("**/intro-*.mp4", lambda route: pending.append(route))
+        preview.get_by_role("button", name=SAMPLES["intro"], exact=True).click()
+        # The first native player is paused while the same actor completes
+        # the short silent gesture. Only one presented body layer is visible.
+        incoming = stage.locator(":scope > video").element_handle()
+        expect(stage.locator("video[data-gesture-return]")).to_have_count(1, timeout=1200)
+        assert incoming.evaluate("v => v.paused && v.currentTime === 0")
+        if next_action == "sample":
+            preview.get_by_role("button", name=SAMPLES["dialogue"], exact=True).click()
+        elif next_action == "stop":
+            button.click()
+        elif next_action == "reduce":
+            page.emulate_media(reduced_motion="reduce")
+            expect(stage.get_by_role("img", name="서린 전신")).to_be_visible()
+            expect(button).to_have_count(0)
+        else:
+            cast.locator('button[data-character="hana"]').click()
+        for route in pending:
+            route.continue_()
+        page.unroute("**/intro-*.mp4")
+        page.wait_for_function(
+            "v => !v.isConnected && v.paused && !v.hasAttribute('src')", arg=incoming
+        )
+        page.wait_for_function(
+            "v => !v.isConnected && v.paused && !v.hasAttribute('src')", arg=outgoing
+        )
+        incoming.dispose()
+        outgoing.dispose()
+        if next_action == "reduce":
+            expect(stage.locator("video")).to_have_count(0)
+            expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
+            page.emulate_media(reduced_motion="no-preference")
+        if next_action == "sample":
+            verify_native_video(page, stage, spoken=True, loop=False).dispose()
+            button.click()
+        else:
+            verify_native_video(page, stage).dispose()
+        expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
+        if next_action == "actor":
+            cast.locator(f'button[data-character="{actor}"]').click()
+            verify_native_video(page, stage).dispose()
+
+    # A browser without the decoded-frame callback must also release the held
+    # pose when the new movie finishes preloading during the silent return.
+    native = page.evaluate_handle("""() => {
+      const proto = HTMLVideoElement.prototype;
+      const descriptor = Object.getOwnPropertyDescriptor(proto, 'requestVideoFrameCallback');
+      Object.defineProperty(proto, 'requestVideoFrameCallback', {value: undefined, configurable: true});
+      return () => {
+        if (descriptor) Object.defineProperty(proto, 'requestVideoFrameCallback', descriptor);
+        else delete proto.requestVideoFrameCallback;
+      };
+    }""")
+    try:
+        preview.get_by_role("button", name="인사하기", exact=True).click()
+        motion = verify_native_video(page, stage, loop=False)
+        motion.evaluate("""v => new Promise(resolve => {
+          v.pause(); v.addEventListener('seeked', resolve, {once:true}); v.currentTime = 1.1;
+        })""")
+        motion.dispose()
+        preview.get_by_role("button", name=SAMPLES["intro"], exact=True).click()
+        page.wait_for_function(
+            """() => {
+          const stage = document.querySelector('#studio-preview .cast-video-stage');
+          const v = stage.querySelector(':scope > video');
+          return stage.querySelector('[data-gesture-return]') && v.paused && v.readyState >= 2;
+        }""",
+            timeout=3000,
+        )
+        verify_native_video(page, stage, spoken=True, loop=False).dispose()
+        expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
+        button.click()
+    finally:
+        native.evaluate("restore => restore()")
+        native.dispose()
+    verify_native_video(page, stage).dispose()
 
 
 def verify_film_sample(page, preview, character, sample, next_card=None):
@@ -451,6 +559,8 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
                 )
             selector.select_option("film")
             verify_native_video(page, stage).dispose()
+            if character == "seorin":
+                check_gesture_interruption(page, preview, cast, character)
             prior_sources = len(sources)
             for clip, label in (
                 ("bow", "인사하기"),
@@ -659,6 +769,36 @@ def check_live_reply(page, models):
         expect(portrait).to_have_count(0)
         page.wait_for_function("p => p.played?.elapsed !== undefined", arg=playback, timeout=5000)
         assert 0 < playback.evaluate("p => p.played.elapsed") < duration
+
+    # Let a second real spoken turn finish, withhold the normal idle response and
+    # inspect the exact handoff from the tracked mouth to the ordinary idle film.
+    models.select_option("seorin")
+    stage = page.locator('.workspace [data-character-video="서린"]')
+    verify_native_video(page, stage).dispose()
+    pending = []
+    page.get_by_label("메시지", exact=True).fill("한 번 더 들려주세요.")
+    with observe_playback(page) as playback:
+        page.get_by_role("button", name="전송", exact=True).click()
+        idle = portrait.locator('video[data-live-track="idle"]')
+        expect(idle).to_be_visible(timeout=14000)
+        talking = idle.element_handle()
+        page.wait_for_function("v => !v.paused && v.currentTime > 0.09", arg=talking)
+        page.route("**/idle-*.mp4", lambda route: pending.append(route))
+        expect(portrait).to_have_count(0, timeout=12000)
+        expect(stage.locator("canvas")).to_be_visible()
+        assert not stage.locator(".live-cast-mouth").count()
+        page.wait_for_function(
+            "v => !v.isConnected && v.paused && !v.hasAttribute('src')", arg=talking
+        )
+        talking.dispose()
+        page.wait_for_function("p => p.played?.elapsed !== undefined", arg=playback)
+        assert playback.evaluate("p => p.played.elapsed") >= duration - 0.12
+        assert pending
+        for route in pending:
+            route.continue_()
+        page.unroute("**/idle-*.mp4")
+        verify_native_video(page, stage).dispose()
+        expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
 
 
 def check_dating_cast(browser, base, profile, token):

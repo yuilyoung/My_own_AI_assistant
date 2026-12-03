@@ -1,5 +1,7 @@
 # 전신 영상의 30fps 보간 재현
 
+이 문서는 PR #63에서 배포한 영상의 제작 기록이다. 새 버전에서 같은 동작을 다시 제작한 결과와 프레임 비교는 별도 검수 기록에 있다. [이전 영상이 포함된 리비전](https://github.com/yuilyoung/My_own_AI_assistant/tree/1417669f923353b16de886cf1c7d673bf7226e77) · [새 영상의 프레임 비교](natural-motion-audit.md)
+
 15fps로 만든 전신 포즈 가이드 사이의 홀수 프레임을 사전학습된 RIFE v4.6으로 추론한다. 입력 가이드가 인물의 외모, 골반과 어깨 움직임, 발 위치, 시선과 한국어 입 모양을 결정한다. RIFE는 이웃한 두 RGB 프레임에서 중간 시점의 흐름과 가림을 추정한다. 움직임이 크거나 손이 옷깃을 가릴 때는 가이드를 보면서 손가락과 소매가 뒤섞이는지 확인해야 한다. 출력 영상의 시점과 옷 뒷면은 가이드 사진에서 볼 수 있는 범위에 한정된다.
 
 여섯 인물의 원본 사진, 표정 입력과 손동작 중간 자세, 제작 프로그램을 같은 리비전에 보관했다. 원본 묶음의 SHA-256은 `a5311f5543470e9ec920db1e877a20fa5f8ccc1e78804f70fb5c8a319b8ae4e2`이다. [제작 원본과 파일별 해시](https://github.com/yuilyoung/My_own_AI_assistant/tree/332806557ac867d384e35489c6adc8d050a810dc) · [재현 순서](https://github.com/yuilyoung/My_own_AI_assistant/blob/332806557ac867d384e35489c6adc8d050a810dc/production/README.md)
