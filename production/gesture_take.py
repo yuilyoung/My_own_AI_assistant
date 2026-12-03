@@ -70,6 +70,19 @@ class Gesture:
         self.expr = {}
         self.yy, self.xx = np.mgrid[:H, :W].astype(np.float32)
         self.grid = np.stack([self.xx, self.yy], axis=-1)
+        self.arm_anchors = None
+        if action == "wave" and len(source["photographs"]) == 5:
+            from arm_guides import aligned_frame, read_arm_plate
+            from author import read_plate
+
+            reg = work / "registration" / actor
+            neutral = read_plate(reg, "body-front")
+            self.arm_anchors = [
+                aligned_frame(
+                    neutral, read_arm_plate(reg, name, action), name == "body-front"
+                ).joints
+                for name in source["photographs"]
+            ]
         self.optical = []
         # Short-distance displacement between consecutively inferred photos. This
         # sub-frame resampling permits independent gaze/shoulder/hip phase curves.
@@ -88,6 +101,58 @@ class Gesture:
                 self.study, self.actor, self.images[index], self.track[index]
             )
         return self.expr[index].render(aperture, roundness, blink)
+
+    def sample_fast_wrist(self, progress, aperture, roundness, blink):
+        from arm_guides import interpolate_bones, matrix
+
+        def joints(position):
+            section = min(int(position // 4), 3)
+            return interpolate_bones(
+                self.arm_anchors[section],
+                self.arm_anchors[section + 1],
+                (position - 4 * section) / 4,
+            )
+
+        index = int(np.clip(np.rint(progress), 0, self.count))
+        image = self.layer(index, aperture, roundness, blink)
+        previous = joints(index)
+        target = joints(progress)
+        # During the fast half-turn a dense two-image blend can draw both palms.
+        # Sample one registered exposure, moving its intact forearm and fingers
+        # through the remaining fractional turn. RIFE fills the next 30Hz frame.
+        wrist = target[2]
+        tip = target[3]
+        elbow = target[1]
+
+        def near_segment(a, b, radius):
+            segment = b - a
+            delta = self.grid - a
+            projection = np.clip(
+                (delta @ segment) / max(1, np.dot(segment, segment)), 0, 1
+            )
+            distance = np.linalg.norm(delta - projection[:, :, None] * segment, axis=2)
+            u = np.clip((radius + 18 - distance) / 18, 0, 1)
+            return u * u * (3 - 2 * u)
+
+        fore = near_segment(elbow, wrist, 18)
+        hand = near_segment(wrist, tip, 25)
+        fmat = matrix(target[1], target[2], previous[1], previous[2])
+        hmat = matrix(target[2], target[3], previous[2], previous[3])
+        fgrid = self.grid @ fmat[:, :2].T + fmat[:, 2]
+        hgrid = self.grid @ hmat[:, :2].T + hmat[:, 2]
+        # At their shared wrist both transforms reach the same measured cuff.
+        coords = (
+            self.grid
+            + (fgrid - self.grid) * (fore * (1 - hand))[:, :, None]
+            + (hgrid - self.grid) * hand[:, :, None]
+        )
+        return cv2.remap(
+            image,
+            coords.astype("float32"),
+            None,
+            cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_REPLICATE,
+        )
 
     def sample(self, phase, aperture, roundness, blink):
         i = np.minimum(np.floor(phase).astype("int32"), self.count - 1)
@@ -141,9 +206,14 @@ class Gesture:
             body = pulse(t, 0.17, 0.93, 1.66, 2.57)
             gaze = pulse(t, 0.09, 0.78, 1.65, 2.5)
             phase = np.full(H, body)
-        film = self.sample(
-            np.clip(phase * self.count, 0, self.count), aperture, roundness, blink
-        )
+        if self.arm_anchors is not None:
+            film = self.sample_fast_wrist(
+                float(body * self.count), aperture, roundness, blink
+            )
+        else:
+            film = self.sample(
+                np.clip(phase * self.count, 0, self.count), aperture, roundness, blink
+            )
         if self.action == "point" and abs(gaze - body) > 0.001:
             # Only the face turns toward the target early. The moving hand can
             # reach eye level and must follow a single forearm phase end to end.
