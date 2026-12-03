@@ -1,0 +1,911 @@
+{
+  "files": {
+    "apps/web/src/cast-video/doyun/portrait.webp": {
+      "bytes": 240590,
+      "file_sha256": "51f701f6d8bc375f029b9db89577c91e11de3854e47eeade5c09fbc91235abca",
+      "pixel_format": "RGB",
+      "rgb_sha256": "87583eaf23ef4e202e8393d076bce095371ebb4a9c78f3194e2a82e9dd44432b",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "apps/web/src/cast-video/hana/portrait.webp": {
+      "bytes": 248926,
+      "file_sha256": "45b00afe3f6c4afd20d47ff5ce4bf5045e61ca79ee54592f383f22220efe1e41",
+      "pixel_format": "RGB",
+      "rgb_sha256": "0aa96fa3e4db95717d5c62481395f8faad92f5cdde715c8180989c1270aaa4c8",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "apps/web/src/cast-video/hyeonu/portrait.webp": {
+      "bytes": 254236,
+      "file_sha256": "61411ac6c3d77b094ef338aa02e6c6d418354edc2220f6e4262ff1c6b8d65032",
+      "pixel_format": "RGB",
+      "rgb_sha256": "5b356fa156dcef7c95c23e62b7b1b2b8b81587b8b742ee4f273484b7f22e7312",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "apps/web/src/cast-video/isol/portrait.webp": {
+      "bytes": 244088,
+      "file_sha256": "be39d5626a1b20f752ca1632cc4f4696fb206d07801a3d9835a63857b87f2f58",
+      "pixel_format": "RGB",
+      "rgb_sha256": "9f5ce2877668d251ad9839e962b92f543bdcd593113a822d6c9af11a85156b21",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "apps/web/src/cast-video/jihu/portrait.webp": {
+      "bytes": 250016,
+      "file_sha256": "ef972ba9a627d1108ee3eb6ecb8b5d70771165e0ae0df0871427880bd8fad921",
+      "pixel_format": "RGB",
+      "rgb_sha256": "773f3b5a1494de85272c08300383193b1308c351895fdbc572d8dc571ea8c027",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "apps/web/src/cast-video/seorin/portrait.webp": {
+      "bytes": 245284,
+      "file_sha256": "6a900afc7af63b372f8cff15639e30a636ea3fef604be741757137dced24d9c7",
+      "pixel_format": "RGB",
+      "rgb_sha256": "b786d74fc2a4f335a1275d59ede29aaaac30e30e8f98ad14f740f90af7fa93a2",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "refs/doyun/body-front.png": {
+      "bytes": 561145,
+      "file_sha256": "09d8f1a13e6da8260993417c2bc38c1ea8eb3d336620de1647778c771e6b23dd",
+      "pixel_format": "RGB",
+      "rgb_sha256": "5bd842d1689436546fae7f614c7eef33f8078ece1bef31cae57826fe2bf89594",
+      "size": [
+        512,
+        1024
+      ]
+    },
+    "refs/doyun/bow.png": {
+      "bytes": 1727893,
+      "file_sha256": "2ece6044806c9c3e02398989b3415350ea47723e0e0366c69b7725ac4519f138",
+      "pixel_format": "RGB",
+      "rgb_sha256": "71aef3292ac0614b7bf73f46be0fc43b198c6f2701a5a2aa613318aeb7bc5482",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/doyun/face-front.png": {
+      "bytes": 353443,
+      "file_sha256": "76e29ad657541ee41fa1eea65094932ca643017391248cfd942381d11dd18fd5",
+      "pixel_format": "RGB",
+      "rgb_sha256": "87583eaf23ef4e202e8393d076bce095371ebb4a9c78f3194e2a82e9dd44432b",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "refs/doyun/mid-bow.png": {
+      "bytes": 1765977,
+      "file_sha256": "764f7df3b8049884cb021a2002e25728af2e0f2043dd383dd2ad34855b3eb51b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "dc3b7709d62436558a2c3aaff756f59b1dac1e7a7befb4406a44d6b54f8a4555",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/doyun/mid-point.png": {
+      "bytes": 1773540,
+      "file_sha256": "9fcf86e2a55d4db8fece83d5ab05500ccfc4e1ef31d27753fe5969cd4465416c",
+      "pixel_format": "RGB",
+      "rgb_sha256": "c1f290664fb3afb904a5f9fdbd510e0fc198d5ff764d66902839ec705b8f7a1a",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/doyun/mid-wave.png": {
+      "bytes": 1788126,
+      "file_sha256": "fe5f8d1628c57b30c3096acb87de954877c31da7ecd657d5bc460cd03bc94a9b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "ca6c560823a11edff5bd6c58ec4202b66cb96f308fd145c001e1773ae15901f8",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/doyun/point.png": {
+      "bytes": 1823908,
+      "file_sha256": "e0a06b571d9b9a91a9c16b893a4bef33047639eb4792f8aaa2f5ca2c77f384e5",
+      "pixel_format": "RGB",
+      "rgb_sha256": "132e89c2d516dd492b0eb99558ffbd34fff0cb4d7e3fc5f5e82ad117b5909f85",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/doyun/quarter-wave.png": {
+      "bytes": 1772244,
+      "file_sha256": "c6ccc4a5789175bf2956014e2d45fdb2c88646d18225097a4af7bb5baf5455b4",
+      "pixel_format": "RGB",
+      "rgb_sha256": "5c9a05e63d953f810db2a4e4978bdbce0b81f4adb4e8a84e3e054f214909b0be",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/doyun/upper-wave.png": {
+      "bytes": 1758251,
+      "file_sha256": "17c259ed8ff75c93c47321c99146ac6015f9e56d92bb5ef79161ca7de2a21b37",
+      "pixel_format": "RGB",
+      "rgb_sha256": "2a4ed6f85de961f549cf46e314d808d1293dcd206e48d08807b0e028dea6a41f",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/doyun/wave.png": {
+      "bytes": 1802490,
+      "file_sha256": "c77e9787a7daa9ed5d4855da08c0d92529674c915c851b6e8f8639acb38bde98",
+      "pixel_format": "RGB",
+      "rgb_sha256": "95ab41b41208b067aa3b783cfaba2a61d8add79ecccd9eeb5dee4e82e26090f9",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/body-front.png": {
+      "bytes": 587005,
+      "file_sha256": "87b6a53fa757e569ae199c1d9fbd72abfbb236056b5b1cad09a9bb377581b510",
+      "pixel_format": "RGB",
+      "rgb_sha256": "d660f4f0056a0a4320e256bd9b720747bd34f5f60ef4e2ac752961b9699e541a",
+      "size": [
+        512,
+        1024
+      ]
+    },
+    "refs/hana/bow.png": {
+      "bytes": 1805698,
+      "file_sha256": "92f15f27ed89c73be77f2e75e5782377315602c4e5acd54cf56acdcb7198a088",
+      "pixel_format": "RGB",
+      "rgb_sha256": "ce40bb62ea25f1a5d537aafbb2be0cc8a78f0a3201d2fac78de1af0eb8aac050",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/face-front.png": {
+      "bytes": 366630,
+      "file_sha256": "6a645fa64f4c6227834c472272cbd9fa21ae45d39247857566d8dc6d30a313f5",
+      "pixel_format": "RGB",
+      "rgb_sha256": "0aa96fa3e4db95717d5c62481395f8faad92f5cdde715c8180989c1270aaa4c8",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "refs/hana/mid-bow.png": {
+      "bytes": 1821192,
+      "file_sha256": "c319c7b078980a53161cb25a9e9d711b9a8dfacda6ebaed25a7db9125fa67b12",
+      "pixel_format": "RGB",
+      "rgb_sha256": "4cfb5a749c18c44fd1a0fbeedded255140d094218ae15aebc2f1d6a803c14ed4",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/mid-point.png": {
+      "bytes": 1847434,
+      "file_sha256": "1b581f82f1f863a79219ae2b70859a0a1b1b2a04f3a7e1baf8afc37cd89556b2",
+      "pixel_format": "RGB",
+      "rgb_sha256": "bce1c63df88fa34d1434ad1d1d80360c2ee1be8aef09e951e6f03e967f0a62c0",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/mid-wave.png": {
+      "bytes": 1833590,
+      "file_sha256": "b0915214a797158ed18618788a82236ecb28e0b91a5d6dfb75807d4d6dd3cadc",
+      "pixel_format": "RGB",
+      "rgb_sha256": "d54fd29cf3f0ce3714175cbaa82a38feca347bf737db925c0760734f56ce4ec6",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/point.png": {
+      "bytes": 1877141,
+      "file_sha256": "d4b9e6a162e78437e926da9d91d8b2f1af8ddda121c9eef641a68712d2f60c8b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "3054db5252ad1fd8d552d3a32bece790c1afbf6015cc6e92fdd1d71195744141",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/quarter-wave.png": {
+      "bytes": 1843088,
+      "file_sha256": "f79d2c192b74686b531e582e9fc6d39e4b839edfb2bb2afe2db6ea77c1db2ef6",
+      "pixel_format": "RGB",
+      "rgb_sha256": "b3ac4c5c3d1d976623911affad7274ca7959b2959d8d8305fd1902528678d82f",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/upper-wave.png": {
+      "bytes": 1828685,
+      "file_sha256": "f35d98019ae6cd470e299bdec99143ca2e257e740bef47513c87bd805c202a28",
+      "pixel_format": "RGB",
+      "rgb_sha256": "115f885cab948e11ffab5dd313040c48924123c17df138176738f2158342f3de",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hana/wave.png": {
+      "bytes": 1857964,
+      "file_sha256": "526b362efbb7d31adfdc385279eb0ca65aa3cfb9b8906c4fa3aaefcdeae28c1f",
+      "pixel_format": "RGB",
+      "rgb_sha256": "b312a6ab9ecba444d4af2008cf399d4dc4c6733cc440fa1cc362f23845bd2998",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/body-front.png": {
+      "bytes": 624358,
+      "file_sha256": "911d9c32d3ecb68fcd866a5e1d82a02358eff71f70f44aaf23fb08b989ed046e",
+      "pixel_format": "RGB",
+      "rgb_sha256": "b6044f7b1fbab6ce954bb3e36e9eb2b3c250425bf5367cce19db75cdcc1c01e5",
+      "size": [
+        512,
+        1024
+      ]
+    },
+    "refs/hyeonu/bow.png": {
+      "bytes": 1853735,
+      "file_sha256": "9e57952a39f60aba476628d59698b572acf4393fb598da0b0a20a8496c124e7a",
+      "pixel_format": "RGB",
+      "rgb_sha256": "67d9a527aec88363f02c643efe693679a65672ec32273cfb1f240b2d1515e733",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/face-front.png": {
+      "bytes": 380732,
+      "file_sha256": "0f0b52daf538e9bd997429bf42b2fb1294fa333dadac3fb8706b5c8f41cd7e61",
+      "pixel_format": "RGB",
+      "rgb_sha256": "5b356fa156dcef7c95c23e62b7b1b2b8b81587b8b742ee4f273484b7f22e7312",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "refs/hyeonu/mid-bow.png": {
+      "bytes": 1919413,
+      "file_sha256": "85030ae805be8478085b49eca37d4dcb8ae32c2e7b28f9751a24ef51f6a9b7f2",
+      "pixel_format": "RGB",
+      "rgb_sha256": "5ca7f5220ab13543c62d20255aa5c872900344bec8acbaa023d0709eeb565981",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/mid-point.png": {
+      "bytes": 1925334,
+      "file_sha256": "2369096b4767c9486b541c7f76470d1c21a3547ad9a47a468c942721c4698abb",
+      "pixel_format": "RGB",
+      "rgb_sha256": "f122204b4f7f88ab6a87883bc9282085e5224dfcfd1ba97b536176df0887c420",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/mid-wave.png": {
+      "bytes": 1933649,
+      "file_sha256": "8761e7c39d59b769abbde97b592e3d992f7e700f21e80d56b3ce60d9a3cf359f",
+      "pixel_format": "RGB",
+      "rgb_sha256": "e61820ddbf31ade7e103af966cedcc232c37953ee5611a9e6c9e661c51381115",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/point.png": {
+      "bytes": 1993008,
+      "file_sha256": "1394e87721c05b9b24c6540cd5252e7de925124c449ee3939c4d6339e9f8556d",
+      "pixel_format": "RGB",
+      "rgb_sha256": "bfd1aea943ba2b7c82c41c28bc4954e6ed7968d8aaf2395bb2c64bac3383e72e",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/quarter-wave.png": {
+      "bytes": 1937086,
+      "file_sha256": "5473916b738a5fe4a9bb9a8593afc8961e411a56d1cba735c53162aede9f572d",
+      "pixel_format": "RGB",
+      "rgb_sha256": "f45ba9db152304d96c868b38c46be77ef41e5389ed60e36d7e8bf0fed3965562",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/upper-wave.png": {
+      "bytes": 1891851,
+      "file_sha256": "a5a80010fcadac70aaefcf26080f01128f2be8f06077e4694ef1c40071c11d6b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "f24d41420ed962bec90771c784f956ecde38b776061d087f41daf736f300b65a",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/hyeonu/wave.png": {
+      "bytes": 1982242,
+      "file_sha256": "db3b026bc463a427ab21175fe97faed87c88f806ac908c5b311ee5988cdd5425",
+      "pixel_format": "RGB",
+      "rgb_sha256": "7b9ef0d2cc4a6989fdd7e651b2c11672e48761d8774dc9828abcf87f90a14be2",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/isol/body-front.png": {
+      "bytes": 609124,
+      "file_sha256": "31bdf6031b44424ac9cdd61bd4194afa750b76dba66d32b1734477a585938f0b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "750202b4291c3348b6589119dc252745a1299d24d639addbdf6937b7d5d705a4",
+      "size": [
+        512,
+        1024
+      ]
+    },
+    "refs/isol/bow.png": {
+      "bytes": 1899065,
+      "file_sha256": "5649feeb013cc7d5ac3ba56d93aaef9ee44550897499cf5b404f04b950446cd3",
+      "pixel_format": "RGB",
+      "rgb_sha256": "9fe0069b74fa7c307c67a31d67617f7df3798d54749c276136f148d69448dff6",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/isol/face-front.png": {
+      "bytes": 356286,
+      "file_sha256": "49926587acf26ca19f901ecaab3d657af126a2142c8b20be5b76f3b173e49bcb",
+      "pixel_format": "RGB",
+      "rgb_sha256": "9f5ce2877668d251ad9839e962b92f543bdcd593113a822d6c9af11a85156b21",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "refs/isol/mid-bow.png": {
+      "bytes": 1846536,
+      "file_sha256": "177131071e065af39d98dee6d9ad4fe81d9e2d375cab552096d7771633e60e7b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "aa61f38b3d5e47401d989cc79024628d077973f11e8051ca63b66f55a8504556",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/isol/mid-point.png": {
+      "bytes": 1857996,
+      "file_sha256": "a896f09be79ad33bd61ead95813bc2cff774e3834fadeae57ddae31f4b70d990",
+      "pixel_format": "RGB",
+      "rgb_sha256": "efa6ac8d3512725189ba5cda881ce8ca0d86d17b72d724bd49c7db9fe90b4e43",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/isol/mid-wave.png": {
+      "bytes": 1852337,
+      "file_sha256": "2f482d2d12e63c5dd69911085c9302b885fa974788e60443ecb9494a9347d88f",
+      "pixel_format": "RGB",
+      "rgb_sha256": "c679a4852b57470b88c0a541ee57df704c15a81e6d9904cd64becf313751cd5e",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/isol/point.png": {
+      "bytes": 1916344,
+      "file_sha256": "e139e6682ed360850d8217cff1aa45f3eabf369e0386eaf0d0f33bd8e370b28c",
+      "pixel_format": "RGB",
+      "rgb_sha256": "b039ee269ea7965f0af594328449b42a1ac681fe5931229a649e9fe5317e309a",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/isol/wave.png": {
+      "bytes": 1922180,
+      "file_sha256": "aab69301360936356d162e82206d7b3e453e75707a26505c015bfed478176f59",
+      "pixel_format": "RGB",
+      "rgb_sha256": "d77609828f7670d0efbe7d3908e0ac1b76fc52b4e087cbc0d8a59bedca5297e5",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/jihu/body-front.png": {
+      "bytes": 708844,
+      "file_sha256": "27fdb2644651938091758042c119e0a190812d74e6508a92c4f06aad206c9e8a",
+      "pixel_format": "RGB",
+      "rgb_sha256": "9b2c82823925d2c824733645be12bbceeae9ec38c6d2aacd290d63aa22ff2fc4",
+      "size": [
+        512,
+        1024
+      ]
+    },
+    "refs/jihu/bow.png": {
+      "bytes": 2030003,
+      "file_sha256": "61f04993763a1882191493707c4b61662f626fc17423deda36521823ec7dd04e",
+      "pixel_format": "RGB",
+      "rgb_sha256": "8efaa75b4d2153eed03f6ff5dd9f44b9cf694ca4febf5d24553cd09cf7e24d51",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/jihu/face-front.png": {
+      "bytes": 373800,
+      "file_sha256": "2fd0b8a959c8d71955004c052313b4d4b75619807b9c349e8afd3c5d29408df2",
+      "pixel_format": "RGB",
+      "rgb_sha256": "773f3b5a1494de85272c08300383193b1308c351895fdbc572d8dc571ea8c027",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "refs/jihu/mid-bow.png": {
+      "bytes": 2005459,
+      "file_sha256": "1d59becd08903c9859283ab2712ea3e0f0e614f724c13407f69fa78e23047d2b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "8001205bca46ee43c579be99c67c140567750ff9a448e9af0456d6f6a433b58d",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/jihu/mid-point.png": {
+      "bytes": 2057865,
+      "file_sha256": "ba1f004f3e442841e3e26f5d4ca87e5b64f41e981963996b2df26b9531c835e0",
+      "pixel_format": "RGB",
+      "rgb_sha256": "c9280b7a3afd13ede7aa4880e7b7c9df84784b21d7392bc5c298648ab8733456",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/jihu/mid-wave.png": {
+      "bytes": 2050030,
+      "file_sha256": "5033941d464ca6358626195fbde54e20f2265c2bb6cb9c9408323265ab4ce312",
+      "pixel_format": "RGB",
+      "rgb_sha256": "443a9a1446b1bdbe82bf4eb97dfa74acc4dc55cb2d1d37a2e13f88cb06b54aeb",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/jihu/point.png": {
+      "bytes": 2124054,
+      "file_sha256": "003e2d158c32f2e8510bea3aedc2f4f0df0b4344306db063787dc369267ccd1b",
+      "pixel_format": "RGB",
+      "rgb_sha256": "bfd045cf8387166756fd5f238f14fb9151e3cc81e5025714680a199aea938f2e",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/jihu/wave.png": {
+      "bytes": 2087472,
+      "file_sha256": "64a5e82cfee43fbe976ab0327ace399d7d9d54973698bbdb1e30bfe96822ecd1",
+      "pixel_format": "RGB",
+      "rgb_sha256": "f093ec8effa9dda19b02d6ef42508aa426f49bb77e14deab5b9d69883da6fad4",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/seorin/body-front.png": {
+      "bytes": 561889,
+      "file_sha256": "f3a72dd277548bfd9868dca8a96eacb75abc5f96a03e36fe2d4a2bd518db3576",
+      "pixel_format": "RGB",
+      "rgb_sha256": "c33a6030af293ed15664fff1511fca7be77cd56043011ff7fc6c7689b914669b",
+      "size": [
+        512,
+        1024
+      ]
+    },
+    "refs/seorin/bow.png": {
+      "bytes": 1785445,
+      "file_sha256": "550ce2debf40a42d23694771da01eb74303ee0c55049f45de34a60e324b467c2",
+      "pixel_format": "RGB",
+      "rgb_sha256": "305c3752f815ea301b2edbaacbd4dd7885a0addf9476c571ad7477c34da82d5d",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/seorin/face-front.png": {
+      "bytes": 370922,
+      "file_sha256": "4905e4b2387325dc9413c757b5098ac1f2fe6b003c354d27b74b8d1b54299620",
+      "pixel_format": "RGB",
+      "rgb_sha256": "b786d74fc2a4f335a1275d59ede29aaaac30e30e8f98ad14f740f90af7fa93a2",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "refs/seorin/mid-bow.png": {
+      "bytes": 1768689,
+      "file_sha256": "184e03c01b7fd8fa9a5220e167f564027526aa8e2c9d3ce9ec11d0d14b84175a",
+      "pixel_format": "RGB",
+      "rgb_sha256": "e98bbe06964b6a50980d8cdf41d2a72a28de053977094a2ca9e66d60d115c3fb",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/seorin/mid-point.png": {
+      "bytes": 1803916,
+      "file_sha256": "56abcbf17446224535ed14e72e68310a4847bea163d79db918420eb84f0e51ec",
+      "pixel_format": "RGB",
+      "rgb_sha256": "460391637dec550b57be848b13df28d3fa27ad263c83adeeadb4e829e3b7d206",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/seorin/mid-wave.png": {
+      "bytes": 1781461,
+      "file_sha256": "c4a65deca5539c0c5c77d15ef456d1c10ee5882b8f2010c16b459ca45ed7c5b3",
+      "pixel_format": "RGB",
+      "rgb_sha256": "38e02820c7b5536875328106b5ef4cc82fa9120178f7aa2febed9e6eaf6b1fe6",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/seorin/point.png": {
+      "bytes": 1827702,
+      "file_sha256": "0b53856c9f312f7f53176a0324612b68b044f7c8a3658059afc09c6e92ef7836",
+      "pixel_format": "RGB",
+      "rgb_sha256": "c8de17f1ed7a88203622db771f72592f696235328d1f08a29768c866b9532f9e",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "refs/seorin/wave.png": {
+      "bytes": 1833556,
+      "file_sha256": "991a5a2812748e50a1f89787c6b27aac4f88ff1910c2d8c856d56400e7bdeb8e",
+      "pixel_format": "RGB",
+      "rgb_sha256": "8050a5f8b103e0116483289a6d56f0ca7cf7199adbec61325593dad0f134d717",
+      "size": [
+        887,
+        1774
+      ]
+    },
+    "study/data/blink.png": {
+      "bytes": 355109,
+      "file_sha256": "ab0080db36adf7acdc520138d27cca642cd0e4314336f18cfcfc9ba9d5e3a033",
+      "pixel_format": "RGB",
+      "rgb_sha256": "d0a58180da285edf8e7dd66ab6e0b37c2b86001434841f7b67a76b0a425ebe09",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/data/landmarks.json": {
+      "bytes": 204945,
+      "file_sha256": "0dbe9ee02da1fc7a767e94ea04eeac27746e149559ea93b780198e9e004b9738"
+    },
+    "study/data/mouth.png": {
+      "bytes": 355400,
+      "file_sha256": "f7d26e0fd4dea7cf77e39a7c3f77a166671a87986013339142a9089fb11811d0",
+      "pixel_format": "RGB",
+      "rgb_sha256": "8c6e5f30c8f146a16d94ba77a1a4b7596730137f293be5a1cf8bf5eb09eb6166",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/doyun/data/blink.png": {
+      "bytes": 355704,
+      "file_sha256": "90241f0861a0e4031e563099e5ff65f5b1e0f5ec1aa2676abff972b452ea9036",
+      "pixel_format": "RGB",
+      "rgb_sha256": "1168d41c84f42770833dca06bc7d298150c1c78d50ab30ccadee3035d28f57c8",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/doyun/data/landmarks.json": {
+      "bytes": 205453,
+      "file_sha256": "a7472781e208323e2a68a21039cac254e8730d2495cec66259c93080275debdf"
+    },
+    "study/people/doyun/data/mouth.png": {
+      "bytes": 353260,
+      "file_sha256": "09b09ad1840b04ae757bfa53fc263723efef36ab965a828ae1591b3423d45be4",
+      "pixel_format": "RGB",
+      "rgb_sha256": "366a7c707afe4c8d3593b14b7b8daf99d7b5fec0f63ee36ca497626427bd6f59",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/hana/data/blink.png": {
+      "bytes": 370127,
+      "file_sha256": "5f2a6bea582c8199334310090e69146c80474690cf030d651f2e9d169d452620",
+      "pixel_format": "RGB",
+      "rgb_sha256": "b1afb30d8ac6087b1215d9479bc007f5311a870cc044dc1d81f310dda4ed678a",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/hana/data/landmarks.json": {
+      "bytes": 205380,
+      "file_sha256": "350e78b48c41e26475c3efdc9df16e0a0664c0c38b9c865c77aef17e03b00bd0"
+    },
+    "study/people/hana/data/mouth.png": {
+      "bytes": 369705,
+      "file_sha256": "b3b45f982f62fe32fb544aac89347ec14bd776aecc79e7bc1690af44b2b0f926",
+      "pixel_format": "RGB",
+      "rgb_sha256": "963e0c044259d1ba27c2503b4e8a93c628b38a3996c61e14d5a1905ab0cbb0f6",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/hyeonu/data/blink.png": {
+      "bytes": 383281,
+      "file_sha256": "b833bb2a2671a72452af0ff11bfbe6614454b12ccd6b5051de00cc2c61982565",
+      "pixel_format": "RGB",
+      "rgb_sha256": "d380c9548c76dd49439baf6090bcb9504a470b9005a93f251eb721602c8ff5c6",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/hyeonu/data/landmarks.json": {
+      "bytes": 205286,
+      "file_sha256": "3e89d825117d47f9662d7f09b85f019ddbed5ef4d955df6a64796cdd4faaeb5b"
+    },
+    "study/people/hyeonu/data/mouth.png": {
+      "bytes": 379346,
+      "file_sha256": "e278ba9e2ec8d87c67405f8e7e81f2c3e7fd04cb0cbbabe23e3bbdce5febab7f",
+      "pixel_format": "RGB",
+      "rgb_sha256": "4090e6628ea4201ad7f444c3ceff91fea12a547bcbcbe1c0ffcb7d97cf2d28b8",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/jihu/data/blink.png": {
+      "bytes": 373721,
+      "file_sha256": "1e893761aaf104b9af1468c211d8bb65c3f45bb133f8bd5b9dc6dbab2905aeb7",
+      "pixel_format": "RGB",
+      "rgb_sha256": "8507e8c7dcfd4055ecb47cb6ecf299f20c62a8c8cc0962b12779531524bc425f",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/jihu/data/landmarks.json": {
+      "bytes": 205279,
+      "file_sha256": "3b1d5024814b3460ec0b9ec2e78dc3a15b1c54ba54df0387b39796a6929efebb"
+    },
+    "study/people/jihu/data/mouth.png": {
+      "bytes": 373817,
+      "file_sha256": "40ddb90653967cf4744b237f8bcb8788272323823d356832881ecde5e9223823",
+      "pixel_format": "RGB",
+      "rgb_sha256": "4511874c37b8139403156ae92c3baedc2789cebd96d5e93b6b1afd726c669f97",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/seorin/data/blink.png": {
+      "bytes": 371208,
+      "file_sha256": "5c44969d7b89839db3a7220b7de84b820b371d5dc25428d43f60c0206b9d5cfd",
+      "pixel_format": "RGB",
+      "rgb_sha256": "19c54b16f63dc7f3c26d424907440d176fe8c729c4f6f26202d8b8fbb3b0e4a3",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "study/people/seorin/data/landmarks.json": {
+      "bytes": 205216,
+      "file_sha256": "05383a04ea2dff9782bddb6eaa1f8df656f5b381f7493de0378cd385603d0fc8"
+    },
+    "study/people/seorin/data/mouth.png": {
+      "bytes": 374043,
+      "file_sha256": "eb70bcd2e6cd11461af3f1d2c5224bf6c269e1d778029ab9572b2dce4270c811",
+      "pixel_format": "RGB",
+      "rgb_sha256": "8f483d63170347a7e5c88b815022b07a247643cd9c504fbe161c5eee783004ca",
+      "size": [
+        512,
+        512
+      ]
+    }
+  },
+  "format": 1,
+  "hash_algorithm": "sha256",
+  "pose_sources": {
+    "body-front": "Left frontal panel of existing full-body multiview photo, unscaled.",
+    "bow": "AI image edit using the actor’s neutral full-body pose and face, with a deeper hip hinge.",
+    "face-front": "Upper-left neutral frontal panel of existing face multiview photo, unscaled.",
+    "mid-bow": "AI image edit using the actor’s body, face, and deep bow as references, with a shallow hip hinge.",
+    "mid-point": "AI image edit with a half-raised forearm, partially extended index finger, guided by the same actor’s neutral and end stills.",
+    "mid-wave": "AI image edit with the arm starting to rise, palm beginning to open, grounded body and face guided by the same actor’s neutral and end stills.",
+    "point": "Photographic keyframe generated for the actor pointing.",
+    "quarter-wave": "Extra source-conditioned dark-jacket wave onset for restoring sleeve and cuff outlines.",
+    "upper-wave": "Extra source-conditioned dark-jacket raised forearm for restoring the connected elbow, cuff and hand.",
+    "wave": "Photographic keyframe generated for the actor waving."
+  },
+  "restore": "Unpack into your cast work directory. refs/ is the input for pose registration (--work .). Supply study/ to the facial expression author (--study study). App portrait WebPs are provided at repository-relative paths.",
+  "source": "Original synthetic actor photo studies and generated pose keyframes.",
+  "source_crops": {
+    "doyun": {
+      "body": {
+        "crop_rgb_sha256": "5bd842d1689436546fae7f614c7eef33f8078ece1bef31cae57826fe2bf89594",
+        "original_file_sha256": "660232bdbc3bc349be01b8c6520c8dd5bd36aa0ec8eb609cd63fea21ac316126",
+        "original_path_within_study": "people/doyun/body-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          1024
+        ]
+      },
+      "face": {
+        "crop_rgb_sha256": "87583eaf23ef4e202e8393d076bce095371ebb4a9c78f3194e2a82e9dd44432b",
+        "original_file_sha256": "8bed4ad358e46009ae323ff43af077bbd306776b6f556c069bfafdd3d33537ec",
+        "original_path_within_study": "people/doyun/face-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    "hana": {
+      "body": {
+        "crop_rgb_sha256": "d660f4f0056a0a4320e256bd9b720747bd34f5f60ef4e2ac752961b9699e541a",
+        "original_file_sha256": "0be7724ea3ad870edd5a11d96aa20ce59d5ae5efdc34a13bbc5ec72bb23c61f6",
+        "original_path_within_study": "people/hana/body-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          1024
+        ]
+      },
+      "face": {
+        "crop_rgb_sha256": "0aa96fa3e4db95717d5c62481395f8faad92f5cdde715c8180989c1270aaa4c8",
+        "original_file_sha256": "0cb202a4127dfc5cc50437b77444f17c0bd663c91b7d31ede29fce08894afd33",
+        "original_path_within_study": "people/hana/face-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    "hyeonu": {
+      "body": {
+        "crop_rgb_sha256": "b6044f7b1fbab6ce954bb3e36e9eb2b3c250425bf5367cce19db75cdcc1c01e5",
+        "original_file_sha256": "69e63b7e4bea0a7a50db2f7465ec23745f4638e2921a948b2b78422f4a8f2c67",
+        "original_path_within_study": "people/hyeonu/body-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          1024
+        ]
+      },
+      "face": {
+        "crop_rgb_sha256": "5b356fa156dcef7c95c23e62b7b1b2b8b81587b8b742ee4f273484b7f22e7312",
+        "original_file_sha256": "1469be8512bc0dc8e3901fcc5e4c09688ce9ea52a8c582a3a4ece80675c4d45b",
+        "original_path_within_study": "people/hyeonu/face-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    "isol": {
+      "body": {
+        "crop_rgb_sha256": "750202b4291c3348b6589119dc252745a1299d24d639addbdf6937b7d5d705a4",
+        "original_file_sha256": "2905c0e68626e8bfcd6d66e3f3d21d6e4d26bad2479e9de9b55629696ee35f02",
+        "original_path_within_study": "people/isol/body-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          1024
+        ]
+      },
+      "face": {
+        "crop_rgb_sha256": "9f5ce2877668d251ad9839e962b92f543bdcd593113a822d6c9af11a85156b21",
+        "original_file_sha256": "fcaec71d633c1990349ed924c74d5c813e5e68ca37c3ba0d5087fb104f716f36",
+        "original_path_within_study": "people/isol/face-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    "jihu": {
+      "body": {
+        "crop_rgb_sha256": "9b2c82823925d2c824733645be12bbceeae9ec38c6d2aacd290d63aa22ff2fc4",
+        "original_file_sha256": "f037be742439127f648afcd88934cf31eb56523d8218976dec33b339e6970a9f",
+        "original_path_within_study": "people/jihu/body-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          1024
+        ]
+      },
+      "face": {
+        "crop_rgb_sha256": "773f3b5a1494de85272c08300383193b1308c351895fdbc572d8dc571ea8c027",
+        "original_file_sha256": "462e6349727acd8062f78d3ef284fb309a9332bc347cdafdacca37b19cb5af50",
+        "original_path_within_study": "people/jihu/face-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          512
+        ]
+      }
+    },
+    "seorin": {
+      "body": {
+        "crop_rgb_sha256": "c33a6030af293ed15664fff1511fca7be77cd56043011ff7fc6c7689b914669b",
+        "original_file_sha256": "06851a4dd4ae451a7ef4531a444c9821c55a1549a364afa113e9ec5b358bb5e0",
+        "original_path_within_study": "people/seorin/body-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          1024
+        ]
+      },
+      "face": {
+        "crop_rgb_sha256": "b786d74fc2a4f335a1275d59ede29aaaac30e30e8f98ad14f740f90af7fa93a2",
+        "original_file_sha256": "5a8e6d79ebde6adb6c37c44cbd01c948aae8dc17bac79e32ccb4fc904d250cb6",
+        "original_path_within_study": "people/seorin/face-reference.png",
+        "original_xyxy_crop": [
+          0,
+          0,
+          512,
+          512
+        ]
+      }
+    }
+  },
+  "study_data": "The six actor-specific lip and eyelid photographic donors and their existing landmark coordinates are included at exactly the paths the expression rig reads. Birth dates, user IDs, account records and other personal data are not inputs."
+}
