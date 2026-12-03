@@ -14,13 +14,7 @@ python "$PROD/register_arm_intermediates.py" "$WORK"
 python "$PROD/register_wave_hands.py" "$WORK" doyun hyeonu hana
 for actor in hana isol seorin doyun jihu hyeonu; do
   python "$PROD/anchors.py" "$WORK" "$actor" bow --rife "$RIFE" --model "$MODEL"
-  python "$PROD/arm_guides.py" "$WORK" "$actor" point --output "$WORK/arm-candidates" --rife "$RIFE" --model "$MODEL"
-  case "$actor" in
-    hana|doyun|hyeonu)
-      python "$PROD/short_wave_guides.py" "$WORK" "$actor" --output "$WORK/arm-candidates" --rife "$RIFE" --model "$MODEL" ;;
-    *)
-      python "$PROD/arm_guides.py" "$WORK" "$actor" wave --output "$WORK/arm-candidates" --rife "$RIFE" --model "$MODEL" ;;
-  esac
+  python "$PROD/arm_guides.py" "$WORK" "$actor" wave point --output "$WORK/arm-candidates" --rife "$RIFE" --model "$MODEL"
   for action in wave point; do
     dir="$WORK/arm-candidates/$actor/$action"
     python "$PROD/check_arm_guides.py" "$WORK" "$actor" "$action" "$dir"
