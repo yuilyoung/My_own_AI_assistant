@@ -1,6 +1,12 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
-최종 작업 확인일: 2026-12-03 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+최종 작업 확인일: 2026-12-04 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-12-04 사진 기반 동작 변경 이후 통합 검증
+
+- 기준 main [fbb6cdd](https://github.com/yuilyoung/My_own_AI_assistant/commit/fbb6cdda12e5598a2e3fba87f6c6a33ecd5f94f7)의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47128103187) 및 [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47128103172)는 성공했다. PR #64의 사진 기반 의상·전신 모션 개선과 최신 웹 ZIP을 유지한다.
+- PR #62의 이전 SHA에서 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47002900651), [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47002900687)는 성공했다. 최신 main에서 종료 및 눈 깜빡임 관련 세 소스 파일의 기준 blob이 동일함을 확인하여 기존 검증 코드를 다시 통합한다. 새 통합 SHA의 CI는 별도 확인해야 한다.
+- 실제 사용자 PC/음성 장치/실제 모델 30분 검증은 미완료다. 공식 Cubism은 선택 사항이다.
 
 ## 2026-12-03 최신 main 기준 2D 캐릭터 및 Windows 종료 검사 통합
 

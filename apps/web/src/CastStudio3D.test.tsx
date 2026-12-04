@@ -14,6 +14,12 @@ const player = vi.hoisted(() => ({
   level: undefined as ((level: number, brightness: number) => void) | undefined,
 }));
 
+// Exercise the legacy renderer even when video packs are installed.
+vi.mock("./cast-video", async () => {
+  const { cast3DIds } = await import("./cast3d-profiles");
+  return { castMedia: Object.fromEntries(cast3DIds.map((id) => [id, {}])) };
+});
+
 vi.mock("../../diagnostics/player.mjs", () => ({
   Player: class {
     constructor(update: typeof player.level) {

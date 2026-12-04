@@ -7,6 +7,7 @@ on:
       - 'services/**'
       - 'scripts/react_smoke.py'
       - 'scripts/avatar_studio_smoke.py'
+      - 'scripts/verify_cast_films.py'
       - 'scripts/portrait_proportions.py'
       - 'scripts/portrait_joints.js'
       - 'docs/design/*-original.png'
@@ -31,6 +32,7 @@ on:
       - 'services/**'
       - 'scripts/react_smoke.py'
       - 'scripts/avatar_studio_smoke.py'
+      - 'scripts/verify_cast_films.py'
       - 'scripts/portrait_proportions.py'
       - 'scripts/portrait_joints.js'
       - 'docs/design/*-original.png'
@@ -95,6 +97,14 @@ jobs:
         run: |
           python -m pip install -r requirements-dev.txt playwright==1.64.1
           python -m playwright install --with-deps chromium
+      - name: Verify the timestamps, changing frames and Korean recordings of the cast films
+        working-directory: .
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python scripts/verify_cast_films.py
       - name: Production browser smoke with synthetic voice providers
         working-directory: .
         run: python scripts/react_smoke.py
@@ -118,6 +128,9 @@ jobs:
                       route = "/" if name == "index.html" else "/" + name
                       response = client.get(route)
                       assert response.status_code == 200 and response.content == verified.read(name), route
+                      if name.endswith(".mp4"):
+                          part = client.get(route, headers={"Range": "bytes=0-31"})
+                          assert part.status_code == 206 and part.content == response.content[:32], route
               assert client.get("/api/status").status_code == 401
               client.headers["Authorization"] = "Bearer " + settings.token
               assert client.get("/api/status").json()["deployment"] == "cloud"
@@ -148,7 +161,7 @@ jobs:
         run: |
           python -m pip install -r requirements.txt playwright==1.64.1
           python -m playwright install --with-deps chromium
-      - name: Exercise six 3D characters and 18 Korean clips on desktop and mobile
+      - name: Exercise six film previews, optional 3D models and Korean samples on desktop and mobile
         run: python scripts/avatar_studio_smoke.py
 
   windows-production-smoke:

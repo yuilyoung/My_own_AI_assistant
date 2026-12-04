@@ -1,5 +1,6 @@
 import { avatarNames, type AvatarCharacter } from "./avatar-cast";
 import type { Cast3DId } from "./CastModel3D";
+import { castMedia } from "./cast-video";
 import { cast3DIds, cast3DProfiles } from "./cast3d-profiles";
 import hanaCard from "./portraits/cards/hana.webp";
 import isolCard from "./portraits/cards/isol.webp";
@@ -13,7 +14,8 @@ const modelPortraits = import.meta.glob<string>("./models3d/*.webp", {
 const modelCards = cast3DIds.map((id) => ({
   id,
   ...cast3DProfiles[id],
-  image: modelPortraits[`./models3d/${id}.webp`],
+  photo: Boolean(castMedia[id].portrait),
+  image: castMedia[id].portrait ?? modelPortraits[`./models3d/${id}.webp`],
 }));
 
 const paintedCards = [
@@ -45,6 +47,7 @@ type Profile<Id> = {
   name: string;
   role: string;
   image: string;
+  photo?: boolean;
   quote: string;
 };
 
@@ -60,15 +63,21 @@ function CardGroup<Id extends string>({
   onSelect: (id: Id) => void;
 }) {
   const heading = `cast-${format}-title`;
+  const groupName =
+    format === "3D" && cast3DIds.some((id) => castMedia[id].film)
+      ? cast3DIds.every((id) => castMedia[id].film)
+        ? "영상"
+        : "3D · 영상"
+      : format;
   return (
     <div className="studio-cast-group">
-      <h2 id={heading}>{format} 캐릭터 선택</h2>
+      <h2 id={heading}>{groupName} 캐릭터 선택</h2>
       <div
         className={format === "3D" ? "studio-cast cast-grid-3d" : "studio-cast"}
         role="group"
         aria-labelledby={heading}
       >
-        {profiles.map(({ id, name, role, image, quote }) => {
+        {profiles.map(({ id, name, role, image, photo, quote }) => {
           const description = `studio-quote-${format}-${id}`;
           return (
             <button
@@ -82,7 +91,16 @@ function CardGroup<Id extends string>({
               aria-pressed={id === selected}
               onClick={() => onSelect(id)}
             >
-              <span className="studio-cast-media">
+              <span
+                className={
+                  photo
+                    ? "studio-cast-media studio-cast-media--photo"
+                    : "studio-cast-media"
+                }
+                style={
+                  photo ? { backgroundImage: `url("${image}")` } : undefined
+                }
+              >
                 <img
                   src={image}
                   alt=""

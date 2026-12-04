@@ -11,14 +11,20 @@ const motions = [
 
 export function StudioMotionControls({
   disabled = false,
+  available,
   onMotion,
 }: {
   disabled?: boolean;
+  available?: Partial<Record<MotionCue, string>>;
   onMotion: (cue: StudioCue) => void;
 }) {
+  const activeMotions = motions.filter(
+    ({ gesture }) => !available || available[gesture],
+  );
+  if (!activeMotions.length) return null;
   return (
     <div className="studio-motions" role="group" aria-label="아바타 동작">
-      {motions.map(({ label, emotion, gesture }) => (
+      {activeMotions.map(({ label, emotion, gesture }) => (
         <button
           key={gesture}
           type="button"

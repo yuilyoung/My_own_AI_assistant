@@ -1,4 +1,4 @@
-"""Exercise the local production 3D studio in desktop and mobile Chromium.
+"""Exercise the shipped cast studio in desktop and mobile Chromium.
 
 Build apps/web first and install Playwright and Chromium. Pass --sheet or
 --side-sheet to save front and angled desktop comparisons of the six models.
@@ -19,6 +19,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from cast_voice_smoke import loopback_server
+from react_smoke import observe_playback, played_mp3_duration
 
 ROOT = Path(__file__).resolve().parents[1]
 CAST = {
@@ -34,6 +35,174 @@ SAMPLES = {
     "intro": "자기소개 듣기",
     "dialogue": "대화 샘플 듣기",
 }
+
+
+FILM_ROOT = ROOT / "apps/web/src/cast-video"
+
+
+def has_film(character):
+    return (FILM_ROOT / character / "manifest.json").is_file()
+
+
+def verify_native_video(page, stage, *, spoken=False, loop=True):
+    from playwright.sync_api import expect
+
+    video = stage.locator("video:not([data-gesture-return])")
+    expect(video).to_be_visible()
+    handle = video.element_handle()
+    page.wait_for_function(
+        """({video, spoken, loop}) => !video.paused && !video.ended && video.currentTime > 0.08
+           && video.videoWidth > 0 && video.videoHeight > 0
+           && video.getVideoPlaybackQuality().totalVideoFrames >= 2
+           && (!spoken || video.webkitAudioDecodedByteCount > 0)
+           && video.muted === !spoken && video.loop === loop && video.playsInline""",
+        arg={"video": handle, "spoken": spoken, "loop": loop},
+        timeout=15000,
+    )
+    return handle
+
+
+def verify_video_bytes(page, handle, character, clip):
+    url = handle.evaluate("video => video.currentSrc")
+    response = page.request.get(url)
+    try:
+        assert response.ok, response.url
+        content = response.body()
+        assert content == (FILM_ROOT / character / f"{clip}.mp4").read_bytes(), (
+            character,
+            clip,
+        )
+    finally:
+        response.dispose()
+    return hashlib.sha256(content).hexdigest()
+
+
+def check_gesture_interruption(page, preview, cast, actor):
+    """A rapid replacement/Stop/actor change may not start delayed audio or leave a stale pose."""
+    from playwright.sync_api import expect
+
+    data = json.loads((ROOT / "apps/web/src/cast-returns.json").read_text())[actor]["bow"]
+    candidates = [i for i, j in enumerate(data["match"]) if i + 2 < j and j <= data["stop"][i] - 9]
+    assert candidates, f"{actor}: no matching return segment to exercise"
+    stage = preview.locator(".cast-video-stage")
+    button = preview.get_by_role("button", name="재생 중지", exact=True)
+    for next_action in ("sample", "stop", "reduce", "actor"):
+        # Use the published 1.10-second bow comparison for the normal handoff.
+        # The other cases exercise a seek from an earlier matching pose.
+        frame = 33 if next_action == "sample" else candidates[len(candidates) // 2]
+        assert data["match"][frame] >= 0 and data["stop"][frame] > data["match"][frame]
+        preview.get_by_role("button", name="인사하기", exact=True).click()
+        outgoing = verify_native_video(page, stage, loop=False)
+        page.wait_for_function(
+            """({v, end}) => Array.from({length: v.buffered.length}, (_, i) => i)
+              .some(i => v.buffered.start(i) <= v.currentTime && v.buffered.end(i) >= end)""",
+            arg={"v": outgoing, "end": (data["stop"][frame] + 1) / 30},
+        )
+        outgoing.evaluate(
+            """(v,frame)=>new Promise(resolve=>{
+          v.pause();
+          v.addEventListener('seeked',resolve,{once:true});
+          v.currentTime=frame/30;
+        })""",
+            frame,
+        )
+        pending = []
+        page.route("**/intro-*.mp4", lambda route: pending.append(route))
+        preview.get_by_role("button", name=SAMPLES["intro"], exact=True).click()
+        # The first native player is paused while the same actor completes
+        # the short silent gesture. Only one presented body layer is visible.
+        incoming = stage.locator(":scope > video").element_handle()
+        expect(stage.locator("video[data-gesture-return]")).to_have_count(1, timeout=1200)
+        assert incoming.evaluate("v => v.paused && v.currentTime === 0")
+        if next_action == "sample":
+            preview.get_by_role("button", name=SAMPLES["dialogue"], exact=True).click()
+        elif next_action == "stop":
+            button.click()
+        elif next_action == "reduce":
+            page.emulate_media(reduced_motion="reduce")
+            expect(stage.get_by_role("img", name="서린 전신")).to_be_visible()
+            expect(button).to_have_count(0)
+        else:
+            cast.locator('button[data-character="hana"]').click()
+        for route in pending:
+            route.continue_()
+        page.unroute("**/intro-*.mp4")
+        page.wait_for_function(
+            "v => !v.isConnected && v.paused && !v.hasAttribute('src')", arg=incoming
+        )
+        page.wait_for_function(
+            "v => !v.isConnected && v.paused && !v.hasAttribute('src')", arg=outgoing
+        )
+        incoming.dispose()
+        outgoing.dispose()
+        if next_action == "reduce":
+            expect(stage.locator("video")).to_have_count(0)
+            expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
+            page.emulate_media(reduced_motion="no-preference")
+        if next_action == "sample":
+            verify_native_video(page, stage, spoken=True, loop=False).dispose()
+            button.click()
+        else:
+            verify_native_video(page, stage).dispose()
+        expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
+        if next_action == "actor":
+            cast.locator(f'button[data-character="{actor}"]').click()
+            verify_native_video(page, stage).dispose()
+
+    # A browser without the decoded-frame callback must also release the held
+    # pose when the new movie finishes preloading during the silent return.
+    native = page.evaluate_handle("""() => {
+      const proto = HTMLVideoElement.prototype;
+      const descriptor = Object.getOwnPropertyDescriptor(proto, 'requestVideoFrameCallback');
+      Object.defineProperty(proto, 'requestVideoFrameCallback', {value: undefined, configurable: true});
+      return () => {
+        if (descriptor) Object.defineProperty(proto, 'requestVideoFrameCallback', descriptor);
+        else delete proto.requestVideoFrameCallback;
+      };
+    }""")
+    try:
+        preview.get_by_role("button", name="인사하기", exact=True).click()
+        motion = verify_native_video(page, stage, loop=False)
+        motion.evaluate("""v => new Promise(resolve => {
+          v.pause(); v.addEventListener('seeked', resolve, {once:true}); v.currentTime = 1.1;
+        })""")
+        motion.dispose()
+        preview.get_by_role("button", name=SAMPLES["intro"], exact=True).click()
+        page.wait_for_function(
+            """() => {
+          const stage = document.querySelector('#studio-preview .cast-video-stage');
+          const v = stage.querySelector(':scope > video');
+          return stage.querySelector('[data-gesture-return]') && v.paused && v.readyState >= 2;
+        }""",
+            timeout=3000,
+        )
+        verify_native_video(page, stage, spoken=True, loop=False).dispose()
+        expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
+        button.click()
+    finally:
+        native.evaluate("restore => restore()")
+        native.dispose()
+    verify_native_video(page, stage).dispose()
+
+
+def verify_film_sample(page, preview, character, sample, next_card=None):
+    from playwright.sync_api import expect
+
+    stage = preview.locator(".cast-video-stage")
+    preview.get_by_role("button", name=SAMPLES[sample], exact=True).click()
+    handle = verify_native_video(page, stage, spoken=True, loop=False)
+    digest = verify_video_bytes(page, handle, character, sample)
+    if next_card is not None:
+        next_card.click()
+    elif sample == "intro":
+        # Exercise the actual ended event without waiting for every full-length monologue.
+        handle.evaluate("v => { v.currentTime = Math.max(0, v.duration - 0.25); }")
+        expect(preview.get_by_role("button", name="재생 중지", exact=True)).to_have_count(0)
+    else:
+        preview.get_by_role("button", name="재생 중지", exact=True).click()
+    page.wait_for_function("v => !v.isConnected && v.paused && !v.hasAttribute('src')", arg=handle)
+    handle.dispose()
+    return digest
 
 
 def verify_glb(response, character, client):
@@ -169,7 +338,7 @@ def save_sheet(context, pictures, output, *, angled=False):
     )
     comparison = context.new_page()
     comparison.set_viewport_size({"width": 1280, "height": 1020})
-    title = "3D 캐릭터 옆모습" if angled else "3D 캐릭터"
+    title = "3D 캐릭터 옆모습" if angled else "캐릭터 전신"
     comparison.set_content(
         """<!doctype html><html lang="ko"><meta charset="utf-8">
         <title>3D 캐릭터</title><style>
@@ -240,7 +409,7 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
     landing = page.goto(base + "/", wait_until="load")
     assert landing.ok and landing.headers.get("content-security-policy"), landing.headers
     assert page.evaluate("Array.isArray(window.studioCspViolations)")
-    cast = page.get_by_role("group", name="3D 캐릭터 선택", exact=True)
+    cast = page.get_by_role("group", name=re.compile(r"^(3D|영상|3D · 영상) 캐릭터 선택$"))
     painted = page.get_by_role("group", name="2D 캐릭터 선택", exact=True)
     expect(cast.get_by_role("button")).to_have_count(len(CAST))
     expect(painted.get_by_role("button")).to_have_count(3)
@@ -260,10 +429,29 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             }"""
         )
         assert width > 0 and height > 0, (character, width, height)
+        original = FILM_ROOT / character / "portrait.webp"
+        if original.is_file():
+            assert photo.evaluate("""img => {
+                const picture = img.getBoundingClientRect(), frame = img.parentElement.getBoundingClientRect();
+                return getComputedStyle(img).objectFit === "contain" &&
+                  Math.abs(picture.height - frame.height) < 1 && picture.left >= frame.left - 1 &&
+                  picture.right <= frame.right + 1;
+            }"""), f"{character}: cropped reference portrait"
+            resource = context.request.get(src)
+            try:
+                assert resource.ok and resource.body() == original.read_bytes(), character
+            finally:
+                resource.dispose()
         photos.add(src)
     assert len(photos) == len(CAST), "The six cards must show distinct decoded portraits"
     assert not glb_requests, f"Model requested before card selection: {glb_requests}"
     preview = page.locator("#studio-preview")
+    if has_film("seorin"):
+        expect(cast.locator('button[data-character="seorin"]')).to_have_attribute(
+            "aria-pressed", "true"
+        )
+        expect(cast.get_by_role("button", pressed=True)).to_have_count(1)
+        verify_native_video(page, preview.locator('[data-character-video="서린"]')).dispose()
     stop = preview.get_by_role("button", name="재생 중지", exact=True)
 
     def stop_and_check(source):
@@ -334,6 +522,80 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
         expect(option).to_have_attribute("aria-pressed", "true")
         if previous_canvas:
             expect(previous_canvas).to_have_count(0)
+        if index + 1 < len(characters):
+            following = cast.locator(f'button[data-character="{characters[index + 1]}"]')
+        else:
+            following = painted.get_by_role("button", name=re.compile("이솔"))
+        if has_film(character):
+            stage = preview.locator(f'[data-character-video="{name}"]')
+            idle_video = verify_native_video(page, stage)
+            verify_video_bytes(page, idle_video, character, "idle")
+            idle_video.dispose()
+            if character == "hana":
+                page.emulate_media(reduced_motion="reduce")
+                expect(stage.locator("video")).to_have_count(0)
+                expect(stage.get_by_role("img", name=name + " 전신")).to_be_visible()
+                preview.get_by_role("button", name=SAMPLES["intro"], exact=True).click()
+                reduced_clip = verify_native_video(page, stage, spoken=True, loop=False)
+                assert reduced_clip.get_attribute("aria-hidden") == "true"
+                reduced_clip.dispose()
+                expect(stage.get_by_role("img", name=name + " 전신")).to_be_visible()
+                preview.get_by_role("button", name="재생 중지", exact=True).click()
+                page.emulate_media(reduced_motion="no-preference")
+                verify_native_video(page, stage).dispose()
+            expect(preview.locator("canvas")).to_have_count(0)
+            if sheet:
+                pictures[character] = stage.screenshot()
+            selector = preview.get_by_role("combobox", name="미리보기 형식", exact=True)
+            expect(selector).to_have_value("film")
+            selector.select_option("model")
+            canvas = wait_for_canvas(page, character)
+            models.add(verify_glb(glbs[character], character, context.request))
+            if side_sheet or character == "hana":
+                before_orbit = capture_canvas(page, canvas)
+                side_views[character] = turn_model(page, canvas, audio, character, bool(profile))
+                assert side_views[character] != before_orbit, (
+                    "The interactive orbit did not change the frame"
+                )
+            selector.select_option("film")
+            verify_native_video(page, stage).dispose()
+            if character == "seorin":
+                check_gesture_interruption(page, preview, cast, character)
+            prior_sources = len(sources)
+            for clip, label in (
+                ("bow", "인사하기"),
+                ("wave", "손인사"),
+                ("nod", "끄덕이기"),
+                ("tilt", "갸웃하기"),
+                ("point", "가리키기"),
+            ):
+                button = preview.get_by_role("button", name=label, exact=True)
+                if not (FILM_ROOT / character / f"{clip}.mp4").exists():
+                    expect(button).to_have_count(0)
+                    continue
+                button.click()
+                motion_video = verify_native_video(page, stage, loop=False)
+                verify_video_bytes(page, motion_video, character, clip)
+                motion_video.dispose()
+            for sample in ("intro", "dialogue", "greeting"):
+                voice_clips.add(
+                    verify_film_sample(
+                        page,
+                        preview,
+                        character,
+                        sample,
+                        following if sample == "greeting" else None,
+                    )
+                )
+            assert len(sources) == prior_sources, (
+                "A second audio player started during video playback"
+            )
+            print(
+                f"{'mobile' if profile else 'desktop'} {character}: video, three muxed clips, switch",
+                flush=True,
+            )
+            previous_canvas = None
+            continue
         canvas = wait_for_canvas(page, character)
         assert character in glbs, f"{character} did not request a registered GLB"
         models.add(verify_glb(glbs[character], character, context.request))
@@ -386,10 +648,6 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
             voice_clips.add(play_sample(canvas, character, sample))
             expect(canvas).to_have_attribute("data-gesture", "idle")
             expect(canvas).to_have_attribute("data-mouth-open", neutral)
-        if index + 1 < len(characters):
-            following = cast.locator(f'button[data-character="{characters[index + 1]}"]')
-        else:
-            following = painted.get_by_role("button", name=re.compile("이솔"))
         voice_clips.add(play_sample(canvas, character, "greeting", following))
         previous_canvas = canvas
         print(
@@ -432,9 +690,12 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
     assert len(sources) > before, "Painted 이솔 did not create a native audio source"
     stop_and_check(sources[-1])
     expect(painted_model).to_have_count(0)
-    returned = wait_for_canvas(page, "hyeonu")
-    expect(returned).to_have_attribute("data-gesture", "idle")
-    expect(returned).to_have_attribute("data-mouth-open", neutral)
+    if has_film("hyeonu"):
+        verify_native_video(page, preview.locator(".cast-video-stage"), spoken=False).dispose()
+    else:
+        returned = wait_for_canvas(page, "hyeonu")
+        expect(returned).to_have_attribute("data-gesture", "idle")
+        expect(returned).to_have_attribute("data-mouth-open", neutral)
     assert not api_requests, f"Free samples used the Gateway API: {api_requests}"
     assert len(models) == len(CAST), "Characters reuse the same GLB bytes"
     assert len(voice_clips) == len(CAST) * len(SAMPLES), (
@@ -446,14 +707,98 @@ def check_studio(browser, base, profile, sheet=None, side_sheet=None):
     if sheet:
         assert len(set(pictures.values())) == len(CAST), "Characters render the same pixels"
         save_sheet(context, pictures, sheet)
-    if side_sheet:
+    if side_sheet and side_views:
         save_sheet(context, side_views, side_sheet, angled=True)
     print(
-        f"3D studio verified on {'mobile' if profile else 'desktop'}: "
+        f"Cast studio verified on {'mobile' if profile else 'desktop'}: "
         f"{len(photos)} landing portraits, {len(models)} GLBs, {len(voice_clips)} speech clips, "
-        "and 2D/3D playback interruption in both directions"
+        "and cast playback interruption in both directions"
     )
     context.close()
+
+
+def check_live_reply(page, models):
+    """Drive the paired player with a known Korean recording in place of an external TTS service."""
+    from playwright.sync_api import expect
+
+    models.select_option("seorin")
+    recording = (ROOT / "apps/web/src/audio3d/seorin-dialogue.mp3").read_bytes()
+
+    def reply(route):
+        if route.request.method == "DELETE":
+            route.fulfill(status=204)
+        elif route.request.method == "POST":
+            assert route.request.post_data_json["voice"] == "seorin"
+            route.fulfill(json={"id": "voice-check", "status": "queued", "segments": []})
+        else:
+            route.fulfill(
+                json={
+                    "id": "voice-check",
+                    "status": "completed",
+                    "segments": [
+                        {"text": "오늘 하루는 어땠어요?", "gesture": "nod", "audio_id": "sample"}
+                    ],
+                }
+            )
+
+    page.route(re.compile(r"/api/sessions/[^/]+/turns(?:/voice-check)?$"), reply)
+    page.route(
+        "**/audio/sample", lambda route: route.fulfill(content_type="audio/mpeg", body=recording)
+    )
+    page.get_by_label("메시지", exact=True).fill("목소리를 들려주세요.")
+    with observe_playback(page) as playback:
+        page.get_by_role("button", name="전송", exact=True).click()
+        portrait = page.locator('[data-live-portrait="seorin"]')
+        expect(portrait).to_be_visible()
+        trace = portrait.evaluate_handle("""node => {
+          const boxes = new Set(), positions = new Set();
+          return {sample() {
+            const video = node.querySelector('video[data-live-track]');
+            const anchor = node.querySelector('.live-cast-anchor');
+            const mouth = node.querySelector('.live-cast-mouth');
+            if (mouth) boxes.add(mouth.getAttribute('viewBox'));
+            if (anchor) positions.add(anchor.getAttribute('transform'));
+            return boxes.size >= 3 && positions.size >= 2 && video && video.muted
+              && !video.paused && video.currentTime > 0.08;
+          }};
+        }""")
+        page.wait_for_function("trace => trace.sample()", arg=trace, timeout=12000)
+        trace.dispose()
+        duration = played_mp3_duration(playback, recording)
+        models.select_option("isol")
+        expect(portrait).to_have_count(0)
+        page.wait_for_function("p => p.played?.elapsed !== undefined", arg=playback, timeout=5000)
+        assert 0 < playback.evaluate("p => p.played.elapsed") < duration
+
+    # Let a second real spoken turn finish, withhold the normal idle response and
+    # inspect the exact handoff from the tracked mouth to the ordinary idle film.
+    models.select_option("seorin")
+    stage = page.locator('.workspace [data-character-video="서린"]')
+    verify_native_video(page, stage).dispose()
+    pending = []
+    page.get_by_label("메시지", exact=True).fill("한 번 더 들려주세요.")
+    with observe_playback(page) as playback:
+        page.get_by_role("button", name="전송", exact=True).click()
+        idle = portrait.locator('video[data-live-track="idle"]')
+        expect(idle).to_be_visible(timeout=14000)
+        talking = idle.element_handle()
+        page.wait_for_function("v => !v.paused && v.currentTime > 0.09", arg=talking)
+        page.route("**/idle-*.mp4", lambda route: pending.append(route))
+        expect(portrait).to_have_count(0, timeout=12000)
+        expect(stage.locator("canvas")).to_be_visible()
+        assert not stage.locator(".live-cast-mouth").count()
+        page.wait_for_function(
+            "v => !v.isConnected && v.paused && !v.hasAttribute('src')", arg=talking
+        )
+        talking.dispose()
+        page.wait_for_function("p => p.played?.elapsed !== undefined", arg=playback)
+        assert playback.evaluate("p => p.played.elapsed") >= duration - 0.12
+        assert pending
+        for route in pending:
+            route.continue_()
+        page.unroute("**/idle-*.mp4")
+        verify_native_video(page, stage).dispose()
+        expect(stage.locator(".cast-held-frame > *")).to_have_count(0)
 
 
 def check_dating_cast(browser, base, profile, token):
@@ -475,9 +820,13 @@ def check_dating_cast(browser, base, profile, token):
         }
         for character in adults:
             models.select_option(character)
-            canvas = page.get_by_role("img", name=CAST[character] + " 3D 캐릭터", exact=True)
-            expect(canvas).to_have_attribute("data-ready", "true", timeout=30000)
-            expect(canvas).to_have_attribute("data-full-body", "true")
+            if has_film(character):
+                stage = page.locator(f'.workspace [data-character-video="{CAST[character]}"]')
+                verify_native_video(page, stage, spoken=False).dispose()
+            else:
+                canvas = page.get_by_role("img", name=CAST[character] + " 3D 캐릭터", exact=True)
+                expect(canvas).to_have_attribute("data-ready", "true", timeout=30000)
+                expect(canvas).to_have_attribute("data-full-body", "true")
             question = CAST[character] + "님, 오늘 하루 어땠어요?"
             message = page.get_by_label("메시지", exact=True)
             message.fill(question)
@@ -488,8 +837,10 @@ def check_dating_cast(browser, base, profile, token):
             assert turn.value.post_data_json == {"text": question, "voice": character}
             expect(message).to_have_value("")
             expect(page.get_by_text("대화 준비됨", exact=True)).to_be_visible(timeout=15000)
+        if has_film("seorin"):
+            check_live_reply(page, models)
         models.select_option("")
-        expect(page.locator(".workspace canvas")).to_have_count(0)
+        expect(page.locator(".workspace canvas, .workspace video")).to_have_count(0)
     finally:
         context.close()
 

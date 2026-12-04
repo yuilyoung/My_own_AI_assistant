@@ -136,9 +136,12 @@ def audit_pixels(captures, area, window, duration):
 
 
 def measure_actor(page, cdp, character, kind, duration, pixel_audit, output):
-    option = page.get_by_role("group", name=f"{kind} 캐릭터 선택").locator(
-        f'button[data-character="{character}"]'
+    gallery = (
+        page.locator(".cast-grid-3d")
+        if kind == "3D"
+        else page.get_by_role("group", name="2D 캐릭터 선택", exact=True)
     )
+    option = gallery.locator(f'button[data-character="{character}"]')
     # Timestamp the actual input; keep card scrolling outside the model-load measurement.
     option.evaluate(
         "button => button.addEventListener('click', () => performance.mark('select-avatar'), {once:true})"
@@ -147,6 +150,8 @@ def measure_actor(page, cdp, character, kind, duration, pixel_audit, output):
     preview = page.locator("#studio-preview")
     surface = preview.locator("canvas" if kind == "3D" else f'svg[data-character="{character}"]')
     if kind == "3D":
+        if (ROOT / f"apps/web/src/cast-video/{character}/manifest.json").is_file():
+            preview.get_by_role("combobox", name="미리보기 형식", exact=True).select_option("model")
         expect(surface).to_have_attribute("data-ready", "true", timeout=45000)
     else:
         expect(surface.get_by_test_id("avatar-character")).to_be_visible(timeout=15000)
