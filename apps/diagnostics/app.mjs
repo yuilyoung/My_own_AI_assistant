@@ -1,18 +1,21 @@
 import {TurnGate,ttsLabel} from './core.mjs';
 import {Player} from './player.mjs';
 import {MicrophoneRecorder} from './recorder.mjs';
+import {VadMicrophoneRecorder} from './vad-recorder.mjs';
 import {VoiceInput} from './voice-input.mjs';
 
 const $=id=>document.getElementById(id);
 const gate=new TurnGate();
 const player=new Player(value=>{$('level').style.width=(value*100)+'%';});
 let token='',session=null,mode='assistant',active=null,controller=null,connected=false,sttEnabled=false;
+const manualRecorder=new MicrophoneRecorder(),vadRecorder=new VadMicrophoneRecorder();
 const voice=new VoiceInput({
- recorder:new MicrophoneRecorder(),request,
+ recorder:manualRecorder,request,
  onResult:text=>{$('message').value=text;$('voice-hint').textContent='인식 결과를 확인·수정한 뒤 전송하세요.';},
  onState:kind=>{
-  const labels={idle:'대기',opening:'마이크 권한 확인 중',recording:'녹음 중 · 최대 30초',transcribing:'음성 인식 중'};
-  $('microphone').textContent=kind==='recording'?'녹음 완료':'마이크로 입력';
+  const automatic=voice.recorder===vadRecorder;
+  const labels={idle:'대기',opening:'마이크 권한 확인 중',recording:automatic?'발화 감지 중 · 자동 종료':'녹음 중 · 최대 30초',transcribing:'음성 인식 중'};
+  $('microphone').textContent=kind==='recording'&&!automatic?'녹음 완료':'마이크로 입력';
   state(labels[kind],kind!=='idle');
  },onError:showError,
 });
@@ -30,7 +33,7 @@ async function request(path,options={}){
  }
  return response.status===204?null:response.json();
 }
-function state(text,busy=false){$('state').textContent=text;$('stop').disabled=!busy;$('send').disabled=busy||!connected;$('message').disabled=!connected;$('microphone').disabled=!connected||!session||!sttEnabled||['opening','transcribing'].includes(voice.kind);}
+function state(text,busy=false){$('state').textContent=text;$('stop').disabled=!busy;$('send').disabled=busy||!connected;$('message').disabled=!connected;$('microphone').disabled=!connected||!session||!sttEnabled||['opening','transcribing'].includes(voice.kind)||(voice.kind==='recording'&&voice.recorder===vadRecorder);$('auto-microphone').disabled=!connected||!session||!sttEnabled||voice.kind!=='idle';}
 function message(text,kind){
  $('messages').querySelector('.empty')?.remove();
  const bubble=document.createElement('div');bubble.className='bubble '+kind;
@@ -129,7 +132,15 @@ $('microphone').onclick=async()=>{
  try{
   showError('');
   if(voice.kind==='recording'){await voice.finish();return;}
-  stop();$('voice-hint').textContent='녹음 완료를 누르면 인식합니다. 결과는 확인 후 전송하세요.';
+  stop();voice.recorder=manualRecorder;$('voice-hint').textContent='녹음 완료를 누르면 인식합니다. 결과는 확인 후 전송하세요.';
+  await voice.start(session.id);
+ }catch(error){showError(error);}
+};
+$('auto-microphone').onclick=async()=>{
+ if(!session||!sttEnabled||voice.kind!=='idle')return;
+ try{
+  showError('');stop();voice.recorder=vadRecorder;
+  $('voice-hint').textContent='한 번 말하면 무음에서 자동 종료합니다. 인식 결과는 확인 후 직접 전송하세요.';
   await voice.start(session.id);
  }catch(error){showError(error);}
 };
