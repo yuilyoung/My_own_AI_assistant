@@ -36,6 +36,7 @@ Windows 로컬 PC에서 시작해 Mac mini로 이전할 수 있는 **개인 AI �
 - [구현 백로그](docs/design/implementation-backlog.md)
 - [현재 구현·검증 상태](docs/implementation-status.md)
 - [음성 입력 계약과 수동 검증](docs/voice-input.md)
+- [Windows 실기기 30분 인수 절차 및 리소스 관측](docs/windows-physical-acceptance.md)
 
 설계서는 전체 목표를 설명합니다. 실제 구현 여부와 검증 범위는 구현 상태 문서를 기준으로 확인하세요.
 
