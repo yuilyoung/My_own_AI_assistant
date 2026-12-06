@@ -267,7 +267,6 @@ class WorkerTTS:
         validate_wav(data)
         return data
 
-
     async def _request_when_idle(self, url: str, token: str, payload: dict) -> bytes:
         # Cancelling the HTTP turn does not interrupt native CPU inference.
         # Both local workers return 429 before starting a new synthesis.
