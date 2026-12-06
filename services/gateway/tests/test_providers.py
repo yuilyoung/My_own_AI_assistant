@@ -1,3 +1,4 @@
+import asyncio
 import io
 import json
 import wave
@@ -123,3 +124,63 @@ async def test_melo_http_and_auth():
 
     s = Settings(tts="melo", melo_token=secret)
     assert await MeloTTS(s, httpx.MockTransport(handler)).synthesize("안녕하세요") == wav_bytes()
+
+
+@pytest.mark.parametrize("status", [401, 503])
+async def test_melo_does_not_retry_non_busy_errors(status):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(status)
+
+    s = Settings(tts="melo", melo_token="worker-token-with-at-least-thirty-two-characters")
+    with pytest.raises(httpx.HTTPStatusError):
+        await MeloTTS(s, httpx.MockTransport(handler)).synthesize("새 응답")
+    assert len(calls) == 1
+
+
+async def test_melo_recovers_after_previous_inference_is_busy():
+    requests = []
+
+    def handler(request):
+        requests.append(json.loads(request.content))
+        if len(requests) == 1:
+            return httpx.Response(429)
+        return httpx.Response(200, content=wav_bytes())
+
+    s = Settings(
+        tts="melo", melo_token="worker-token-with-at-least-thirty-two-characters", timeout=2
+    )
+    assert await MeloTTS(s, httpx.MockTransport(handler)).synthesize("새 응답") == wav_bytes()
+    assert requests == [{"text": "새 응답"}] * 2
+
+
+async def test_melo_busy_wait_is_bounded_and_cancellable():
+    started = asyncio.Event()
+
+    def handler(request):
+        started.set()
+        return httpx.Response(429)
+
+    s = Settings(
+        tts="melo", melo_token="worker-token-with-at-least-thirty-two-characters", timeout=0.05
+    )
+    tts = MeloTTS(s, httpx.MockTransport(handler))
+    with pytest.raises(TimeoutError):
+        await tts.synthesize("시간 초과")
+
+    started.clear()
+    tts = MeloTTS(
+        Settings(
+            tts="melo", melo_token="worker-token-with-at-least-thirty-two-characters", timeout=2
+        ),
+        httpx.MockTransport(handler),
+    )
+    task = asyncio.create_task(tts.synthesize("취소"))
+    try:
+        await asyncio.wait_for(started.wait(), 1)
+    finally:
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task

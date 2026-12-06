@@ -411,6 +411,8 @@ def main():
                 assert window.screen().availableGeometry().contains(window.frameGeometry())
 
                 check_packaged_greetings(app, window, js)
+                window.controls.setRoaming(True)
+                assert window.controls.timer.isActive()
                 # Closing may destroy the web renderer before a JavaScript result
                 # can be delivered. Click the actual button and observe the window.
                 native_click(
@@ -419,6 +421,17 @@ def main():
                     "document.querySelector('.pet-tools button[aria-label=\"펫 종료\"]')",
                 )
                 wait_for(app, lambda: not window.isVisible(), "native close action")
+                assert window.controls.closed
+                assert not window.controls.timer.isActive()
+                assert not window.controls.drag_timer.isActive()
+                if os.name == "nt":
+                    assert not window.input_mask_timer.isActive()
+                # Delayed WebChannel messages must not revive a closed pet.
+                window.controls.setRoaming(True)
+                window.controls.drag()
+                QTest.qWait(100)
+                assert not window.controls.timer.isActive()
+                assert not window.controls.drag_timer.isActive()
             finally:
                 window.close()
         with socket.socket() as probe:

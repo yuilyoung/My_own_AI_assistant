@@ -29,6 +29,8 @@ Windows 로컬 PC에서 시작해 Mac mini로 이전할 수 있는 **개인 AI �
 
 하나·서린·이솔의 기존 원화를 유지하고 눈 깜빡임·호흡·고개 움직임·표정 전환·한국어 음성 RMS 립싱크를 실제 화면에서 확인합니다. 실제 LLM/STT/TTS와 물리 마이크·스피커, 모드별 기억·권한 분리, Windows 30분 대화 및 종료·재시작·리소스 정리, formatter/lint/빌드/단위·E2E/산출물 CI가 필수입니다. 모의 테스트와 준비 상태 PASS는 실기기 인수 결과가 아닙니다. Cubism SDK/Core나 외부 모델 미설치는 MVP 차단 요인이 아닙니다.
 
+브라우저 smoke에서 세 2D 캐릭터의 실제 SVG 눈 레이어 닫힘·다시 열림을 확인하고, Windows 네이티브 펫 smoke에서 실제 종료 버튼과 이동·드래그·입력 마스크 타이머 정지 및 지연 명령의 재시작 차단을 검사합니다. 이 자동 검사는 실기기 30분 대화나 물리 음성 장치 인수를 대신하지 않습니다.
+
 ## 문서
 
 - [상세 기술 설계](docs/design/technical-design.md)
@@ -36,6 +38,7 @@ Windows 로컬 PC에서 시작해 Mac mini로 이전할 수 있는 **개인 AI �
 - [구현 백로그](docs/design/implementation-backlog.md)
 - [현재 구현·검증 상태](docs/implementation-status.md)
 - [음성 입력 계약과 수동 검증](docs/voice-input.md)
+- [Windows 실기기 30분 인수 절차 및 리소스 관측](docs/windows-physical-acceptance.md)
 
 설계서는 전체 목표를 설명합니다. 실제 구현 여부와 검증 범위는 구현 상태 문서를 기준으로 확인하세요.
 

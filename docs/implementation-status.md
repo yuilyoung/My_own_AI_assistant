@@ -1,6 +1,26 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
-최종 작업 확인일: 2026-11-30 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+최종 작업 확인일: 2026-12-06 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-12-06 실제 음성 중단 후 재합성 및 실기기 관측 준비
+
+- [PR #62 병합 SHA 2f6c118](https://github.com/yuilyoung/My_own_AI_assistant/commit/2f6c11806078ea391319f64a4f56e7fa6eb63935)의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457611254) 및 [Engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457611287)가 성공했다. [PR #67](https://github.com/yuilyoung/My_own_AI_assistant/pull/67)의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457560573), [Engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457560550) 성공 및 변경 범위 대조 후 [68569eb](https://github.com/yuilyoung/My_own_AI_assistant/commit/68569eb6901442f91485a2a8c77b6780cc7d7463)로 병합했다. 병합 후 CI는 별도 확인 대상이다.
+- [Windows 실기기 인수 절차](windows-physical-acceptance.md)와 리소스 관측 도구가 main에 포함되었다. 관측 도구 자체의 성공은 실제 30분 대화 성공이 아니다.
+- MeloTTS도 Supertonic과 동일하게 로컬 워커의 429(기존 합성 종료 대기)만 제한 시간 내 재시도하도록 공통 처리한다. 401/503 등 다른 HTTP 오류는 즉시 실패하고 취소를 전파한다. HTTP 모의 회귀 검사를 추가했으며 실제 음성 품질·지연은 측정하지 않았다.
+- PR #66은 진단 화면 음성 중단 개발이며 Web CI의 Windows ZIP 일치 검사가 실패했다. React 운영 화면의 자동 음성 대화와 실기기 시험은 여전히 필수다. 기존 원화 및 선택 SDK에는 변경이 없다.
+
+## 2026-12-04 사진 기반 동작 변경 이후 통합 검증
+
+- 기준 main [fbb6cdd](https://github.com/yuilyoung/My_own_AI_assistant/commit/fbb6cdda12e5598a2e3fba87f6c6a33ecd5f94f7)의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47128103187) 및 [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47128103172)는 성공했다. PR #64의 사진 기반 의상·전신 모션 개선과 최신 웹 ZIP을 유지한다.
+- PR #62의 이전 SHA에서 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47002900651), [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47002900687)는 성공했다. 최신 main에서 종료 및 눈 깜빡임 관련 세 소스 파일의 기준 blob이 동일함을 확인하여 기존 검증 코드를 다시 통합한다. 새 통합 SHA의 CI는 별도 확인해야 한다.
+- 실제 사용자 PC/음성 장치/실제 모델 30분 검증은 미완료다. 공식 Cubism은 선택 사항이다.
+
+## 2026-12-03 최신 main 기준 2D 캐릭터 및 Windows 종료 검사 통합
+
+- 기준 main [58b8cd5](https://github.com/yuilyoung/My_own_AI_assistant/commit/58b8cd5139190c0c83569210f860262aba802f27)의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47000516595), [Local engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47000516828)는 성공했다. React formatter/lint/test/build, ZIP 일치, Windows 설치 및 네이티브 펫 demo, Linux/Windows 합성 음성 E2E, 3D 캐릭터 studio, Docker, Python/Node OS 매트릭스가 포함된다. 동일 SHA의 중복 engine 실행 한 건은 취소됐다.
+- 기존 #55 종료 타이머 수정은 기준 파일 SHA가 일치하여 재사용했다. 최신 smoke의 실제 네이티브 종료 버튼 클릭은 유지하고 이동 중 닫기, 타이머 정지 및 지연 명령 차단을 검사한다. #52의 양쪽 눈 레이어 닫힘·재열림 검사도 최신 브라우저 smoke에 이식했다. 두 이전 PR의 CI는 성공했지만 최신 통합 브랜치의 CI 결과는 별도 확인 대상이다.
+- main에 추가된 3D 캐릭터/한국어 음원과 기존 2D 캐릭터 원화 및 동봉 ZIP은 변경하지 않았다. #61 AudioWorklet VAD 코어는 별도 음성 개발 PR이며 실제 마이크 통합이 아니다.
+- 필수 인수 기준은 그대로 유지한다: 2D 캐릭터 실제 화면 및 자연스러움, 실제 LLM/STT/TTS·물리 장치, 모드별 기억·권한, Windows 30분 안정성 및 종료·재시작, CI. 공식 Cubism은 선택 사항이다. 실제 사용자 PC와 실제 모델의 장기 검증 증거는 아직 확보하지 못했다.
 
 ## 2026-11-30 자체 캐릭터 MVP 인수 기준 분리
 
