@@ -1,6 +1,13 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
-최종 작업 확인일: 2026-12-04 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+최종 작업 확인일: 2026-12-06 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-12-06 실제 음성 중단 후 재합성 및 실기기 관측 준비
+
+- [PR #62 병합 SHA 2f6c118](https://github.com/yuilyoung/My_own_AI_assistant/commit/2f6c11806078ea391319f64a4f56e7fa6eb63935)의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457611254) 및 [Engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457611287)가 성공했다. [PR #67](https://github.com/yuilyoung/My_own_AI_assistant/pull/67)의 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457560573), [Engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47457560550) 성공 및 변경 범위 대조 후 [68569eb](https://github.com/yuilyoung/My_own_AI_assistant/commit/68569eb6901442f91485a2a8c77b6780cc7d7463)로 병합했다. 병합 후 CI는 별도 확인 대상이다.
+- [Windows 실기기 인수 절차](windows-physical-acceptance.md)와 리소스 관측 도구가 main에 포함되었다. 관측 도구 자체의 성공은 실제 30분 대화 성공이 아니다.
+- MeloTTS도 Supertonic과 동일하게 로컬 워커의 429(기존 합성 종료 대기)만 제한 시간 내 재시도하도록 공통 처리한다. 401/503 등 다른 HTTP 오류는 즉시 실패하고 취소를 전파한다. HTTP 모의 회귀 검사를 추가했으며 실제 음성 품질·지연은 측정하지 않았다.
+- PR #66은 진단 화면 음성 중단 개발이며 Web CI의 Windows ZIP 일치 검사가 실패했다. React 운영 화면의 자동 음성 대화와 실기기 시험은 여전히 필수다. 기존 원화 및 선택 SDK에는 변경이 없다.
 
 ## 2026-12-04 사진 기반 동작 변경 이후 통합 검증
 
