@@ -267,10 +267,22 @@ class WorkerTTS:
         validate_wav(data)
         return data
 
+    async def _request_when_idle(self, url: str, token: str, payload: dict) -> bytes:
+        # Cancelling the HTTP turn does not interrupt native CPU inference.
+        # Both local workers return 429 before starting a new synthesis.
+        async with asyncio.timeout(self.s.timeout):
+            while True:
+                try:
+                    return await self._request(url, token, payload)
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code != 429:
+                        raise
+                    await asyncio.sleep(0.5)
+
 
 class MeloTTS(WorkerTTS):
     async def synthesize(self, text: str) -> bytes:
-        return await self._request(self.s.melo_url, self.s.melo_token, {"text": text})
+        return await self._request_when_idle(self.s.melo_url, self.s.melo_token, {"text": text})
 
 
 class SupertonicTTS(WorkerTTS):
@@ -278,17 +290,8 @@ class SupertonicTTS(WorkerTTS):
         return await self.synthesize_voice(text, "seorin")
 
     async def synthesize_voice(self, text: str, voice: Voice) -> bytes:
-        # A cancelled HTTP turn can leave the CPU finishing its last utterance.
-        # 429 is emitted before the worker starts this synthesis.
-        async with asyncio.timeout(self.s.timeout):
-            while True:
-                try:
-                    return await self._request(
-                        self.s.supertonic_url,
-                        self.s.supertonic_token,
-                        {"text": text, "voice": voice},
-                    )
-                except httpx.HTTPStatusError as exc:
-                    if exc.response.status_code != 429:
-                        raise
-                    await asyncio.sleep(0.5)
+        return await self._request_when_idle(
+            self.s.supertonic_url,
+            self.s.supertonic_token,
+            {"text": text, "voice": voice},
+        )
