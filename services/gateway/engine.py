@@ -211,7 +211,8 @@ class Engine:
         self.snapshot(sid, tid)
         t = self.turns[tid]
         t.status = "cancelled"
-        if t.task and not t.task.done():
+        # Repeated DELETEs must not interrupt the first cancellation's provider cleanup.
+        if t.task and not t.task.done() and not t.task.cancelling():
             t.task.cancel()
         t.segments.clear()
         for aid, (owner, turn, _, _) in list(self.audio.items()):
@@ -230,7 +231,8 @@ class Engine:
     async def close(self):
         tasks = list(self.tasks)
         for task in tasks:
-            task.cancel()
+            if not task.cancelling():
+                task.cancel()
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
         self.audio.clear()
