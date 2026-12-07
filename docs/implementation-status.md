@@ -1,6 +1,13 @@
 # 구현·검증 상태 — React 음성·기억 통합
 
-최종 작업 확인일: 2026-12-06 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+최종 작업 확인일: 2026-12-07 (한국 시간). 이 문서는 목표 설계와 실제 구현을 구분한다.
+
+## 2026-12-07 음성 턴 중복 취소와 종료 안정성 (신규 검증 대기)
+
+- [main 0502255](https://github.com/yuilyoung/My_own_AI_assistant/commit/0502255be8b45574500208a94c1729e261e87919)에 PR #68이 병합되었으며 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47590223312)와 [Engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47590223370)가 성공했다. Windows 설치·펫 demo·합성 음성 Chromium, Linux 브라우저 E2E, formatter/lint/정적 분석/빌드 및 4개 OS/Python 조합의 소프트웨어 검사가 통과했다. 실제 사용자 장치의 인수 결과는 아니다.
+- Gateway의 중복 턴 DELETE와 종료가 이미 취소 중인 task에 추가 취소를 전달하지 않도록 했다. 스트리밍 공급자의 비동기 정리가 끝날 때까지 기다리고, 이전 턴의 음성·기억을 복구하지 않는 기존 정책은 유지한다. 중복 취소 후 새 턴 및 종료 경로에 대한 모의 스트리밍 회귀 사례 두 개를 추가했다. 이 변경의 CI는 별도 확인 전까지 미검증이다.
+- PR #66은 최신 main 기준 충돌이 없지만 [Web CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47590264530)의 ZIP 일치 검사 실패로 병합하지 않는다. [Engine CI](https://github.com/yuilyoung/My_own_AI_assistant/actions/runs/47590264635)는 통과했다. 공유 음성 모듈 변경으로 운영 빌드도 달라지므로 Windows ZIP 재생성 및 재검증이 필요하다.
+- 내장 하나·서린·이솔 원화와 선택적 Cubism 어댑터는 변경하지 않았다. 실제 한국어 LLM/STT/TTS, 물리 장치, React 자동 발화 통합, Windows 30분 대화 및 시각 품질 인수가 남아 있다. [실기기 시험 절차](windows-physical-acceptance.md)를 따른다.
 
 ## 2026-12-06 실제 음성 중단 후 재합성 및 실기기 관측 준비
 
