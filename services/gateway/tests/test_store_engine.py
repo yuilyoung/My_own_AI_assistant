@@ -210,3 +210,56 @@ async def test_pruned_session_current_can_start_again(tmp_path):
     assert (await settled(e, a["id"], t["id"]))["status"] == "completed"
     await e.close()
     s.close()
+
+@pytest.mark.parametrize("shutdown", [False, True])
+async def test_repeated_turn_cancel_does_not_interrupt_provider_cleanup(tmp_path, shutdown):
+    started = asyncio.Event()
+    cleanup_started = asyncio.Event()
+    release_cleanup = asyncio.Event()
+    cleanup_finished = asyncio.Event()
+
+    class Streaming:
+        async def stream_segments(self, messages):
+            if started.is_set():
+                yield {"text": "새 답변"}
+                return
+            started.set()
+            try:
+                await asyncio.Event().wait()
+                yield {"text": "취소된 답변"}
+            finally:
+                cleanup_started.set()
+                await release_cleanup.wait()
+                cleanup_finished.set()
+
+    store = Store(tmp_path / "db")
+    sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+    engine = Engine(store, Streaming(), SilentTTS())
+    close_task = None
+    try:
+        turn = engine.start(sid, "첫 질문")
+        task = engine.turns[turn["id"]].task
+        await asyncio.wait_for(started.wait(), 2)
+        engine.cancel(sid, turn["id"])
+        await asyncio.wait_for(cleanup_started.wait(), 2)
+        engine.cancel(sid, turn["id"])
+        if shutdown:
+            close_task = asyncio.create_task(engine.close())
+        await asyncio.sleep(0)
+        assert task.cancelling() == 1
+        assert engine.inference.locked()
+        release_cleanup.set()
+        await asyncio.wait_for(task, 2)
+        assert cleanup_finished.is_set()
+        assert not engine.inference.locked()
+        assert store.history(sid) == []
+        assert engine.snapshot(sid, turn["id"])["segments"] == []
+        if not shutdown:
+            next_turn = engine.start(sid, "다시 질문")
+            assert (await settled(engine, sid, next_turn["id"]))["status"] == "completed"
+    finally:
+        release_cleanup.set()
+        if close_task is not None:
+            await close_task
+        await engine.close()
+        store.close()
