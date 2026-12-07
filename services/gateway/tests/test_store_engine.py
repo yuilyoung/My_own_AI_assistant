@@ -211,6 +211,7 @@ async def test_pruned_session_current_can_start_again(tmp_path):
     await e.close()
     s.close()
 
+
 @pytest.mark.parametrize("shutdown", [False, True])
 async def test_repeated_turn_cancel_does_not_interrupt_provider_cleanup(tmp_path, shutdown):
     started = asyncio.Event()
