@@ -75,10 +75,15 @@ async def test_turn_uses_selected_cast_speaking_style(tmp_path):
 
 
 async def test_late_provider_cannot_revive_cancelled_turn(tmp_path):
+    started = asyncio.Event()
+
     class Slow:
         async def reply(self, messages):
+            if started.is_set():
+                return Reply.model_validate({"segments": [{"text": "새 답변"}]})
+            started.set()
             try:
-                await asyncio.sleep(1)
+                await asyncio.sleep(10)
             except asyncio.CancelledError:
                 pass  # simulates a non-cancellable provider
             return Reply.model_validate({"segments": [{"text": "늦게 온 답변"}]})
@@ -86,15 +91,28 @@ async def test_late_provider_cannot_revive_cancelled_turn(tmp_path):
     s = Store(tmp_path / "db")
     a = s.create_session(SessionCreate(mode="assistant"))
     e = Engine(s, Slow(), SilentTTS())
-    t = e.start(a["id"], "안녕")
-    await asyncio.sleep(0.01)
-    e.cancel(a["id"], t["id"])
-    await asyncio.sleep(0.03)
-    v = e.snapshot(a["id"], t["id"])
-    assert v["status"] == "cancelled" and v["segments"] == []
-    assert s.history(a["id"]) == []
-    await e.close()
-    s.close()
+    task = None
+    try:
+        t = e.start(a["id"], "안녕")
+        task = e.turns[t["id"]].task
+        await asyncio.wait_for(started.wait(), 2)
+        e.cancel(a["id"], t["id"])
+        # A discarded late reply must not fill the abandoned producer queue
+        # and leave inference locked until a second cancellation.
+        done, _ = await asyncio.wait({task}, timeout=2)
+        assert task in done
+        assert not e.inference.locked()
+        v = e.snapshot(a["id"], t["id"])
+        assert v["status"] == "cancelled" and v["segments"] == []
+        assert s.history(a["id"]) == []
+        next_turn = e.start(a["id"], "다시 질문")
+        assert (await settled(e, a["id"], next_turn["id"]))["status"] == "completed"
+    finally:
+        # Force cleanup on regression so CI fails rather than hanging for hours.
+        if task is not None and not task.done():
+            task.cancel()
+        await e.close()
+        s.close()
 
 
 async def test_new_turn_replaces_old_and_cross_session_lookup_denied(tmp_path):
@@ -210,3 +228,57 @@ async def test_pruned_session_current_can_start_again(tmp_path):
     assert (await settled(e, a["id"], t["id"]))["status"] == "completed"
     await e.close()
     s.close()
+
+
+@pytest.mark.parametrize("shutdown", [False, True])
+async def test_repeated_turn_cancel_does_not_interrupt_provider_cleanup(tmp_path, shutdown):
+    started = asyncio.Event()
+    cleanup_started = asyncio.Event()
+    release_cleanup = asyncio.Event()
+    cleanup_finished = asyncio.Event()
+
+    class Streaming:
+        async def stream_segments(self, messages):
+            if started.is_set():
+                yield {"text": "새 답변"}
+                return
+            started.set()
+            try:
+                await asyncio.Event().wait()
+                yield {"text": "취소된 답변"}
+            finally:
+                cleanup_started.set()
+                await release_cleanup.wait()
+                cleanup_finished.set()
+
+    store = Store(tmp_path / "db")
+    sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+    engine = Engine(store, Streaming(), SilentTTS())
+    close_task = None
+    try:
+        turn = engine.start(sid, "첫 질문")
+        task = engine.turns[turn["id"]].task
+        await asyncio.wait_for(started.wait(), 2)
+        engine.cancel(sid, turn["id"])
+        await asyncio.wait_for(cleanup_started.wait(), 2)
+        engine.cancel(sid, turn["id"])
+        if shutdown:
+            close_task = asyncio.create_task(engine.close())
+        await asyncio.sleep(0)
+        assert task.cancelling() == 1
+        assert engine.inference.locked()
+        release_cleanup.set()
+        await asyncio.wait_for(task, 2)
+        assert cleanup_finished.is_set()
+        assert not engine.inference.locked()
+        assert store.history(sid) == []
+        assert engine.snapshot(sid, turn["id"])["segments"] == []
+        if not shutdown:
+            next_turn = engine.start(sid, "다시 질문")
+            assert (await settled(engine, sid, next_turn["id"]))["status"] == "completed"
+    finally:
+        release_cleanup.set()
+        if close_task is not None:
+            await close_task
+        await engine.close()
+        store.close()

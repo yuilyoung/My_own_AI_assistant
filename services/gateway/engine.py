@@ -115,15 +115,21 @@ class Engine:
             try:
                 async with aclosing(self._reply_segments(prompt)) as stream:
                     async for segment in stream:
+                        # A provider may swallow cancellation and return a late reply.
+                        # The consumer has exited; never wait on its abandoned queue.
+                        if closing:
+                            return
                         await queue.put(segment)
             except asyncio.CancelledError as exc:
                 if closing:
                     raise
                 await queue.put(exc)
             except Exception as exc:
-                await queue.put(exc)
+                if not closing:
+                    await queue.put(exc)
             else:
-                await queue.put(None)
+                if not closing:
+                    await queue.put(None)
 
         producer = asyncio.create_task(produce())
         try:
@@ -211,7 +217,8 @@ class Engine:
         self.snapshot(sid, tid)
         t = self.turns[tid]
         t.status = "cancelled"
-        if t.task and not t.task.done():
+        # Repeated DELETEs must not interrupt the first cancellation's provider cleanup.
+        if t.task and not t.task.done() and not t.task.cancelling():
             t.task.cancel()
         t.segments.clear()
         for aid, (owner, turn, _, _) in list(self.audio.items()):
@@ -230,7 +237,8 @@ class Engine:
     async def close(self):
         tasks = list(self.tasks)
         for task in tasks:
-            task.cancel()
+            if not task.cancelling():
+                task.cancel()
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
         self.audio.clear()
