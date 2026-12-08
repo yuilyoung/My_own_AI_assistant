@@ -115,15 +115,21 @@ class Engine:
             try:
                 async with aclosing(self._reply_segments(prompt)) as stream:
                     async for segment in stream:
+                        # A provider may swallow cancellation and return a late reply.
+                        # The consumer has exited; never wait on its abandoned queue.
+                        if closing:
+                            return
                         await queue.put(segment)
             except asyncio.CancelledError as exc:
                 if closing:
                     raise
                 await queue.put(exc)
             except Exception as exc:
-                await queue.put(exc)
+                if not closing:
+                    await queue.put(exc)
             else:
-                await queue.put(None)
+                if not closing:
+                    await queue.put(None)
 
         producer = asyncio.create_task(produce())
         try:
