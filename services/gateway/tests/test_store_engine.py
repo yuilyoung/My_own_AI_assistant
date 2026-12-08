@@ -75,10 +75,15 @@ async def test_turn_uses_selected_cast_speaking_style(tmp_path):
 
 
 async def test_late_provider_cannot_revive_cancelled_turn(tmp_path):
+    started = asyncio.Event()
+
     class Slow:
         async def reply(self, messages):
+            if started.is_set():
+                return Reply.model_validate({"segments": [{"text": "새 답변"}]})
+            started.set()
             try:
-                await asyncio.sleep(1)
+                await asyncio.sleep(10)
             except asyncio.CancelledError:
                 pass  # simulates a non-cancellable provider
             return Reply.model_validate({"segments": [{"text": "늦게 온 답변"}]})
@@ -86,15 +91,28 @@ async def test_late_provider_cannot_revive_cancelled_turn(tmp_path):
     s = Store(tmp_path / "db")
     a = s.create_session(SessionCreate(mode="assistant"))
     e = Engine(s, Slow(), SilentTTS())
-    t = e.start(a["id"], "안녕")
-    await asyncio.sleep(0.01)
-    e.cancel(a["id"], t["id"])
-    await asyncio.sleep(0.03)
-    v = e.snapshot(a["id"], t["id"])
-    assert v["status"] == "cancelled" and v["segments"] == []
-    assert s.history(a["id"]) == []
-    await e.close()
-    s.close()
+    task = None
+    try:
+        t = e.start(a["id"], "안녕")
+        task = e.turns[t["id"]].task
+        await asyncio.wait_for(started.wait(), 2)
+        e.cancel(a["id"], t["id"])
+        # A discarded late reply must not fill the abandoned producer queue
+        # and leave inference locked until a second cancellation.
+        done, _ = await asyncio.wait({task}, timeout=2)
+        assert task in done
+        assert not e.inference.locked()
+        v = e.snapshot(a["id"], t["id"])
+        assert v["status"] == "cancelled" and v["segments"] == []
+        assert s.history(a["id"]) == []
+        next_turn = e.start(a["id"], "다시 질문")
+        assert (await settled(e, a["id"], next_turn["id"]))["status"] == "completed"
+    finally:
+        # Force cleanup on regression so CI fails rather than hanging for hours.
+        if task is not None and not task.done():
+            task.cancel()
+        await e.close()
+        s.close()
 
 
 async def test_new_turn_replaces_old_and_cross_session_lookup_denied(tmp_path):
