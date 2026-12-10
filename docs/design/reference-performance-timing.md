@@ -13,8 +13,10 @@
 
 비교 영상은 원래 앱 사진의 얼굴과 옷깃을 같은 영역에서 잘라 좌우에 놓은 것이다. 하나·서린·지후는 대기, 이솔·도윤·현우는 대화를 보여준다. 한 인물당 처음 185프레임을 원속도로 재생한다. [여섯 인물의 수정 전후 영상](reference-timing.mp4)
 
-실제 배포용 MP4에서 중립 프레임을 기준으로 눈가와 상의의 기울기를 따로 추적했다. 두 기울기 차이의 최댓값은 여섯 대기 영상에서 수정 전 0.25–0.91°에서 수정 후 6.34–7.42°로 바뀌었다. 대화 영상에서는 2.80–4.02°에서 6.33–7.41°로 바뀌었다. 이 값은 화면에서 측정한 회전각이다. [영상별 측정값과 재생 검증 기록](https://github.com/yuilyoung/My_own_AI_assistant/tree/63fcfe460f76432285240f30f33b3abbd45f7769/verification/reference-timing)
+실제 배포용 MP4에서 중립 프레임을 기준으로 눈가와 상의의 기울기를 따로 추적했다. 두 기울기 차이의 최댓값은 여섯 대기 영상에서 수정 전 0.25–0.91°에서 수정 후 6.34–7.42°로 바뀌었다. 대화 영상에서는 2.80–4.02°에서 6.33–7.41°로 바뀌었다. 이 값은 화면에서 측정한 회전각이다. [영상별 측정값과 재생 검증 기록](https://github.com/yuilyoung/My_own_AI_assistant/tree/6bfbc2e617eedaaf0573cd8ca35b0d5fd4577133/verification/reference-timing)
 
 아래는 Chromium에서 2D 하나·이솔·서린에게 갸웃하기를 실행한 뒤 같은 프레임의 얼굴과 어깨를 확대한 화면이다. 열은 동작 시작 후의 시간을 나타낸다.
 
 ![하나·이솔·서린의 2D 갸웃하기 수정 전후 비교](reference-tilt-2d.webp)
+
+하나가 뉴스를 읽으며 갸웃하는 경우, 첫 구절에서 고개가 기운 뒤 어깨가 그 반대 방향으로 작게 따라오도록 했다. 브라우저에서 데스크톱과 모바일 각 6회 테스트했을 때, 어깨가 자기 회전폭의 절반에 이른 시점은 고개보다 217–400ms 늦었다. [발화별 측정 기록](https://github.com/yuilyoung/My_own_AI_assistant/blob/6bfbc2e617eedaaf0573cd8ca35b0d5fd4577133/verification/reference-timing/spoken-tilt.json)
