@@ -1,8 +1,9 @@
 import { castMedia } from "./cast-video";
+import { nextCastFrame } from "./cast-frame-clock";
 import indices from "./cast-returns.json";
 import type { MotionCue } from "./avatar-motion";
 
-type Index = { match: number[]; stop: number[] };
+type Index = { fps: number; match: number[]; stop: number[] };
 const byUrl = new Map<string, Index>();
 for (const [actor, motions] of Object.entries(indices)) {
   const film = castMedia[actor as keyof typeof castMedia]?.film;
@@ -18,10 +19,12 @@ export type GestureReturn = {
   video: HTMLVideoElement;
   start: number;
   end: number;
+  fps: number;
 };
 export function matchReturn(
   video: HTMLVideoElement,
   url: string,
+  presentedTime?: number,
 ): GestureReturn | undefined {
   const index = byUrl.get(url);
   if (
@@ -32,19 +35,22 @@ export function matchReturn(
     return;
   const frame = Math.min(
     index.match.length - 1,
-    Math.round(video.currentTime * 30),
+    presentedTime === undefined || video.seeking
+      ? Math.floor(video.currentTime * index.fps + 0.0001)
+      : Math.round(presentedTime * index.fps),
   );
   const target = index.match[frame];
   if (target === undefined || target < 0) return;
-  const start = target / 30,
-    end = index.stop[frame] / 30;
+  const start = target / index.fps,
+    end = index.stop[frame] / index.fps;
   // A return must never hold the user hostage to a second network request.
-  for (let i = 0; i < video.buffered.length; i++) {
+  const buffered = video.buffered;
+  for (let i = 0; i < buffered.length; i++) {
     if (
-      video.buffered.start(i) <= start + 0.001 &&
-      video.buffered.end(i) >= end - 0.001
+      buffered.start(i) <= start + 0.001 &&
+      buffered.end(i) >= end + 1 / index.fps - 0.001
     )
-      return { video, start, end };
+      return { video, start, end, fps: index.fps };
   }
 }
 
@@ -61,19 +67,22 @@ export function playGestureReturn(
   surface: HTMLSpanElement,
   complete: () => void,
 ) {
-  const { video, start, end } = take;
+  const { video, start, end, fps } = take;
+  const halfFrame = 0.5 / fps;
+  const length = end - start;
+  // For brief codas play at the filmed speed. Longer codas ease up and
+  // settle back down near neutral, within the interaction latency budget.
+  const cruise = Math.min(1.95, Math.max(1, length / 0.39));
   const still = surface.querySelector("canvas");
   let active = true;
   let painted = false;
-  let frame = 0;
+  let cancelFrame = () => {};
   let timer = 0;
-  const native = typeof video.requestVideoFrameCallback === "function";
   const cancel = () => {
     if (!active) return;
     active = false;
     clearTimeout(timer);
-    if (native) video.cancelVideoFrameCallback(frame);
-    else cancelAnimationFrame(frame);
+    cancelFrame();
     video.removeEventListener("error", finish);
     video.removeEventListener("ended", finish);
     // Retain the currently displayed return pose during a slow incoming decode.
@@ -101,22 +110,23 @@ export function playGestureReturn(
   }
   const present = (time: number) => {
     if (!active) return;
-    if (time >= start - 1 / 30 && !video.seeking) {
+    if (
+      time >= start - halfFrame &&
+      !video.seeking &&
+      video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+    ) {
       painted = true;
       still?.remove();
-      if (time >= end - 1 / 30) {
+      const edge = Math.min(time - start, end - time);
+      const t = Math.min(1, Math.max(0, edge / 0.055));
+      const rate = 1 + (cruise - 1) * t * t * (3 - 2 * t);
+      if (Math.abs(rate - video.playbackRate) > 0.01) video.playbackRate = rate;
+      if (time >= end - halfFrame) {
         finish();
         return;
       }
     }
-    schedule();
-  };
-  const schedule = () => {
-    if (native)
-      frame = video.requestVideoFrameCallback((_now, info) =>
-        present(info.mediaTime),
-      );
-    else frame = requestAnimationFrame(() => present(video.currentTime));
+    cancelFrame = nextCastFrame(video, present);
   };
   video.removeAttribute("aria-label");
   video.setAttribute("aria-hidden", "true");
@@ -126,10 +136,12 @@ export function playGestureReturn(
   surface.prepend(video);
   video.addEventListener("error", finish);
   video.addEventListener("ended", finish);
-  video.currentTime = start;
-  video.playbackRate = Math.min(2.5, Math.max(1, (end - start) / 0.305));
-  timer = window.setTimeout(finish, 355);
-  schedule();
+  // The best return is often the current frame. A redundant seek discards
+  // the decoded queue and can flash the previous keyframe on a slow decoder.
+  if (Math.abs(video.currentTime - start) > 1 / fps) video.currentTime = start;
+  video.playbackRate = 1;
+  timer = window.setTimeout(finish, 475);
+  cancelFrame = nextCastFrame(video, present);
   void video.play().catch(finish);
   return cancel;
 }

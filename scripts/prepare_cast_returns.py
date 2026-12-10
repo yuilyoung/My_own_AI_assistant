@@ -14,8 +14,8 @@ import numpy as np
 WEB = Path(__file__).resolve().parents[1] / "apps/web/src"
 ACTORS = ("hana", "isol", "seorin", "doyun", "jihu", "hyeonu")
 ACTIONS = ("bow", "wave", "point", "tilt", "nod")
-# Leave time for the seek and startup of the incoming audio within a half-second cut.
-MAX_RETURN_FRAMES = 22
+# Keep the same wall-clock budget regardless of the shot’s native frame rate.
+MAX_RETURN_SECONDS = 22 / 30
 
 
 def analyze(path):
@@ -25,8 +25,9 @@ def analyze(path):
     frames = []
     try:
         fps = capture.get(cv2.CAP_PROP_FPS)
-        if abs(fps - 30) > 0.01:
-            raise ValueError(f"{path}: expected a 30fps action")
+        if not np.isfinite(fps) or fps <= 0:
+            raise ValueError(f"{path}: missing frame rate")
+        max_return = max(1, round(fps * MAX_RETURN_SECONDS))
         while True:
             ok, image = capture.read()
             if not ok:
@@ -52,10 +53,16 @@ def analyze(path):
     # every return to finish at one absolute frame can exclude the deepest bow.
     terminal = np.zeros(end, dtype=int)
     for start in range(peak, end):
-        window = neutral[start + 1 : min(start + MAX_RETURN_FRAMES, end) + 1]
+        window = neutral[start + 1 : min(start + max_return, end) + 1]
         best = float(window.min())
         # Avoid holding a near-identical pose to save a tiny amount of noise.
         terminal[start] = start + 1 + int(np.flatnonzero(window <= best + 0.25)[0])
+    # Use a short, time-based displacement vector: two similar silhouettes can
+    # have completely different directions of travel (especially on a wave).
+    stride = max(1, round(fps * 0.05))
+    indices = np.arange(len(values))
+    incoming = values - values[np.maximum(0, indices - stride)]
+    outgoing = values[np.minimum(len(values) - 1, indices + stride)] - values
     match = []
     stop = []
     for i, pose in enumerate(values):
@@ -70,13 +77,16 @@ def analyze(path):
                 remaining <= min(18, neutral[i] * 0.50)
             )
             if np.any(allowed):
-                # Minimize both visible cuts, then prefer the shorter equivalent take.
-                cost = jump + 0.7 * remaining + 0.018 * (exits - starts)
+                direction = np.abs(outgoing[starts] - incoming[i]).mean(axis=1)
+                # Keep moving forward through contiguous footage when pose and
+                # speed agree. Penalize an abrupt turn and a non-neutral exit.
+                cost = jump + 0.45 * direction + 1.2 * remaining + 0.6 * (exits - starts) / fps
                 candidate = int(np.argmin(np.where(allowed, cost, np.inf)))
                 chosen, until = int(starts[candidate]), int(exits[candidate])
         match.append(chosen)
         stop.append(until)
     return {
+        "fps": fps,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "end": end,
         "match": match,

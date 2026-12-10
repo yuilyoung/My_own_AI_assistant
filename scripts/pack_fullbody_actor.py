@@ -1,4 +1,4 @@
-"""Package a Blender body and its 30 Hz skeletal actions as one self-contained GLB."""
+"""Package a Blender body and its 60 Hz skeletal actions as one self-contained GLB."""
 
 import argparse
 import hashlib
@@ -23,7 +23,7 @@ def read_glb(path):
     return document, payload
 
 
-BOW_REVISION = 2
+BOW_REVISION = 3
 
 
 def bow_signature(body, binary):

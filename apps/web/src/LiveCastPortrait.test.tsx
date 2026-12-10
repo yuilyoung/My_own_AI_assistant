@@ -8,7 +8,10 @@ import { LiveCastPortrait } from "./LiveCastPortrait";
 vi.mock("./cast-video", () => ({
   castMedia: {
     isol: {
-      film: { idle: "/isol/idle.mp4", motions: { nod: "/isol/nod.mp4" } },
+      film: {
+        idle: "/isol/idle.mp4",
+        motions: { nod: "/isol/nod.mp4", tilt: "/isol/tilt.mp4" },
+      },
     },
     seorin: {},
   },
@@ -49,6 +52,13 @@ it("drives only the selected person's registered mouth from reply energy", () =>
       tick(performance.now() + frame * 17);
   });
   expect(mouth().getAttribute("viewBox")).not.toBe(neutral);
+  view.rerender(<LiveCastPortrait {...props} level={0} />);
+  expect(mouth().getAttribute("viewBox")).not.toBe(neutral);
+  act(() => {
+    for (let frame = 1; frame <= 35; frame++)
+      tick(performance.now() + frame * 17);
+  });
+  expect(mouth().getAttribute("viewBox")).toBe(neutral);
   view.rerender(<LiveCastPortrait {...props} level={Number.NaN} />);
   expect(mouth().getAttribute("viewBox")).toBe(neutral);
   view.rerender(<LiveCastPortrait {...props} actor="seorin" name="서린" />);
@@ -89,7 +99,13 @@ it("anchors the live mouth to the presented frame, finishes a nod and recovers f
     act(() => next?.(500, { mediaTime: 0.5 } as VideoFrameCallbackMetadata));
     expect(
       container.querySelector(".live-cast-anchor")?.getAttribute("transform"),
-    ).toBe("matrix(" + tracking.isol.nod.frames[15].join(" ") + ")");
+    ).toBe(
+      "matrix(" +
+        tracking.isol.nod.frames[Math.round(0.5 * tracking.isol.nod.fps)].join(
+          " ",
+        ) +
+        ")",
+    );
     fireEvent.ended(v);
     expect(v.hasAttribute("src")).toBe(false);
     const idle = container.querySelector("video")!;
@@ -112,4 +128,28 @@ it("anchors the live mouth to the presented frame, finishes a nod and recovers f
       "cancelVideoFrameCallback",
     );
   }
+});
+
+it("keeps the head and mouth moving through cue updates and starts the next gesture at neutral", () => {
+  const props = {
+    actor: "isol" as const,
+    name: "이솔",
+    level: 0.7,
+    brightness: 0.4,
+  };
+  const view = render(<LiveCastPortrait {...props} gesture="nod" />);
+  const player = () => view.container.querySelector("video")!;
+  const first = player();
+  const mouth = view.container.querySelector(".live-cast-mouth");
+  expect(first.dataset.liveTrack).toBe("nod");
+  view.rerender(<LiveCastPortrait {...props} gesture="tilt" />);
+  expect(player()).toBe(first);
+  expect(view.container.querySelector(".live-cast-mouth")).toBe(mouth);
+  fireEvent.ended(first);
+  expect(player().dataset.liveTrack).toBe("tilt");
+  fireEvent.ended(player());
+  const idle = player();
+  expect(idle.dataset.liveTrack).toBe("idle");
+  view.rerender(<LiveCastPortrait {...props} gesture="point" />);
+  expect(player()).toBe(idle);
 });
