@@ -1,0 +1,623 @@
+{
+  "hana": {
+    "old": {
+      "frame": 63,
+      "texture": {
+        "crown": {
+          "accepted": 6,
+          "delta_xy": [
+            0.38,
+            34.08
+          ]
+        },
+        "eye": {
+          "accepted": 9,
+          "delta_xy": [
+            0.5,
+            42.79
+          ]
+        },
+        "chin": {
+          "accepted": 9,
+          "delta_xy": [
+            0.56,
+            28.69
+          ]
+        }
+      },
+      "joints": {
+        "leftShoulder": [
+          0.65,
+          21.51
+        ],
+        "relaxed": [
+          0.65,
+          21.51
+        ],
+        "hip": [
+          0.65,
+          1.45
+        ]
+      },
+      "timing": {
+        "head": {
+          "half_down": 23,
+          "peak": 55,
+          "half_up": 93
+        },
+        "torso": {
+          "half_down": 27,
+          "peak": 56,
+          "half_up": 87
+        }
+      }
+    },
+    "new": {
+      "frame": 63,
+      "texture": {
+        "crown": {
+          "accepted": 5,
+          "delta_xy": [
+            -32.36,
+            26.44
+          ]
+        },
+        "eye": {
+          "accepted": 9,
+          "delta_xy": [
+            -24.37,
+            40.27
+          ]
+        },
+        "chin": {
+          "accepted": 7,
+          "delta_xy": [
+            -21.14,
+            26.61
+          ]
+        }
+      },
+      "joints": {
+        "leftShoulder": [
+          -17.35,
+          19.29
+        ],
+        "relaxed": [
+          -17.4,
+          15.24
+        ],
+        "hip": [
+          1.24,
+          1.25
+        ]
+      },
+      "timing": {
+        "head": {
+          "half_down": 21,
+          "peak": 51,
+          "half_up": 93
+        },
+        "torso": {
+          "half_down": 27,
+          "peak": 48,
+          "half_up": 85
+        }
+      },
+      "max_clavicle_attachment_error": 0.0,
+      "max_skull_axis_length_error": 9.1e-05,
+      "point_held_frames": [
+        34,
+        98
+      ],
+      "point_held_seconds": 1.067,
+      "wrist_delta_over_held_second": [
+        1.75,
+        0.24
+      ],
+      "gesture_seams": {
+        "greeting": {
+          "9": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "15": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "23": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "40": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "54": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "91": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          }
+        },
+        "point": {
+          "13": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "30": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "36": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "42": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "56": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "72": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "96": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "103": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          }
+        }
+      }
+    }
+  },
+  "isol": {
+    "old": {
+      "frame": 63,
+      "texture": {
+        "crown": {
+          "accepted": 9,
+          "delta_xy": [
+            -1.23,
+            46.68
+          ]
+        },
+        "eye": {
+          "accepted": 5,
+          "delta_xy": [
+            -1.08,
+            59.69
+          ]
+        },
+        "chin": {
+          "accepted": 9,
+          "delta_xy": [
+            1.89,
+            42.56
+          ]
+        }
+      },
+      "joints": {
+        "leftShoulder": [
+          -0.85,
+          31.5
+        ],
+        "relaxed": [
+          -0.85,
+          31.5
+        ],
+        "hip": [
+          -0.85,
+          1.45
+        ]
+      },
+      "timing": {
+        "head": {
+          "half_down": 29,
+          "peak": 67,
+          "half_up": 121
+        },
+        "torso": {
+          "half_down": 34,
+          "peak": 72,
+          "half_up": 112
+        }
+      }
+    },
+    "new": {
+      "frame": 63,
+      "texture": {
+        "crown": {
+          "accepted": 9,
+          "delta_xy": [
+            34.79,
+            36.65
+          ]
+        },
+        "eye": {
+          "accepted": 9,
+          "delta_xy": [
+            27.91,
+            51.75
+          ]
+        },
+        "chin": {
+          "accepted": 9,
+          "delta_xy": [
+            29.79,
+            41.6
+          ]
+        }
+      },
+      "joints": {
+        "leftShoulder": [
+          20.72,
+          26.3
+        ],
+        "relaxed": [
+          20.66,
+          30.01
+        ],
+        "hip": [
+          -1.08,
+          1.25
+        ]
+      },
+      "timing": {
+        "head": {
+          "half_down": 26,
+          "peak": 65,
+          "half_up": 120
+        },
+        "torso": {
+          "half_down": 34,
+          "peak": 61,
+          "half_up": 110
+        }
+      },
+      "max_clavicle_attachment_error": 0.001,
+      "max_skull_axis_length_error": 0.000102,
+      "point_held_frames": [
+        43,
+        127
+      ],
+      "point_held_seconds": 1.4,
+      "wrist_delta_over_held_second": [
+        0.56,
+        0.39
+      ],
+      "gesture_seams": {
+        "greeting": {
+          "9": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "15": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "23": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "40": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "54": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "91": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          }
+        },
+        "point": {
+          "13": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "30": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "36": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "42": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "56": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "72": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "96": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "103": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          }
+        }
+      }
+    }
+  },
+  "seorin": {
+    "old": {
+      "frame": 63,
+      "texture": {
+        "crown": {
+          "accepted": 9,
+          "delta_xy": [
+            0.55,
+            26.99
+          ]
+        },
+        "eye": {
+          "accepted": 9,
+          "delta_xy": [
+            -0.26,
+            33.94
+          ]
+        },
+        "chin": {
+          "accepted": 9,
+          "delta_xy": [
+            0.35,
+            23.5
+          ]
+        }
+      },
+      "joints": {
+        "leftShoulder": [
+          0.65,
+          17.55
+        ],
+        "relaxed": [
+          0.65,
+          17.55
+        ],
+        "hip": [
+          0.65,
+          1.45
+        ]
+      },
+      "timing": {
+        "head": {
+          "half_down": 26,
+          "peak": 62,
+          "half_up": 108
+        },
+        "torso": {
+          "half_down": 31,
+          "peak": 65,
+          "half_up": 100
+        }
+      }
+    },
+    "new": {
+      "frame": 63,
+      "texture": {
+        "crown": {
+          "accepted": 9,
+          "delta_xy": [
+            -21.48,
+            21.82
+          ]
+        },
+        "eye": {
+          "accepted": 9,
+          "delta_xy": [
+            -16.64,
+            32.38
+          ]
+        },
+        "chin": {
+          "accepted": 9,
+          "delta_xy": [
+            -15.56,
+            22.51
+          ]
+        }
+      },
+      "joints": {
+        "leftShoulder": [
+          -11.59,
+          16.56
+        ],
+        "relaxed": [
+          -11.63,
+          13.6
+        ],
+        "hip": [
+          1.13,
+          1.25
+        ]
+      },
+      "timing": {
+        "head": {
+          "half_down": 24,
+          "peak": 59,
+          "half_up": 107
+        },
+        "torso": {
+          "half_down": 31,
+          "peak": 55,
+          "half_up": 99
+        }
+      },
+      "max_clavicle_attachment_error": 0.0,
+      "max_skull_axis_length_error": 9.6e-05,
+      "point_held_frames": [
+        39,
+        113
+      ],
+      "point_held_seconds": 1.233,
+      "wrist_delta_over_held_second": [
+        0.79,
+        0.43
+      ],
+      "gesture_seams": {
+        "greeting": {
+          "9": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "15": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "23": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "40": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "54": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "91": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          }
+        },
+        "point": {
+          "13": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "30": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "36": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "42": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "56": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "72": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "96": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          },
+          "103": {
+            "neck": 0,
+            "shoulder": 0,
+            "elbow": 0,
+            "wrist": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "isol": {
+    "framesAt60Hz": [
+      12,
+      72,
+      150,
+      180,
+      225
+    ],
+    "renderedAngles": [
+      {
+        "head": 15.8914,
+        "body": 3.6892
+      },
+      {
+        "head": 0,
+        "body": 0
+      },
+      {
+        "head": 41.174,
+        "body": 31.5415
+      },
+      {
+        "head": 0.0007,
+        "body": 0.0001
+      },
+      {
+        "head": 0,
+        "body": 0
+      }
+    ]
+  },
+  "hana": {
+    "framesAt60Hz": [
+      12,
+      72,
+      150,
+      180,
+      225
+    ],
+    "renderedAngles": [
+      {
+        "head": 9.1742,
+        "body": 1.6423
+      },
+      {
+        "head": 35.6591,
+        "body": 24.65
+      },
+      {
+        "head": 0,
+        "body": 0
+      },
+      {
+        "head": 0,
+        "body": 0
+      },
+      {
+        "head": 0,
+        "body": 0
+      }
+    ]
+  },
+  "seorin": {
+    "framesAt60Hz": [
+      12,
+      72,
+      150,
+      180,
+      225
+    ],
+    "renderedAngles": [
+      {
+        "head": 7.7348,
+        "body": 1.0242
+      },
+      {
+        "head": 40.1849,
+        "body": 30.1849
+      },
+      {
+        "head": 0,
+        "body": 0
+      },
+      {
+        "head": 0,
+        "body": 0
+      },
+      {
+        "head": 0,
+        "body": 0
+      }
+    ]
+  }
+}

@@ -80,11 +80,16 @@ with (
               image.drawImage(src,0,0,192,320);
               shots.push({ms:frames.at(-1).ms,png:photo.toDataURL("image/png")});
             }
-            pixels=now;if(performance.now()-start<850)requestAnimationFrame(record);else window.cutDone=true;};
+            pixels=now;
+            if(shots.length === targets.length && mode==='speech' && video.currentTime>=0.12)
+              node.dataset.cutObserved='true';
+            else requestAnimationFrame(record);};
           document.querySelector('#studio-preview .studio-samples button:nth-child(2)').addEventListener('click',()=>{start=performance.now();record();},{capture:true,once:true});window.cutFrames=frames;
         }""")
         page.get_by_role("button", name="자기소개 듣기", exact=True).click()
-        page.wait_for_timeout(1000)
+        page.locator('#studio-preview .cast-video-stage[data-cut-observed="true"]').wait_for(
+            state="attached", timeout=5000
+        )
         frames = page.evaluate("window.cutFrames")
         screenshots = page.evaluate("window.returnShots")
         timings = []

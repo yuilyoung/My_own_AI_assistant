@@ -1,0 +1,114 @@
+[
+  {
+    "file": "m06.json",
+    "sourceFps": 30,
+    "sampleHz": 60,
+    "duration": 4.53,
+    "curves": 63,
+    "rows": [
+      {
+        "channel": "ParamAngleY",
+        "min": -12.99998134415659,
+        "minTime": 1.233,
+        "max": 5,
+        "maxTime": 1.8,
+        "at3_433": 0,
+        "at3_500": 0
+      },
+      {
+        "channel": "ParamBodyAngleY",
+        "min": 0,
+        "minTime": 0,
+        "max": 0,
+        "maxTime": 0,
+        "at3_433": 0,
+        "at3_500": 0
+      },
+      {
+        "channel": "ParamArmRB",
+        "min": 2.3,
+        "minTime": 0.4,
+        "max": 3.899999798857033,
+        "maxTime": 1.667,
+        "at3_433": 2.909,
+        "at3_500": 2.93
+      },
+      {
+        "channel": "ParamHandAngleR",
+        "min": -1,
+        "minTime": 1.883,
+        "max": 0.8,
+        "maxTime": 0.5,
+        "at3_433": -0.668,
+        "at3_500": -0.741
+      }
+    ]
+  },
+  {
+    "file": "m26.json",
+    "sourceFps": 30,
+    "sampleHz": 60,
+    "duration": 4.97,
+    "curves": 63,
+    "rows": [
+      {
+        "channel": "ParamAngleY",
+        "min": -22,
+        "minTime": 3.5,
+        "max": 11.999948058176432,
+        "maxTime": 3.967,
+        "at3_433": -20.213,
+        "at3_500": -22
+      },
+      {
+        "channel": "ParamBodyAngleY",
+        "min": -6.999975556788909,
+        "minTime": 3.433,
+        "max": 9,
+        "maxTime": 3.9,
+        "at3_433": -7,
+        "at3_500": -6.106
+      },
+      {
+        "channel": "ParamArmRB",
+        "min": 0,
+        "minTime": 0,
+        "max": 0,
+        "maxTime": 0,
+        "at3_433": 0,
+        "at3_500": 0
+      },
+      {
+        "channel": "ParamHandAngleR",
+        "min": -0.7999998746129019,
+        "minTime": 3.433,
+        "max": 0.9999903316462203,
+        "maxTime": 1.133,
+        "at3_433": -0.8,
+        "at3_500": -0.794
+      }
+    ],
+    "native": {
+      "from": 1,
+      "to": 4.5,
+      "hz": 60,
+      "frames": 211,
+      "checkedValues": 422,
+      "endpoints": {
+        "bowHead": [
+          0,
+          0
+        ],
+        "hipHinge": [
+          0,
+          0
+        ]
+      },
+      "peaks": {
+        "bowHead": 150,
+        "hipHinge": 146
+      },
+      "maxError": 4.952818555281624e-7
+    }
+  }
+]
