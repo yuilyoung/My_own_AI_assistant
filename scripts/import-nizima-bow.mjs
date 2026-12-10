@@ -97,7 +97,9 @@ export function importBow(
     );
     if (!frames.some((v) => v > 0))
       throw Error(`${id}의 숙임 부호·구간을 확인하세요.`);
-    if (frames.at(-1) > 0.025)
+    // A rise past the starting angle also leaves neutral, even though the
+    // downward-only painted curve clips that direction to zero.
+    if (Math.abs((sample(to) - rest) / excursion) > 0.025)
       throw Error(`${id}이 중립으로 돌아온 구간까지 선택하세요.`);
     frames[last] = 0;
     return frames;

@@ -74,7 +74,8 @@ describe("native bow authoring from explicitly calibrated motion3 curves", () =>
     expect(importBow(curves, axes).bowHead[30]).toBeCloseTo(0.5, 6);
     curves.Meta.AreBeziersRestricted = true;
     expect(importBow(curves, axes).bowHead[12]).toBeCloseTo(0.104, 6);
-    const cropped = importBow(curves, { ...axes, from: 0.1, to: 1.1 });
+    // The rising head passes the trimmed starting angle just before 1.1 s.
+    const cropped = importBow(curves, { ...axes, from: 0.1, to: 1.0972 });
     expect(cropped.bowHead[0]).toBe(0);
     expect(cropped.bowHead[1]).toBeLessThan(0.02);
     expect(cropped.bowHead).toHaveLength(61);
@@ -93,4 +94,19 @@ describe("native bow authoring from explicitly calibrated motion3 curves", () =>
     expect(() => importBow(linear, { ...axes, to: 0.55 })).toThrow(/중립/);
     expect(() => importBow(linear, { ...axes, to: 2 })).toThrow(/구간/);
   });
+
+  it.each([
+    [0, 6, "HeadPitch"],
+    [1, -3, "TorsoPitch"],
+  ])(
+    "rejects a take that overshoots neutral on axis %i",
+    (index, endValue, axis) => {
+      const motion = globalThis.structuredClone(linear);
+      const keys = motion.Curves[index].Segments;
+      keys[keys.length - 1] = endValue;
+      expect(() => importBow(motion, axes)).toThrow(
+        new RegExp(axis + ".*중립"),
+      );
+    },
+  );
 });

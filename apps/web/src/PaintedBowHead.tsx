@@ -13,6 +13,14 @@ export const portraitViewMaps = {
   seorin: [seorinPitch, seorinYaw],
 };
 
+// Filter buffers are allocated per rendered pixel. Include the sway of the
+// longest loose hair layer, but leave the transparent lower stage out.
+const bounds = {
+  hana: { x: 84, y: -10, width: 198, height: 303 },
+  isol: { x: 89, y: -10, width: 184, height: 191 },
+  seorin: { x: 65, y: -10, width: 238, height: 127 },
+};
+
 const stage = { x: 0, y: 0, width: 360, height: 360 } as const;
 
 /** One continuous keyform for each view direction. The whorl, cheeks and jaw
@@ -32,10 +40,7 @@ export function PaintedBowHead({
       <defs>
         <filter
           id={id + "-face-turn"}
-          x="-64"
-          y="-64"
-          width="488"
-          height="520"
+          {...bounds[character]}
           filterUnits="userSpaceOnUse"
           primitiveUnits="userSpaceOnUse"
           colorInterpolationFilters="sRGB"

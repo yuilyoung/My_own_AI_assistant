@@ -32,7 +32,7 @@ node scripts/import-nizima-bow.mjs "$env:TEMP\bow-take01.motion3.json" --actor i
 - 결과는 `apps/web/src/recorded-bows/isol.json`에 저장된다. 기존 파일은 덮어쓰지 않는다. `--out-dir`로 임시 폴더에 후보를 여러 개 만들 수 있다. 사용할 파일만 해당 배우 파일명으로 넣고 `apps/web`에서 `npm run build`를 실행한다. 기본 아바타에서 배우를 선택해 **인사하기**를 누른다.
 - 네이티브 리그는 측정한 머리와 몸통 곡선을 배우별 두 관절의 각도에 적용한다. 시선과 무게 이동은 새 길이에 맞춘 기존 저작 곡선을 사용한다. 결과 파일에는 두 개의 정규화 곡선과 60Hz 표기만 들어간다. 배우 파일을 만들지 않은 원화에는 기본 인사가 재생된다.
 
-공식 Haru m26의 3.10–3.95초 구간을 이 경로로 불러와 공식 Cubism Web Framework와 52프레임씩 두 곡선을 대조했다. 정규화 값의 최대 절대 오차는 0.000000482 미만이었다. 가장 깊은 자세는 몸통이 20번, 머리가 24번 프레임에 도달했다. 이솔 파일만 넣은 임시 웹 소스에서 Playwright로 실제 `MotionAvatar` 세 명을 구동했다. 0.4초에 이솔 원화의 숙임 각도는 머리 41.34°, 몸통 32.18°였고 1.2초에는 둘 다 0°였다. 같은 시각에 기본 인사의 하나·서린 몸통은 각각 24.88°와 30.33°였다. 이 공식 샘플은 임시 검증에만 사용했다. [저작 변환기](../scripts/import-nizima-bow.mjs) · [회귀 시험](../apps/web/src/recorded-bow.test.mjs) · [Haru 원본 분석](design/isol-greeting-benchmark.md)
+공식 Haru m26에서 머리와 몸통이 0으로 시작해 0으로 돌아오는 1.00–4.50초를 적용했다. 짧게 끄덕인 다음 깊게 숙이는 이 구간을 공식 Cubism Web Framework와 211프레임씩 대조했다. 두 곡선 422개 값의 최대 정규화 오차는 0.000000496 미만이었다. 가장 깊은 자세는 몸통이 146번, 머리가 150번 프레임에 도달했다. 이솔 파일만 넣은 임시 빌드의 실제 첫 방문 화면에서 Playwright로 세 배우의 인사 버튼을 눌렀다. 2.50초에 이솔은 머리가 41.17°, 몸통이 31.54° 숙여졌고, 3.75초에는 두 각도가 0°였다. 하나·서린은 기본 인사를 마쳐 2.50초에 이미 0°였다. 이 공식 샘플은 임시 검증에만 사용했다. [저작 변환기](../scripts/import-nizima-bow.mjs) · [회귀 시험](../apps/web/src/recorded-bow.test.mjs) · [Haru 원본 분석](design/isol-greeting-benchmark.md)
 
 ## 전달할 파일
 
