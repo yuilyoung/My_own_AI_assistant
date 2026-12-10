@@ -69,13 +69,9 @@ export function playGestureReturn(
 ) {
   const { video, start, end, fps } = take;
   const halfFrame = 0.5 / fps;
-  const length = end - start;
-  // For brief codas play at the filmed speed. Longer codas ease up and
-  // settle back down near neutral, within the interaction latency budget.
-  const cruise = Math.min(1.95, Math.max(1, length / 0.39));
   const still = surface.querySelector("canvas");
   let active = true;
-  let painted = false;
+  let shownTime: number | undefined;
   let cancelFrame = () => {};
   let timer = 0;
   const cancel = () => {
@@ -86,7 +82,7 @@ export function playGestureReturn(
     video.removeEventListener("error", finish);
     video.removeEventListener("ended", finish);
     // Retain the currently displayed return pose during a slow incoming decode.
-    if (painted && video.videoWidth && surface.isConnected) {
+    if (shownTime !== undefined && video.videoWidth && surface.isConnected) {
       const image = document.createElement("canvas");
       image.width = video.videoWidth;
       image.height = video.videoHeight;
@@ -108,6 +104,12 @@ export function playGestureReturn(
     cancel();
     complete();
   }
+  // Both an initial seek and a stalled decoder must release the incoming shot.
+  // While the outgoing pose is advancing, let its photographed return finish.
+  const watchForStall = () => {
+    clearTimeout(timer);
+    timer = window.setTimeout(finish, 475);
+  };
   const present = (time: number) => {
     if (!active) return;
     if (
@@ -115,12 +117,11 @@ export function playGestureReturn(
       !video.seeking &&
       video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
     ) {
-      painted = true;
-      still?.remove();
-      const edge = Math.min(time - start, end - time);
-      const t = Math.min(1, Math.max(0, edge / 0.055));
-      const rate = 1 + (cruise - 1) * t * t * (3 - 2 * t);
-      if (Math.abs(rate - video.playbackRate) > 0.01) video.playbackRate = rate;
+      if (shownTime === undefined || time > shownTime) {
+        if (shownTime === undefined) still?.remove();
+        shownTime = time;
+        watchForStall();
+      }
       if (time >= end - halfFrame) {
         finish();
         return;
@@ -140,7 +141,7 @@ export function playGestureReturn(
   // the decoded queue and can flash the previous keyframe on a slow decoder.
   if (Math.abs(video.currentTime - start) > 1 / fps) video.currentTime = start;
   video.playbackRate = 1;
-  timer = window.setTimeout(finish, 475);
+  watchForStall();
   cancelFrame = nextCastFrame(video, present);
   void video.play().catch(finish);
   return cancel;

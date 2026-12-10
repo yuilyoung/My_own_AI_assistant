@@ -65,3 +65,40 @@ it("continues contiguous footage at native speed without seeking or dropping the
   vi.runAllTimers();
   expect(done).toHaveBeenCalledOnce();
 });
+
+it("preserves the speed and ending of a long return after a delayed seek", () => {
+  vi.useFakeTimers();
+  const video = document.createElement("video");
+  let present!: VideoFrameRequestCallback;
+  Object.defineProperties(video, {
+    readyState: { value: HTMLMediaElement.HAVE_CURRENT_DATA },
+    requestVideoFrameCallback: {
+      value: (callback: VideoFrameRequestCallback) => {
+        present = callback;
+        return 1;
+      },
+    },
+    cancelVideoFrameCallback: { value: vi.fn() },
+    play: { value: vi.fn().mockResolvedValue(undefined) },
+    pause: { value: vi.fn() },
+    load: { value: vi.fn() },
+  });
+  const done = vi.fn();
+  playGestureReturn(
+    { video, start: 1, end: 1.7, fps: 60 },
+    document.createElement("span"),
+    done,
+  );
+  vi.advanceTimersByTime(240);
+  for (let i = 0; i <= 42; i++) {
+    expect(done).not.toHaveBeenCalled();
+    present(performance.now(), {
+      mediaTime: 1 + i / 60,
+    } as VideoFrameCallbackMetadata);
+    expect(video.playbackRate).toBe(1);
+    vi.advanceTimersByTime(1000 / 60);
+    // Temporary decoding delays accumulate beyond the native 0.7s duration.
+    if (i === 12 || i === 31) vi.advanceTimersByTime(150);
+  }
+  expect(done).toHaveBeenCalledOnce();
+});
