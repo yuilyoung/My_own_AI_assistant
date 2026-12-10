@@ -63,6 +63,7 @@ export function CastVideoStage({
       else setIdleFailed(true);
     };
     let hold = () => {};
+    let presentedTime: number | undefined;
     let cancelReturn: (() => void) | undefined;
     const stopOnLeave = () => {
       cancelPending.current?.();
@@ -78,7 +79,15 @@ export function CastVideoStage({
     const start = () => {
       cancelPending.current = undefined;
       if (!active) return;
-      hold = retainCastFrame(video, surface.current);
+      hold = retainCastFrame(
+        video,
+        surface.current,
+        shot && !shot.spoken
+          ? (time) => {
+              presentedTime = time;
+            }
+          : undefined,
+      );
       void video.play().catch(failed);
     };
     const outgoing = retired.current;
@@ -108,7 +117,9 @@ export function CastVideoStage({
       hold();
       video.pause();
       const take =
-        shot && !shot.spoken ? matchReturn(video, source) : undefined;
+        shot && !shot.spoken
+          ? matchReturn(video, source, presentedTime)
+          : undefined;
       if (take) {
         // Only a sibling shot committed in this same turn may borrow the silent
         // element. Stop, actor changes and unmount release it before the next paint.

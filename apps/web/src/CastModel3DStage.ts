@@ -310,7 +310,7 @@ export function createCastStage(canvas: HTMLCanvasElement) {
         lastResolutionChange = time;
         resize();
       }
-      // Ignore isolated long frames and allow a little jitter on 30 Hz displays.
+      // Ignore isolated long frames and allow a little jitter around the target frame interval.
       if (frameMs > (1000 / gestureFrameRate) * 1.08) lateFrames++;
       if (samples >= 15) {
         if (
