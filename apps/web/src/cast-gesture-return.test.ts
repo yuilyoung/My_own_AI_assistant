@@ -31,13 +31,11 @@ it("matches the composited 60fps pose and requires its full return to be buffere
   expect(matchReturn(video, "/bow.mp4", 1 / 60)).toBeUndefined();
 });
 
-it("continues contiguous footage at native speed without seeking or dropping the last frame", () => {
+function player() {
   vi.useFakeTimers();
   const video = document.createElement("video");
   let present!: VideoFrameRequestCallback;
-  const seek = vi.fn();
   Object.defineProperties(video, {
-    currentTime: { get: () => 0.2, set: seek },
     readyState: { value: HTMLMediaElement.HAVE_CURRENT_DATA },
     requestVideoFrameCallback: {
       value: (callback: VideoFrameRequestCallback) => {
@@ -50,39 +48,33 @@ it("continues contiguous footage at native speed without seeking or dropping the
     pause: { value: vi.fn() },
     load: { value: vi.fn() },
   });
+  const frame = (mediaTime: number) =>
+    present(performance.now(), { mediaTime } as VideoFrameCallbackMetadata);
+  return { video, frame };
+}
+
+it("continues contiguous footage at native speed without seeking or dropping the last frame", () => {
+  const { video, frame } = player();
+  const seek = vi.fn();
+  Object.defineProperty(video, "currentTime", { get: () => 0.2, set: seek });
   const surface = document.createElement("span");
   surface.append(document.createElement("canvas"));
   const done = vi.fn();
   playGestureReturn({ video, start: 0.2, end: 0.3, fps: 60 }, surface, done);
   expect(seek).not.toHaveBeenCalled();
-  present(0, { mediaTime: 0.2 } as VideoFrameCallbackMetadata);
+  frame(0.2);
   expect(surface.querySelector("canvas")).toBeNull();
   expect(video.playbackRate).toBe(1);
-  present(100, { mediaTime: 0.3 - 1 / 60 } as VideoFrameCallbackMetadata);
+  frame(0.3 - 1 / 60);
   expect(done).not.toHaveBeenCalled();
-  present(117, { mediaTime: 0.3 } as VideoFrameCallbackMetadata);
+  frame(0.3);
   expect(done).toHaveBeenCalledOnce();
   vi.runAllTimers();
   expect(done).toHaveBeenCalledOnce();
 });
 
 it("preserves the speed and ending of a long return after a delayed seek", () => {
-  vi.useFakeTimers();
-  const video = document.createElement("video");
-  let present!: VideoFrameRequestCallback;
-  Object.defineProperties(video, {
-    readyState: { value: HTMLMediaElement.HAVE_CURRENT_DATA },
-    requestVideoFrameCallback: {
-      value: (callback: VideoFrameRequestCallback) => {
-        present = callback;
-        return 1;
-      },
-    },
-    cancelVideoFrameCallback: { value: vi.fn() },
-    play: { value: vi.fn().mockResolvedValue(undefined) },
-    pause: { value: vi.fn() },
-    load: { value: vi.fn() },
-  });
+  const { video, frame } = player();
   const done = vi.fn();
   playGestureReturn(
     { video, start: 1, end: 1.7, fps: 60 },
@@ -92,13 +84,29 @@ it("preserves the speed and ending of a long return after a delayed seek", () =>
   vi.advanceTimersByTime(240);
   for (let i = 0; i <= 42; i++) {
     expect(done).not.toHaveBeenCalled();
-    present(performance.now(), {
-      mediaTime: 1 + i / 60,
-    } as VideoFrameCallbackMetadata);
+    frame(1 + i / 60);
     expect(video.playbackRate).toBe(1);
     vi.advanceTimersByTime(1000 / 60);
     // Temporary decoding delays accumulate beyond the native 0.7s duration.
     if (i === 12 || i === 31) vi.advanceTimersByTime(150);
   }
+  expect(done).toHaveBeenCalledOnce();
+});
+
+it("releases an incoming shot when the clock repeatedly reports the same stalled pose", () => {
+  const { video, frame } = player();
+  const done = vi.fn();
+  playGestureReturn(
+    { video, start: 1, end: 1.7, fps: 60 },
+    document.createElement("span"),
+    done,
+  );
+  frame(1);
+  for (let i = 0; i < 4; i++) {
+    vi.advanceTimersByTime(100);
+    frame(1);
+    expect(done).not.toHaveBeenCalled();
+  }
+  vi.advanceTimersByTime(75);
   expect(done).toHaveBeenCalledOnce();
 });
