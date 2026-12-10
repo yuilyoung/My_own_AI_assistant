@@ -112,3 +112,83 @@ it("reveals an already decoded fallback player after its silent return", () => {
   paint(20);
   expect(surface.childElementCount).toBe(0);
 });
+
+it("continues a shared breathing take across live speech and hides its initial seek frame", () => {
+  const surface = document.createElement("span");
+  document.body.append(surface);
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+    vi.fn().mockReturnValue({ drawImage: vi.fn() }),
+  );
+  const old = document.createElement("video");
+  Object.defineProperties(old, {
+    videoWidth: { value: 384 },
+    videoHeight: { value: 640 },
+  });
+  old.src = "/seorin/idle.mp4";
+  old.loop = true;
+  old.currentTime = 1.25;
+  const hold = retainCastFrame(old, surface);
+  old.dispatchEvent(new Event("loadeddata"));
+  hold();
+  const still = surface.firstChild;
+  expect(still).toBeInstanceOf(HTMLCanvasElement);
+
+  const next = document.createElement("video");
+  let present!: VideoFrameRequestCallback;
+  Object.defineProperties(next, {
+    duration: { value: 4 },
+    requestVideoFrameCallback: {
+      value: (callback: VideoFrameRequestCallback) => {
+        present = callback;
+        return 1;
+      },
+    },
+    cancelVideoFrameCallback: { value: vi.fn() },
+  });
+  next.src = "/seorin/idle.mp4";
+  next.loop = true;
+  const release = retainCastFrame(next, surface);
+  next.dispatchEvent(new Event("loadedmetadata"));
+  expect(next.currentTime).toBe(1.25);
+  present(0, { mediaTime: 0 } as VideoFrameCallbackMetadata);
+  expect(surface.firstChild).toBe(still);
+  present(16, { mediaTime: 1.25 } as VideoFrameCallbackMetadata);
+  expect(surface.childElementCount).toBe(0);
+  release();
+});
+
+it("continues tracking and cancels the animation clock if native callbacks disappear mid-playback", () => {
+  const video = document.createElement("video");
+  const surface = document.createElement("span");
+  video.loop = true;
+  let native!: VideoFrameRequestCallback;
+  let paint!: FrameRequestCallback;
+  const request = vi.fn((callback: VideoFrameRequestCallback) => {
+    native = callback;
+    return 9;
+  });
+  Object.defineProperties(video, {
+    requestVideoFrameCallback: { configurable: true, value: request },
+    cancelVideoFrameCallback: { configurable: true, value: vi.fn() },
+    readyState: { value: HTMLMediaElement.HAVE_CURRENT_DATA },
+  });
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    paint = callback;
+    return 12;
+  });
+  const cancelPaint = vi.spyOn(window, "cancelAnimationFrame");
+  const observe = vi.fn();
+  const release = retainCastFrame(video, surface, observe);
+  Object.defineProperty(video, "requestVideoFrameCallback", {
+    value: undefined,
+  });
+  Object.defineProperty(video, "cancelVideoFrameCallback", {
+    value: undefined,
+  });
+  native(0, { mediaTime: 0.1 } as VideoFrameCallbackMetadata);
+  video.currentTime = 0.15;
+  paint(150);
+  expect(observe.mock.calls).toEqual([[0.1], [0.15]]);
+  release();
+  expect(cancelPaint).toHaveBeenCalledWith(12);
+});

@@ -16,6 +16,7 @@ WEB = Path(__file__).resolve().parents[1] / "apps/web/src"
 ACTORS = ("hana", "isol", "seorin", "doyun", "jihu", "hyeonu")
 SPEECH = ("greeting", "intro", "dialogue")
 SILENT = ("idle", "bow", "wave", "nod", "point", "tilt")
+FPS = 60
 MAX_NEUTRAL_CUT_DELTA = 6.0
 # Resting palm positions in the locked 384×640 studio camera, measured from
 # each actor's neutral source. The raised hand must clear this area during a take.
@@ -58,9 +59,12 @@ def pcm(path):
     return np.frombuffer(wave, dtype="<f4")
 
 
-def check_speech(path, reference):
+def check_speech(path, reference, duration):
     film, original = pcm(path), pcm(reference)
-    if abs(len(film) - len(original)) > 400:
+    if (
+        abs(duration - Fraction(len(original), 4000)) > Fraction(1, FPS)
+        or abs(len(film) - len(original)) > 400
+    ):
         raise ValueError(f"Audio duration differs from {reference.name}")
     # Allow a codec's fractional frame of padding. Measure the waveforms themselves
     # so swapping otherwise valid Korean recordings is also detected.
@@ -76,7 +80,7 @@ def check_speech(path, reference):
         norm = denominator * np.linalg.norm(clip)
         scores.append(float(np.dot(clip, target) / norm) if norm else 0)
     peak = int(np.argmax(scores))
-    if scores[peak] < 0.93 or abs(peak - search) > 200:
+    if scores[peak] < 0.93 or abs(peak - search) > 4000 / FPS:
         raise ValueError(
             f"Korean waveform mismatch or offset: {reference.name} ({scores[peak]:.3f})"
         )
@@ -89,6 +93,78 @@ def neutral_cut_delta(frame, neutral):
     difference = np.abs(frame[:, 20:-20].astype(np.int16) - neutral[:, 20:-20])
     count = max(1, difference.size // 20)
     return float(np.partition(difference.ravel(), -count)[-count:].mean())
+
+
+def check_presentations(stamps, time_base):
+    # Use stream ticks. Even a rounded container timescale must put every
+    # frame within half a tick of its intended instant on the 60 Hz timeline.
+    if (
+        len(stamps) < FPS
+        or not 0 < time_base <= Fraction(1, FPS)
+        or stamps[0] != 0
+        or any(b <= a for a, b in zip(stamps, stamps[1:]))
+        or any(
+            abs(timestamp * time_base - Fraction(index, FPS)) > time_base / 2
+            for index, timestamp in enumerate(stamps)
+        )
+    ):
+        raise ValueError("Missing video frames or irregular presentation times")
+
+
+def check_intermediates(frames):
+    # Measure both adjacent steps on the same moving edges. A repeated frame
+    # re-encoded as H.264 usually differs by a few bits from its original.
+    # Ignore held poses, for which there is no motion to subdivide.
+    body = frames[:, :, 15:-15].astype(np.int16)
+    count, height, width = body.shape
+    blocks = body[:, : height // 4 * 4, : width // 4 * 4].reshape(
+        count, height // 4, 4, width // 4, 4
+    )
+    broad = blocks.mean(axis=(2, 4), dtype=np.float32)
+    progress = np.full(len(body), np.nan)
+    blend_residuals = ([], [])
+    for index in range(1, len(body) - 1):
+        before, middle, after = body[index - 1 : index + 2]
+        span = np.abs(after - before)
+        first = np.abs(middle - before)
+        last = np.abs(after - middle)
+        # A large area blinking into a different pose and immediately back
+        # is distinct from an ordinary change in gaze or motion direction.
+        # Average 4×4 blocks for this test so a narrow seam moving normally
+        # across one pixel in the middle image is not counted as a flash.
+        a, b, c = broad[index - 1 : index + 2]
+        pop = (np.abs(c - a) <= 3) & (np.abs(b - a) >= 24) & (np.abs(b - c) >= 24)
+        if pop.mean() > 0.02:
+            raise ValueError(f"One-frame pose discontinuity at frame {index}")
+        moving = span >= 4
+        if moving.sum() >= 25:
+            steps = (first[moving].sum(), last[moving].sum())
+            progress[index] = min(steps) >= 0.15 * sum(steps)
+            residual = np.abs(2 * middle[moving] - before[moving] - after[moving])
+            blend_residuals[index % 2].append(residual.sum() / span[moving].sum())
+
+    shares = []
+    for parity in (0, 1):
+        samples = progress[parity::2]
+        measured = samples[np.isfinite(samples)]
+        if len(measured) < 4 or measured.mean() < 0.65:
+            raise ValueError(f"Insufficient changing intermediate frames (parity {parity})")
+        shares.append(round(float(measured.mean()), 3))
+    # A linear dissolve inserts two translucent outlines of a moving limb.
+    # A smooth real edge can also pass near the arithmetic midpoint. Reject
+    # only a persistent alternating pattern where one parity fits the blend
+    # closely and the other departs substantially from it.
+    low, high = sorted(float(np.median(samples)) for samples in blend_residuals)
+    if low < 0.13 and high > 0.3 and high > 4 * low:
+        raise ValueError("Alternating frames are linear blends of adjacent poses")
+    # Also catch short sections running at half rate in an otherwise valid take.
+    window = FPS // 2
+    for start in range(0, len(progress) - window + 1, window // 2):
+        samples = progress[start : start + window]
+        measured = samples[np.isfinite(samples)]
+        if len(measured) >= window // 2 and measured.mean() < 1 / 3:
+            raise ValueError(f"Repeated intermediate frames around frame {start + window // 2}")
+    return shares
 
 
 def check_hand_framing(path, height):
@@ -171,10 +247,10 @@ def verify(path, recording, neutral):
         video["codec_name"] != "h264"
         or video["pix_fmt"] != "yuv420p"
         or height <= width
-        or fps < 30
+        or fps != FPS
     ):
         raise ValueError(
-            f"Expected a portrait H.264/4:2:0 film at 30fps or higher: {width}×{height} {fps}"
+            f"Expected a portrait H.264/4:2:0 film at {FPS}fps: {width}×{height} {fps}"
         )
     frames = probe(
         path,
@@ -182,11 +258,10 @@ def verify(path, recording, neutral):
         "v:0",
         "-show_frames",
         "-show_entries",
-        "frame=best_effort_timestamp_time",
+        "frame=best_effort_timestamp",
     )["frames"]
-    stamps = [float(f["best_effort_timestamp_time"]) for f in frames]
-    if len(stamps) < 30 or any(abs((b - a) * fps - 1) > 0.02 for a, b in zip(stamps, stamps[1:])):
-        raise ValueError("Missing video frames or irregular presentation times")
+    stamps = [int(frame["best_effort_timestamp"]) for frame in frames]
+    check_presentations(stamps, Fraction(video["time_base"]))
 
     raw = command(
         "ffmpeg",
@@ -216,6 +291,7 @@ def verify(path, recording, neutral):
         "fps": str(fps),
         "frames": len(stamps),
         "changed_frames": distinct,
+        "active_intermediate_fraction_by_parity": check_intermediates(thumbnails),
     }
     if neutral is None:
         neutral = thumbnails[0].copy()
@@ -230,9 +306,14 @@ def verify(path, recording, neutral):
     if recording:
         if audio[0]["codec_name"] != "aac":
             raise ValueError("Expected AAC Korean sample")
-        if abs(float(video["duration"]) - float(audio[0]["duration"])) > 0.12:
-            raise ValueError("Audio and picture end at different times")
-        result.update(check_speech(path, recording))
+        if Fraction(audio[0]["start_time"]) != 0:
+            raise ValueError("Korean audio does not start on the picture clock")
+        # MP4 edit lists can round the declared duration to the nearest millisecond.
+        end_delta = abs(Fraction(video["duration"]) - Fraction(audio[0]["duration"]))
+        if end_delta > Fraction(1, FPS) + Fraction(1, 1000):
+            raise ValueError("Audio and picture end more than a frame apart")
+        result["audio_video_end_delta_ms"] = round(float(end_delta) * 1000, 2)
+        result.update(check_speech(path, recording, Fraction(audio[0]["duration"])))
     return result, neutral
 
 
@@ -246,6 +327,30 @@ def check_live_track(track, clip):
         or not np.isfinite(transforms).all()
     ):
         raise ValueError("Live mouth coordinates or timing do not match this film")
+
+
+def check_return_track(track, clip):
+    end, matches, stops = track["end"], track["match"], track["stop"]
+    fps = Fraction(clip["fps"])
+    if (
+        track["sha256"] != clip["sha256"]
+        or track.get("fps") != fps
+        or len(matches) != clip["frames"]
+        or len(stops) != clip["frames"]
+        or type(end) is not int
+        or not 0 <= end < len(matches)
+        or any(
+            type(start) is not int
+            or type(stop) is not int
+            or (
+                (start, stop) != (-1, -1)
+                and not (i <= start < stop <= end and stop - start <= round(Fraction(22, 30) * fps))
+            )
+            for i, (start, stop) in enumerate(zip(matches, stops))
+        )
+        or all(start == -1 for start in matches)
+    ):
+        raise ValueError("Regenerate the gesture return poses for this film")
 
 
 def main():
@@ -269,22 +374,7 @@ def main():
                 if name in ("idle", "nod", "tilt"):
                     check_live_track(tracks[actor][name], clip)
                 if name in SILENT and name != "idle":
-                    track = returns[actor][name]
-                    end = track["end"]
-                    matches = track["match"]
-                    stops = track["stop"]
-                    if (
-                        track["sha256"] != clip["sha256"]
-                        or len(matches) != clip["frames"]
-                        or len(stops) != clip["frames"]
-                        or not 0 <= end < len(matches)
-                        or any(
-                            (start, stop) != (-1, -1)
-                            and not (i <= start < stop <= end and stop - start <= 26)
-                            for i, (start, stop) in enumerate(zip(matches, stops))
-                        )
-                    ):
-                        raise ValueError("Regenerate the gesture return poses for this film")
+                    check_return_track(returns[actor][name], clip)
                 results[f"{actor}/{name}"] = clip
             except (ValueError, OSError, subprocess.CalledProcessError) as error:
                 raise SystemExit(f"{path}: {error}") from error

@@ -25,12 +25,7 @@ type Props = {
 };
 
 export function LiveCastPortrait(props: Props) {
-  return (
-    <TrackedPortrait
-      key={props.actor + "/" + (props.gesture ?? "idle")}
-      {...props}
-    />
-  );
+  return <TrackedPortrait key={props.actor} {...props} />;
 }
 
 function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
@@ -41,17 +36,23 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
   const mouth = useRef<SVGSVGElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const film = castMedia[actor].film;
-  const [completed, setCompleted] = useState<string>();
   const [failed, setFailed] = useState<string>();
-  const cue = gesture === "nod" || gesture === "tilt" ? gesture : "idle";
+  const cue: Action =
+    gesture === "nod" || gesture === "tilt" ? gesture : "idle";
+  const [sequence, setSequence] = useState({ requested: cue, playing: cue });
+  const playing = sequence.playing;
   const action: Action =
-    cue !== "idle" &&
-    completed !== actor + cue &&
-    tracks[actor][cue] &&
-    film?.motions[cue] &&
-    film.motions[cue] !== failed
-      ? cue
+    playing !== "idle" &&
+    tracks[actor][playing] &&
+    film?.motions[playing] &&
+    film.motions[playing] !== failed
+      ? playing
       : "idle";
+  if (sequence.requested !== cue) {
+    // Let an in-progress nod or tilt finish at neutral. Cue updates between
+    // syllables must not restart the body decoder or the mouth's smoothing.
+    setSequence({ requested: cue, playing: action === "idle" ? cue : action });
+  }
   const track = tracks[actor][action];
   const clip = action === "idle" ? film?.idle : film?.motions[action];
   const source = !reduced && track && clip !== failed ? clip : undefined;
@@ -69,26 +70,16 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
       return;
     }
     let active = true;
-    let callback = 0;
-    const nativeClock = typeof player.requestVideoFrameCallback === "function";
     const follow = (time: number) => {
       if (!active) return;
       const index = Math.min(
         track.frames.length - 1,
-        Math.max(0, Math.round(time * track.fps)),
+        Math.max(0, Math.floor(time * track.fps + 0.0001)),
       );
       group.setAttribute(
         "transform",
         `matrix(${track.frames[index].join(" ")})`,
       );
-    };
-    const decoded: VideoFrameRequestCallback = (_time, frame) => {
-      follow(frame.mediaTime);
-      if (active) callback = player.requestVideoFrameCallback(decoded);
-    };
-    const painted = () => {
-      follow(player.currentTime);
-      if (active) callback = requestAnimationFrame(painted);
     };
     const reject = () => {
       if (active) setFailed(source);
@@ -106,14 +97,10 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
     player.addEventListener("error", reject);
     window.addEventListener("pagehide", pause);
     player.src = source;
-    const hold = retainCastFrame(player, surface?.current);
-    if (nativeClock) callback = player.requestVideoFrameCallback(decoded);
-    else callback = requestAnimationFrame(painted);
+    const hold = retainCastFrame(player, surface?.current, follow);
     void player.play().catch(reject);
     return () => {
       active = false;
-      if (nativeClock) player.cancelVideoFrameCallback(callback);
-      else cancelAnimationFrame(callback);
       player.removeEventListener("loadedmetadata", metadata);
       player.removeEventListener("error", reject);
       window.removeEventListener("pagehide", pause);
@@ -127,15 +114,17 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
 
   useLayoutEffect(() => {
     const node = mouth.current;
-    if (!node) return;
+    const group = anchor.current;
+    if (!node || !group) return;
     const current = pose.current;
-    const quiet = !Number.isFinite(level) || level <= 0.025;
-    if (actor !== current.actor || quiet || reduced) {
+    const invalid = !Number.isFinite(level) || reduced;
+    if (actor !== current.actor || invalid) {
       Object.assign(current, { actor, opening: 0, rounding: 0.5, time: 0 });
       node.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      group.setAttribute("opacity", "0");
     }
-    if (quiet || reduced) return;
-    const target = Math.sqrt(Math.min(1, (level - 0.025) / 0.975));
+    if (invalid) return;
+    const target = Math.sqrt(Math.min(1, Math.max(0, (level - 0.025) / 0.975)));
     const rounding = Number.isFinite(brightness)
       ? 1 - Math.max(0, Math.min(1, brightness))
       : 0.5;
@@ -144,11 +133,16 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
       const dt =
         current.time > 0 ? Math.min(80, Math.max(0, time - current.time)) : 16;
       current.time = time;
-      current.opening += (target - current.opening) * (1 - Math.exp(-dt / 35));
+      // A gap between syllables releases the jaw over a few frames instead
+      // of instantly removing a fully open mouth.
+      const response = target < current.opening ? 52 : 35;
+      current.opening +=
+        (target - current.opening) * (1 - Math.exp(-dt / response));
       current.rounding +=
         (rounding - current.rounding) * (1 - Math.exp(-dt / 80));
       const column = Math.round(current.opening * 7);
-      const row = Math.round(current.rounding * 2);
+      const row = column === 0 ? 0 : Math.round(current.rounding * 2);
+      group.setAttribute("opacity", column === 0 ? "0" : "1");
       node.setAttribute("viewBox", `${column * w} ${row * h} ${w} ${h}`);
       if (
         Math.abs(current.opening - target) > 0.006 ||
@@ -177,7 +171,12 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
           poster={body}
           data-live-track={action}
           aria-hidden="true"
-          onEnded={() => setCompleted(actor + cue)}
+          onEnded={() =>
+            setSequence({
+              requested: cue,
+              playing: action === cue ? "idle" : cue,
+            })
+          }
         />
       ) : (
         <img src={body} alt="" />
@@ -205,11 +204,7 @@ function TrackedPortrait({ actor, name, level, brightness, gesture }: Props) {
             />
           </mask>
         </defs>
-        <g
-          ref={anchor}
-          className="live-cast-anchor"
-          opacity={!reduced && Number.isFinite(level) && level > 0.025 ? 1 : 0}
-        >
+        <g ref={anchor} className="live-cast-anchor" opacity="0">
           <g mask={`url(#${mask})`}>
             <svg
               className="live-cast-mouth"

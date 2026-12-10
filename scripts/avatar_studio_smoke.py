@@ -82,29 +82,34 @@ def check_gesture_interruption(page, preview, cast, actor):
     from playwright.sync_api import expect
 
     data = json.loads((ROOT / "apps/web/src/cast-returns.json").read_text())[actor]["bow"]
-    candidates = [i for i, j in enumerate(data["match"]) if i + 2 < j and j <= data["stop"][i] - 9]
+    fps = data["fps"]
+    candidates = [
+        i
+        for i, j in enumerate(data["match"])
+        if (j - i) / fps > 1 / 15 and (data["stop"][i] - j) / fps >= 0.3
+    ]
     assert candidates, f"{actor}: no matching return segment to exercise"
     stage = preview.locator(".cast-video-stage")
     button = preview.get_by_role("button", name="재생 중지", exact=True)
     for next_action in ("sample", "stop", "reduce", "actor"):
         # Use the published 1.10-second bow comparison for the normal handoff.
         # The other cases exercise a seek from an earlier matching pose.
-        frame = 33 if next_action == "sample" else candidates[len(candidates) // 2]
+        frame = round(1.10 * fps) if next_action == "sample" else candidates[len(candidates) // 2]
         assert data["match"][frame] >= 0 and data["stop"][frame] > data["match"][frame]
         preview.get_by_role("button", name="인사하기", exact=True).click()
         outgoing = verify_native_video(page, stage, loop=False)
         page.wait_for_function(
             """({v, end}) => Array.from({length: v.buffered.length}, (_, i) => i)
               .some(i => v.buffered.start(i) <= v.currentTime && v.buffered.end(i) >= end)""",
-            arg={"v": outgoing, "end": (data["stop"][frame] + 1) / 30},
+            arg={"v": outgoing, "end": (data["stop"][frame] + 1) / fps},
         )
         outgoing.evaluate(
-            """(v,frame)=>new Promise(resolve=>{
+            """(v,time)=>new Promise(resolve=>{
           v.pause();
           v.addEventListener('seeked',resolve,{once:true});
-          v.currentTime=frame/30;
+          v.currentTime=time;
         })""",
-            frame,
+            frame / fps,
         )
         pending = []
         page.route("**/intro-*.mp4", lambda route: pending.append(route))
@@ -161,6 +166,16 @@ def check_gesture_interruption(page, preview, cast, actor):
       };
     }""")
     try:
+        # The mounted idle has already queued a native callback. Keep playing
+        # it without the API before mounting the next player's fallback clock.
+        old_idle = stage.locator(":scope > video").element_handle()
+        baseline = old_idle.evaluate("v => v.getVideoPlaybackQuality().totalVideoFrames")
+        page.wait_for_function(
+            "([v, previous]) => v.getVideoPlaybackQuality().totalVideoFrames >= previous + 3",
+            arg=[old_idle, baseline],
+            timeout=10000,
+        )
+        old_idle.dispose()
         preview.get_by_role("button", name="인사하기", exact=True).click()
         motion = verify_native_video(page, stage, loop=False)
         motion.evaluate("""v => new Promise(resolve => {
@@ -257,7 +272,7 @@ def verify_glb(response, character, client):
             offset = 28 + length + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
             assert accessor["type"] == "SCALAR" and accessor["componentType"] == 5126
             times = struct.unpack_from(f"<{accessor['count']}f", body, offset)
-            assert len(times) > 15 and all(abs(t - i / 30) < 0.00001 for i, t in enumerate(times))
+            assert len(times) > 15 and all(abs(t - i / 60) < 0.00001 for i, t in enumerate(times))
     return hashlib.sha256(body).hexdigest()
 
 

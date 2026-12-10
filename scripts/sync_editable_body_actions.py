@@ -15,7 +15,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from author_standing_bow import Bow, Document  # noqa: E402
+from author_standing_bow import FPS, Bow, Document  # noqa: E402
 
 
 def sync(body_path, library, input_path, output):
@@ -26,7 +26,7 @@ def sync(body_path, library, input_path, output):
     (arm,) = (obj for obj in bpy.data.objects if obj.type == "ARMATURE")
     scene = bpy.context.scene
     original_action = arm.animation_data.action
-    original_frame = scene.frame_current
+    original_time = (scene.frame_current - 1) * scene.render.fps_base / scene.render.fps
     conv = Matrix.Rotation(math.pi / 2, 4, "X")
     bones = arm.data.bones
     native_rest = {b.name: arm.matrix_world @ b.matrix_local for b in bones}
@@ -67,8 +67,13 @@ def sync(body_path, library, input_path, output):
             dp = arm.pose.bones[name].path_from_id(prop)
             for axis in range(samples_native.shape[1]):
                 curve = action.fcurves.find(dp, index=axis)
-                if curve is None or len(curve.keyframe_points) != len(keys):
+                if curve is None:
                     raise ValueError(f"Native curve differs: {clip['name']} {name} {prop}")
+                if len(curve.keyframe_points) != len(keys):
+                    curve.keyframe_points.clear()
+                    curve.keyframe_points.add(len(keys))
+                    for point in curve.keyframe_points:
+                        point.interpolation = "LINEAR"
                 curve.keyframe_points.foreach_set(
                     "co", np.column_stack((times, samples_native[:, axis])).ravel()
                 )
@@ -97,8 +102,10 @@ def sync(body_path, library, input_path, output):
                 if 1 - abs(q.dot(expected)) > 1e-5:
                     raise ValueError(f"{clip['name']} sample {frame}: {n} angular mismatch")
     arm.animation_data.action = original_action
-    scene.frame_set(original_frame)
-    scene.render.fps = 30
+    scene.frame_set(round(original_time * FPS) + 1)
+    scene.frame_end = max(round(a.frame_range[1]) for a in bpy.data.actions)
+    scene.render.fps_base = 1
+    scene.render.fps = FPS
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(output.resolve()), compress=True)
 

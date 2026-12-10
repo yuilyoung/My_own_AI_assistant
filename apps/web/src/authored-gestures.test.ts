@@ -8,15 +8,15 @@ import { createNarrationMotion, type NarrationInput } from "./narration-motion";
 
 const quiet = { emotion: "neutral", level: 0, armReady: true } as const;
 
-describe("30 fps gesture authoring", () => {
+describe("60 fps gesture authoring", () => {
   it("stores a neutral first and last sample for every one-shot gesture", () => {
-    expect(gestureFrameRate).toBe(30);
+    expect(gestureFrameRate).toBe(60);
     const endFrames = {
-      nod: 26,
-      bow: 63,
-      greeting: 59,
-      point: 55,
-      tilt: 47,
+      nod: 52,
+      bow: 126,
+      greeting: 118,
+      point: 110,
+      tilt: 94,
     } as const;
     for (const cue of Object.keys(endFrames) as (keyof typeof endFrames)[]) {
       const frames = authoredGestures[cue];
@@ -34,18 +34,22 @@ describe("30 fps gesture authoring", () => {
 
   it("samples reference frames exactly and blends halfway on a faster display", () => {
     const frames = authoredGestures.greeting;
-    expect(sampleGesture("greeting", 9 / 30)).toEqual(frames[9]);
-    const wrist = sampleGesture("greeting", 9.5 / 30).wrist;
-    expect(wrist).toBeCloseTo((frames[9].wrist + frames[10].wrist) / 2, 10);
-    expect(wrist).not.toBe(frames[9].wrist);
+    expect(sampleGesture("greeting", 9 / 30)).toEqual(frames[18]);
+    const wrist = sampleGesture("greeting", 18.5 / 60).wrist;
+    expect(wrist).toBeCloseTo((frames[18].wrist + frames[19].wrist) / 2, 10);
+    expect(wrist).not.toBe(frames[18].wrist);
+    expect(frames[19].wrist).not.toBeCloseTo(
+      (frames[18].wrist + frames[20].wrist) / 2,
+      8,
+    );
   });
 
   it("bows from the head into the torso with a held beat and keeps its arms at rest", () => {
     const frames = authoredGestures.bow;
-    expect(frames[9].pitch).toBeGreaterThan(0);
-    expect(frames[9].torsoFold).toBe(0);
-    expect(frames[26].pitch).toBe(frames[32].pitch);
-    expect(frames[32].torsoFold).toBeGreaterThan(0.5);
+    expect(frames[18].pitch).toBeGreaterThan(0);
+    expect(frames[18].torsoFold).toBe(0);
+    expect(frames[52].pitch).toBe(frames[64].pitch);
+    expect(frames[64].torsoFold).toBeGreaterThan(0.5);
     expect(frames.every((frame) => frame.lift === 0)).toBe(true);
     const quietBow: NarrationInput = { ...quiet, gesture: "bow" };
     const motion = createNarrationMotion("isol");
@@ -58,10 +62,10 @@ describe("30 fps gesture authoring", () => {
 
   it("extends the pointing index after the reach and counterbalances a tilt", () => {
     const frames = authoredGestures.point;
-    expect(frames[3].lift).toBe(0);
-    expect(frames[14].lift).toBe(1);
-    expect(frames[14].indexCurl).toBeGreaterThan(0.4);
-    expect(frames[19].indexCurl).toBe(0);
+    expect(frames[6].lift).toBe(0);
+    expect(frames[28].lift).toBe(1);
+    expect(frames[28].indexCurl).toBeGreaterThan(0.4);
+    expect(frames[38].indexCurl).toBe(0);
     const motion = createNarrationMotion("hana");
     const tilted = motion.advance(0.75, { ...quiet, gesture: "tilt" });
     expect(tilted.headAngle).toBeLessThan(0);
