@@ -1,36 +1,30 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { AvatarCharacter } from "./avatar-cast";
+import hanaPitch from "./portraits/hana/turn-pitch.png";
+import hanaYaw from "./portraits/hana/turn-yaw.png";
+import isolPitch from "./portraits/isol/turn-pitch.png";
+import isolYaw from "./portraits/isol/turn-yaw.png";
+import seorinPitch from "./portraits/seorin/turn-pitch.png";
+import seorinYaw from "./portraits/seorin/turn-yaw.png";
 
-// Sagittal section in stage units. Each pair is the height of a landmark in
-// the front painting and its forward depth relative to the neck attachment.
-// On a forward rotation its extra vertical travel is depth * sin(pitch).
-const profiles = {
-  hana: [
-    [3, 0],
-    [39, 7],
-    [77, 19],
-    [92, 23],
-    [111, 12],
-    [124, 0],
-  ],
-  isol: [
-    [4, 0],
-    [43, 8],
-    [83, 22],
-    [100, 27],
-    [128, 14],
-    [148, 0],
-  ],
-  seorin: [
-    [6, 0],
-    [32, 5],
-    [57, 13],
-    [68, 16],
-    [83, 7],
-    [94, 0],
-  ],
-} satisfies Record<AvatarCharacter, number[][]>;
+export const portraitViewMaps = {
+  hana: [hanaPitch, hanaYaw],
+  isol: [isolPitch, isolYaw],
+  seorin: [seorinPitch, seorinYaw],
+};
 
+// Filter buffers are allocated per rendered pixel. Include the sway of the
+// longest loose hair layer, but leave the transparent lower stage out.
+const bounds = {
+  hana: { x: 84, y: -10, width: 198, height: 303 },
+  isol: { x: 89, y: -10, width: 184, height: 191 },
+  seorin: { x: 65, y: -10, width: 238, height: 127 },
+};
+
+const stage = { x: 0, y: 0, width: 360, height: 360 } as const;
+
+/** One continuous keyform for each view direction. The whorl, cheeks and jaw
+ * describe different arcs. Eyes, lips and fringe keep their original registration. */
 export function PaintedBowHead({
   character,
   id,
@@ -40,48 +34,39 @@ export function PaintedBowHead({
   id: string;
   children: ReactNode;
 }) {
-  const profile = profiles[character];
-  const band = (i: number) => `${id}-skull-band-${i}`;
-  const painting = id + "-skull-paint";
+  const [pitch, yaw] = portraitViewMaps[character];
   return (
     <>
       <defs>
-        {profile.map(([y], i) => (
-          <clipPath key={i} id={band(i)}>
-            <rect
-              x="-64"
-              y={i ? y - 0.6 : -64}
-              width="488"
-              height={(profile[i + 1]?.[0] ?? 440) - (i ? y : -64) + 1.2}
-            />
-          </clipPath>
-        ))}
+        <filter
+          id={id + "-face-turn"}
+          {...bounds[character]}
+          filterUnits="userSpaceOnUse"
+          primitiveUnits="userSpaceOnUse"
+          colorInterpolationFilters="sRGB"
+        >
+          <feImage href={pitch} {...stage} result="pitch" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="pitch"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            data-face-key="pitch"
+            scale="0"
+            result="nodded"
+          />
+          <feImage href={yaw} {...stage} result="yaw" />
+          <feDisplacementMap
+            in="nodded"
+            in2="yaw"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            data-face-key="yaw"
+            scale="0"
+          />
+        </filter>
       </defs>
-      {profile.map(([y, depth], i) => {
-        const next = profile[i + 1];
-        return (
-          <g
-            key={i}
-            className={i ? "narration__skull-band" : "narration__skull-crown"}
-            style={
-              {
-                transformOrigin: `0px ${y}px`,
-                "--band-depth": depth + "px",
-                "--band-slope": next ? (next[1] - depth) / (next[0] - y) : 0,
-                "--band-clip": `url(#${band(i)})`,
-              } as CSSProperties
-            }
-          >
-            <g className="narration__skull-window">
-              {i ? (
-                <use href={`#${painting}`} />
-              ) : (
-                <g id={painting}>{children}</g>
-              )}
-            </g>
-          </g>
-        );
-      })}
+      <g className="narration__face-turn">{children}</g>
     </>
   );
 }

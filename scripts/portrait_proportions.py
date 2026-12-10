@@ -23,7 +23,9 @@ PLATES = {
             "right_collar": (667, 476),
             "badge_corner": (693, 586),
             "folio_corner": (494, 742),
-            "waistband": (566, 800),
+            # Intersection of the blouse placket and waistband; the horizontal
+            # seam alone has no reliable X coordinate on mobile.
+            "waistband": (585, 800),
             "skirt_hem": (650, 1451),
         },
     ),
@@ -274,19 +276,18 @@ def verify_arm_transitions(trace, character):
     return bounds
 
 
-def arm_frame(portrait, check_edge):
+def arm_frame(portrait):
     return portrait.evaluate(
-        """(svg, checkEdge) => {
+        """svg => {
         const hand = svg.querySelector('.avatar-panel__hand [data-pose]');
         const lift = Number(svg.style.getPropertyValue('--arm-lift'));
-        if (!checkEdge || !hand) return {lift, active: !!hand, edge: false};
+        if (!hand) return {lift, active: !!hand, edge: false};
         const {x, y, width, height} = hand.getBBox();
         const m = svg.getScreenCTM().inverse().multiply(hand.getScreenCTM());
         const right = m.e + m.a * (x + (m.a > 0 ? width : 0))
             + m.c * (y + (m.c > 0 ? height : 0));
         return {lift, active: true, edge: right >= 359};
-    }""",
-        check_edge,
+    }"""
     )
 
 
@@ -344,11 +345,10 @@ def check_proportions(page, base, token):
                 )
                 page.clock.run_for(17)
             samples = measures[character][pose] = []
-            check_edge = character == "isol" and pose == "greeting"
             rightmost = 0
             for _ in range(150):
                 page.clock.run_for(17)
-                stage = arm_frame(portrait, check_edge)
+                stage = arm_frame(portrait)
                 lift = stage["lift"]
                 if stage["edge"]:
                     edge = portrait.evaluate(joint_probe, True)
@@ -376,7 +376,7 @@ def check_proportions(page, base, token):
                             target,
                         )
                     samples.append(frame)
-                if len(samples) == 2 and (not check_edge or not stage["active"]):
+                if len(samples) == 2 and not stage["active"]:
                     break
             assert len(samples) == 2, (character, pose, samples)
             assert abs(samples[0]["reach"] - samples[1]["reach"]) < 2, (character, pose, samples)
@@ -385,10 +385,9 @@ def check_proportions(page, base, token):
                 samples,
             )
             page.clock.run_for(2600)
-            if check_edge:
-                measures[character]["rightmost_painted_hand_when_near_edge"] = rightmost or None
-                expect(portrait.locator(".narration__rest-outfit")).to_be_visible()
-                expect(portrait.locator("[data-isol-greeting-sleeve]")).to_have_count(0)
+            measures[character][f"{pose}_rightmost_painted_hand_when_near_edge"] = rightmost or None
+            expect(portrait.locator(".narration__rest-outfit")).to_be_visible()
+            expect(portrait.locator("[data-isol-greeting-sleeve]")).to_have_count(0)
         preview.get_by_role("button", name="손인사", exact=True).evaluate(
             "button => button.click()"
         )
