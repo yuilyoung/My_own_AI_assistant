@@ -1,0 +1,239 @@
+{
+  "portrait": {
+    "fps": 24,
+    "samples": [
+      {
+        "frame": 0,
+        "roll_sh": -4.6
+      },
+      {
+        "frame": 3,
+        "roll_sh": -4.7
+      },
+      {
+        "frame": 6,
+        "roll_sh": -4.4
+      },
+      {
+        "frame": 9,
+        "roll_sh": -4.0
+      },
+      {
+        "frame": 12,
+        "roll_sh": -4.5
+      },
+      {
+        "frame": 15,
+        "roll_sh": -4.0
+      },
+      {
+        "frame": 18,
+        "roll_sh": -3.5
+      },
+      {
+        "frame": 21,
+        "roll_sh": -3.6
+      },
+      {
+        "frame": 24,
+        "roll_sh": -3.6
+      },
+      {
+        "frame": 27,
+        "roll_sh": -3.5
+      },
+      {
+        "frame": 30,
+        "roll": -1.0,
+        "roll_sh": -3.5
+      },
+      {
+        "frame": 33,
+        "roll": -1.7,
+        "roll_sh": -3.4
+      },
+      {
+        "frame": 36,
+        "roll": -2.0,
+        "roll_sh": -3.4
+      },
+      {
+        "frame": 39,
+        "roll": -1.5,
+        "roll_sh": -3.4
+      },
+      {
+        "frame": 42,
+        "roll": -1.2,
+        "roll_sh": -3.3
+      },
+      {
+        "frame": 45,
+        "roll": -7.7,
+        "roll_sh": -3.2
+      },
+      {
+        "frame": 48,
+        "roll": -8.6,
+        "roll_sh": -3.2
+      },
+      {
+        "frame": 51,
+        "roll": -8.4,
+        "roll_sh": -3.1
+      },
+      {
+        "frame": 54,
+        "roll": -8.7,
+        "roll_sh": -2.8
+      },
+      {
+        "frame": 57,
+        "roll": -5.1,
+        "roll_sh": -2.7
+      },
+      {
+        "frame": 60,
+        "roll": -1.8,
+        "roll_sh": -2.5
+      },
+      {
+        "frame": 63,
+        "roll": -1.9,
+        "roll_sh": -2.4
+      },
+      {
+        "frame": 66,
+        "roll": -1.9,
+        "roll_sh": -2.3
+      },
+      {
+        "frame": 69,
+        "roll": -2.7,
+        "roll_sh": -2.2
+      },
+      {
+        "frame": 72,
+        "roll": -6.4,
+        "roll_sh": -2.2
+      }
+    ]
+  },
+  "landscape": {
+    "fps": 24,
+    "samples": [
+      {
+        "frame": 0,
+        "roll_sh": 1.1
+      },
+      {
+        "frame": 3,
+        "roll_sh": 0.9
+      },
+      {
+        "frame": 6,
+        "roll_sh": 1.4
+      },
+      {
+        "frame": 9,
+        "roll_sh": 1.1
+      },
+      {
+        "frame": 12,
+        "roll_sh": 1.6
+      },
+      {
+        "frame": 15,
+        "roll_sh": 1.6
+      },
+      {
+        "frame": 18,
+        "roll_sh": 1.5
+      },
+      {
+        "frame": 21,
+        "roll_sh": 1.6
+      },
+      {
+        "frame": 24,
+        "roll_sh": 1.1
+      },
+      {
+        "frame": 27,
+        "roll_sh": 1.1
+      },
+      {
+        "frame": 30,
+        "roll_sh": 2.7
+      },
+      {
+        "frame": 33,
+        "roll_sh": 2.7
+      },
+      {
+        "frame": 36,
+        "roll_sh": 2.6
+      },
+      {
+        "frame": 39,
+        "roll": -3.0,
+        "roll_sh": 0.3
+      },
+      {
+        "frame": 42,
+        "roll": -0.9,
+        "roll_sh": 1.7
+      },
+      {
+        "frame": 45,
+        "roll": -2.1,
+        "roll_sh": 1.7
+      },
+      {
+        "frame": 48,
+        "roll": -5.1,
+        "roll_sh": 4.2
+      },
+      {
+        "frame": 51,
+        "roll": -3.7,
+        "roll_sh": 4.3
+      },
+      {
+        "frame": 54,
+        "roll": -3.8,
+        "roll_sh": 5.1
+      },
+      {
+        "frame": 57,
+        "roll": -2.5,
+        "roll_sh": 4.0
+      },
+      {
+        "frame": 60,
+        "roll": -2.4,
+        "roll_sh": 4.7
+      },
+      {
+        "frame": 63,
+        "roll": -2.0,
+        "roll_sh": 4.6
+      },
+      {
+        "frame": 66,
+        "roll": -2.3,
+        "roll_sh": 4.5
+      },
+      {
+        "frame": 69,
+        "roll": -1.4,
+        "roll_sh": 4.4
+      },
+      {
+        "frame": 72,
+        "roll": -2.1,
+        "roll_sh": 4.3
+      }
+    ]
+  }
+}

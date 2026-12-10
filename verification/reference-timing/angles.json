@@ -1,0 +1,242 @@
+{
+  "hana/idle.mp4": [
+    {
+      "sha256": "6e9164ad9cd35b5444c55ab58679e59ee7622b167c2cc375afa727b409c79ae3",
+      "peak_frame": 36,
+      "head_and_chest_degrees": [
+        0.55,
+        0.3
+      ],
+      "angle_difference_degrees": 0.25
+    },
+    {
+      "sha256": "3baaea31c93ca998f8a4c596dc3c350c1f209b3436501bd6fc022099fbe773c2",
+      "peak_frame": 87,
+      "head_and_chest_degrees": [
+        6.81,
+        -0.14
+      ],
+      "angle_difference_degrees": 6.95
+    }
+  ],
+  "hana/dialogue.mp4": [
+    {
+      "sha256": "d30d0ecce759b3d262c3c0ea6dfb271b8d92506366002e218c1a265c0ec11d73",
+      "peak_frame": 177,
+      "head_and_chest_degrees": [
+        3.39,
+        -0.04
+      ],
+      "angle_difference_degrees": 3.43
+    },
+    {
+      "sha256": "b7743f3495658aec08a5063661576019e42e8271868889d7363d82c979507471",
+      "peak_frame": 54,
+      "head_and_chest_degrees": [
+        6.88,
+        -0.13
+      ],
+      "angle_difference_degrees": 7.01
+    }
+  ],
+  "isol/idle.mp4": [
+    {
+      "sha256": "9779c53deeafe2b056a19ee7a3c6b1c7fd21b224ec6e3a675d2129eb17c31aa9",
+      "peak_frame": 138,
+      "head_and_chest_degrees": [
+        0.43,
+        0.89
+      ],
+      "angle_difference_degrees": 0.46
+    },
+    {
+      "sha256": "f8f7d2a502f9d1acefbf9be9f237d82943551631194f05eb5e0c47e85e6aff50",
+      "peak_frame": 105,
+      "head_and_chest_degrees": [
+        6.57,
+        -0.03
+      ],
+      "angle_difference_degrees": 6.6
+    }
+  ],
+  "isol/dialogue.mp4": [
+    {
+      "sha256": "21b959cb0498e8fbe86cbeda627a933106eeb0e0b2b5151ca5b865f6a5d40a60",
+      "peak_frame": 123,
+      "head_and_chest_degrees": [
+        3.21,
+        0.41
+      ],
+      "angle_difference_degrees": 2.8
+    },
+    {
+      "sha256": "6730eab2d7051c87e965e8ac6703d44a324f8cfe442a545fb95c900c4184a778",
+      "peak_frame": 54,
+      "head_and_chest_degrees": [
+        6.76,
+        0.09
+      ],
+      "angle_difference_degrees": 6.67
+    }
+  ],
+  "seorin/idle.mp4": [
+    {
+      "sha256": "cfc4b6f3fe85e0da5e37f34515282e0de1f7dd159e5cca652b628da6303d41fb",
+      "peak_frame": 156,
+      "head_and_chest_degrees": [
+        -0.86,
+        -0.29
+      ],
+      "angle_difference_degrees": 0.57
+    },
+    {
+      "sha256": "5b0d70117f8183ac2755ca4a2a762fcdc8ddb3e4ca12a0dde2ff9175ce380b89",
+      "peak_frame": 123,
+      "head_and_chest_degrees": [
+        -6.63,
+        0.54
+      ],
+      "angle_difference_degrees": 7.17
+    }
+  ],
+  "seorin/dialogue.mp4": [
+    {
+      "sha256": "fca78e7b6f1c6a4ad852f0e36e69f920c678c0014d5eeb11467bbac3b14cb22f",
+      "peak_frame": 225,
+      "head_and_chest_degrees": [
+        -3.17,
+        0.35
+      ],
+      "angle_difference_degrees": 3.52
+    },
+    {
+      "sha256": "307b758bdce7558dd4dfca955eaf20a0b3fbe9d58fe2fa94f209c8c4ed63182e",
+      "peak_frame": 63,
+      "head_and_chest_degrees": [
+        -6.46,
+        0.37
+      ],
+      "angle_difference_degrees": 6.83
+    }
+  ],
+  "doyun/idle.mp4": [
+    {
+      "sha256": "727f15ad39a4d690355be0c46a9a2f5d723ef5b877909db40ce9fd55d8d3ab90",
+      "peak_frame": 81,
+      "head_and_chest_degrees": [
+        -0.97,
+        -0.06
+      ],
+      "angle_difference_degrees": 0.91
+    },
+    {
+      "sha256": "34246d2a49e383607b5893626a9f72ee234b61e7cc387064703f05c822e840d1",
+      "peak_frame": 108,
+      "head_and_chest_degrees": [
+        -7.0,
+        0.42
+      ],
+      "angle_difference_degrees": 7.42
+    }
+  ],
+  "doyun/dialogue.mp4": [
+    {
+      "sha256": "695700c139560b85cb92502d7445c00709b470b68df6261694b8154d055c4d78",
+      "peak_frame": 141,
+      "head_and_chest_degrees": [
+        -3.85,
+        0.17
+      ],
+      "angle_difference_degrees": 4.02
+    },
+    {
+      "sha256": "726311a1137c8c17fb6026648c2ea34b52f289c8ae4e50dbe8dc582ff182a343",
+      "peak_frame": 75,
+      "head_and_chest_degrees": [
+        -6.96,
+        0.45
+      ],
+      "angle_difference_degrees": 7.41
+    }
+  ],
+  "jihu/idle.mp4": [
+    {
+      "sha256": "5bf7b20127326a747053ab814183fcb75882e0e3f67393021d9aa94cf6619419",
+      "peak_frame": 141,
+      "head_and_chest_degrees": [
+        0.37,
+        0.73
+      ],
+      "angle_difference_degrees": 0.36
+    },
+    {
+      "sha256": "5225c37645c46f56e18e84abf204ec810dab387594ff213df264868708e9679f",
+      "peak_frame": 132,
+      "head_and_chest_degrees": [
+        6.83,
+        -0.24
+      ],
+      "angle_difference_degrees": 7.07
+    }
+  ],
+  "jihu/dialogue.mp4": [
+    {
+      "sha256": "76af13cbc4d654e06889e35b30d104ed7e087d0e827a6416cfa919fbce12c202",
+      "peak_frame": 132,
+      "head_and_chest_degrees": [
+        3.14,
+        0.15
+      ],
+      "angle_difference_degrees": 2.99
+    },
+    {
+      "sha256": "7c9705985d6283c16a3d61833362126585b079791833c0886aad4dcac1ccdcd7",
+      "peak_frame": 72,
+      "head_and_chest_degrees": [
+        6.42,
+        -0.4
+      ],
+      "angle_difference_degrees": 6.82
+    }
+  ],
+  "hyeonu/idle.mp4": [
+    {
+      "sha256": "6a75478638dae9ab2ff78369fef010d98729fc85b08ad119351056a71e92a0a7",
+      "peak_frame": 54,
+      "head_and_chest_degrees": [
+        -0.09,
+        -0.63
+      ],
+      "angle_difference_degrees": 0.54
+    },
+    {
+      "sha256": "51b107dccd84d2ac34ed53fd3dcf82461b0097f5aaf1f4b47ae65d92118b89bc",
+      "peak_frame": 156,
+      "head_and_chest_degrees": [
+        -5.99,
+        0.35
+      ],
+      "angle_difference_degrees": 6.34
+    }
+  ],
+  "hyeonu/dialogue.mp4": [
+    {
+      "sha256": "ddc36b3268e534c8aaabca6f91187adbf4f7fbff9550cd28b3e59399e4bc440c",
+      "peak_frame": 150,
+      "head_and_chest_degrees": [
+        -2.84,
+        0.1
+      ],
+      "angle_difference_degrees": 2.94
+    },
+    {
+      "sha256": "3dc5282c8ba7dcca30c040a09ee211e85f74dfb9a567e8a69ecd7e170b8480c8",
+      "peak_frame": 84,
+      "head_and_chest_degrees": [
+        -5.94,
+        0.39
+      ],
+      "angle_difference_degrees": 6.33
+    }
+  ]
+}

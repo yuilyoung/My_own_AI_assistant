@@ -150,12 +150,25 @@ def controls(actor, action, t, duration, mouth=0.0, accents=()):
     )
     turn = {"nod": 1.25, "tilt": 2.1, "bow": 1.15, "greeting": 1.45}.get(action, 3.6)
     head_turn = side * (turn * orient + 1.25 * tilt) + 0.30 * settle
+    # In the seated reference the eye line rolls about seven degrees while
+    # the shoulders remain near level. For speech, use the first measured
+    # accent rather than running the same beat on every recording.
+    listening = 0.0
+    shoulder_reply = 0.0
+    if action in ("idle", "dialogue"):
+        onset = (1.3 + 0.12 * i) * tempo
+        if action == "dialogue" and accents:
+            onset = min(accents[0][0], duration * 0.40)
+        beat = (t - onset) / tempo
+        listening = side * arc(beat, -0.18, 0.24, 0.36, 0.77)
+        shoulder_reply = -side * arc(beat, 0.02, 0.43, 0.50, 0.91)
+        eye += side * 0.34 * arc(beat, -0.28, -0.12, 0.12, 0.44) * e
     body_pitch = bend * torso + 1.7 * chest_nod + 0.22 * breath
     head_pitch = bend * torso + 12.8 * head + 0.84 * p.nod * nod + 0.12 * delayed_breath
     point = e * (0.58 * inflection(t - 0.14) if speaking else 0.49 * body_tilt)
     warmth = e * (0.15 + 0.10 * listen + (0.11 if speaking else 0.0) * inflection(t))
     smile = warmth * (1.0 - min(1.0, mouth * 1.7)) * (1.0 - head)
-    body_roll = -1.83 * side * body_tilt + 0.46 * weight
+    body_roll = -1.83 * side * body_tilt + 0.46 * weight + 0.85 * shoulder_reply * e
     elbow = 4.6 * point + 0.30 * delayed_breath
     return {
         "smile": smile,
@@ -169,10 +182,10 @@ def controls(actor, action, t, duration, mouth=0.0, accents=()):
         "body_roll": body_roll,
         "neck_pitch": body_pitch + 8.0 * head + 2.4 * accent(t - 0.038),
         "neck_yaw": 1.32 * weight + 0.46 * head_turn,
-        "neck_roll": 2.84 * side * tilt + 0.38 * weight,
+        "neck_roll": 2.84 * side * tilt + 0.38 * weight + 2.1 * listening * e,
         "head_pitch": head_pitch,
         "head_yaw": head_turn,
-        "head_roll": 10.2 * tilt * side + 0.63 * weight,
+        "head_roll": 10.2 * tilt * side + 0.63 * weight + 6.8 * listening * e,
         "pelvis_x": 2.13 * weight + 1.05 * body_tilt * side,
         "pelvis_y": 1.72 * torso + 0.08 * breath,
         "pelvis_z": -8.2 * torso,

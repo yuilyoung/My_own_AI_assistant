@@ -14,8 +14,8 @@
       "frames": 168
     },
     "doyun/dialogue.mp4": {
-      "sha256": "695700c139560b85cb92502d7445c00709b470b68df6261694b8154d055c4d78",
-      "rgb24_sha256": "7bbc5f0eab076cf6f7fc2c2134a27df333e8af91bc32b6df15c96a757b3ef80e",
+      "sha256": "726311a1137c8c17fb6026648c2ea34b52f289c8ae4e50dbe8dc582ff182a343",
+      "rgb24_sha256": "5c5675295216dd5b546977a1cc1428b5f079f4d4f62dbe1c70c49e45e6567676",
       "frames": 275
     },
     "doyun/greeting.mp4": {
@@ -24,8 +24,8 @@
       "frames": 219
     },
     "doyun/idle.mp4": {
-      "sha256": "727f15ad39a4d690355be0c46a9a2f5d723ef5b877909db40ce9fd55d8d3ab90",
-      "rgb24_sha256": "42a619331e7a750cef2cf75b90af780e545e92ea61df06ed7c149a7c2d2fde07",
+      "sha256": "34246d2a49e383607b5893626a9f72ee234b61e7cc387064703f05c822e840d1",
+      "rgb24_sha256": "2d200e8d2353d7890c9af89e525b58bcd0c97ec5bb1b831f7c782f20cbaa254d",
       "frames": 288
     },
     "doyun/intro.mp4": {
@@ -59,8 +59,8 @@
       "frames": 168
     },
     "hana/dialogue.mp4": {
-      "sha256": "d30d0ecce759b3d262c3c0ea6dfb271b8d92506366002e218c1a265c0ec11d73",
-      "rgb24_sha256": "d07f049a90e73da10398078794fd4c1d2785a229d282a3769ad10b428c8d3c79",
+      "sha256": "b7743f3495658aec08a5063661576019e42e8271868889d7363d82c979507471",
+      "rgb24_sha256": "0feffe45e535148e0b5873b78238528f856a6f0724a97b739f8829d1015b7bcb",
       "frames": 330
     },
     "hana/greeting.mp4": {
@@ -69,8 +69,8 @@
       "frames": 426
     },
     "hana/idle.mp4": {
-      "sha256": "6e9164ad9cd35b5444c55ab58679e59ee7622b167c2cc375afa727b409c79ae3",
-      "rgb24_sha256": "2a1bddac5cc1bc2f76b85000ee49177b54fef537194e5e80bb426b02b760b139",
+      "sha256": "3baaea31c93ca998f8a4c596dc3c350c1f209b3436501bd6fc022099fbe773c2",
+      "rgb24_sha256": "0379c85cb1f0f1e7cd353ba60cc32c5f6f0601f42e1f7f6861cd249cc289de00",
       "frames": 288
     },
     "hana/intro.mp4": {
@@ -104,8 +104,8 @@
       "frames": 168
     },
     "hyeonu/dialogue.mp4": {
-      "sha256": "ddc36b3268e534c8aaabca6f91187adbf4f7fbff9550cd28b3e59399e4bc440c",
-      "rgb24_sha256": "663663978c60f48e6672df28fb3950e719edc826c3cf53f4a0e8baab2698e0c3",
+      "sha256": "3dc5282c8ba7dcca30c040a09ee211e85f74dfb9a567e8a69ecd7e170b8480c8",
+      "rgb24_sha256": "6408d806feab9b002bc99b120e586c6bfab80f618a67c9caab5f9ea4cff215b1",
       "frames": 336
     },
     "hyeonu/greeting.mp4": {
@@ -114,8 +114,8 @@
       "frames": 280
     },
     "hyeonu/idle.mp4": {
-      "sha256": "6a75478638dae9ab2ff78369fef010d98729fc85b08ad119351056a71e92a0a7",
-      "rgb24_sha256": "ec6ec0e58215297c6902eabb067abcd8027ff1f598525aa61a9145f4da6e1e91",
+      "sha256": "51b107dccd84d2ac34ed53fd3dcf82461b0097f5aaf1f4b47ae65d92118b89bc",
+      "rgb24_sha256": "c1a0a464d15b9ef142db121473300ef859240cc3f2c8ef09a38ced58ab2eaa1d",
       "frames": 288
     },
     "hyeonu/intro.mp4": {
@@ -149,8 +149,8 @@
       "frames": 168
     },
     "isol/dialogue.mp4": {
-      "sha256": "21b959cb0498e8fbe86cbeda627a933106eeb0e0b2b5151ca5b865f6a5d40a60",
-      "rgb24_sha256": "f259b6c4f4f27bd700efd750d88ff2d0e7174e93b9fba5b7eb961682eb6c4d3e",
+      "sha256": "6730eab2d7051c87e965e8ac6703d44a324f8cfe442a545fb95c900c4184a778",
+      "rgb24_sha256": "ae40450877df9a8ac4e28b77d593dce183d9778771f1d6716e2c71bc046d00ff",
       "frames": 242
     },
     "isol/greeting.mp4": {
@@ -159,8 +159,8 @@
       "frames": 430
     },
     "isol/idle.mp4": {
-      "sha256": "9779c53deeafe2b056a19ee7a3c6b1c7fd21b224ec6e3a675d2129eb17c31aa9",
-      "rgb24_sha256": "f846b60ec2205dcfd3622c6c8b4820ae066d64b8b7977295aca638706451a086",
+      "sha256": "f8f7d2a502f9d1acefbf9be9f237d82943551631194f05eb5e0c47e85e6aff50",
+      "rgb24_sha256": "d255a4df491a2ed2965c5ae08cffda5cfafea5656e18a5c955b9778d8877a8ec",
       "frames": 288
     },
     "isol/intro.mp4": {
@@ -194,8 +194,8 @@
       "frames": 168
     },
     "jihu/dialogue.mp4": {
-      "sha256": "76af13cbc4d654e06889e35b30d104ed7e087d0e827a6416cfa919fbce12c202",
-      "rgb24_sha256": "f9e9a4978882f0c88d83856faf7ebd3733d84cc1cbb78270bb7936158a9464fc",
+      "sha256": "7c9705985d6283c16a3d61833362126585b079791833c0886aad4dcac1ccdcd7",
+      "rgb24_sha256": "97b3060e512cdd21c60fb1b8b364f54df308987dbd3ff35b2c1945888fc92002",
       "frames": 276
     },
     "jihu/greeting.mp4": {
@@ -204,8 +204,8 @@
       "frames": 252
     },
     "jihu/idle.mp4": {
-      "sha256": "5bf7b20127326a747053ab814183fcb75882e0e3f67393021d9aa94cf6619419",
-      "rgb24_sha256": "177125b61576d546b9965be120334f8665144fb85a56473a79b5ebef97b484ec",
+      "sha256": "5225c37645c46f56e18e84abf204ec810dab387594ff213df264868708e9679f",
+      "rgb24_sha256": "5e91c41aff43e7b8d973af7144eee9ae004122f78f2fbfdfa10edde079cc9c65",
       "frames": 288
     },
     "jihu/intro.mp4": {
@@ -239,8 +239,8 @@
       "frames": 168
     },
     "seorin/dialogue.mp4": {
-      "sha256": "fca78e7b6f1c6a4ad852f0e36e69f920c678c0014d5eeb11467bbac3b14cb22f",
-      "rgb24_sha256": "2c0a51a32b514beb589cc250b4ef9c9234f9dfb12f500583424785c270164171",
+      "sha256": "307b758bdce7558dd4dfca955eaf20a0b3fbe9d58fe2fa94f209c8c4ed63182e",
+      "rgb24_sha256": "59d56855dc21d31b1c6a139cd0e4cd6a6a97e31da05d0de127dbf02b3b596b5f",
       "frames": 380
     },
     "seorin/greeting.mp4": {
@@ -249,8 +249,8 @@
       "frames": 477
     },
     "seorin/idle.mp4": {
-      "sha256": "cfc4b6f3fe85e0da5e37f34515282e0de1f7dd159e5cca652b628da6303d41fb",
-      "rgb24_sha256": "83db99b79aa70ac60604ca6619884dcec0b5e790b7f39d7c43e652c1d6d42f78",
+      "sha256": "5b0d70117f8183ac2755ca4a2a762fcdc8ddb3e4ca12a0dde2ff9175ce380b89",
+      "rgb24_sha256": "793969934ed51c18f8a806a3555b8cdcb85e011820535b71e830614b9f730e34",
       "frames": 288
     },
     "seorin/intro.mp4": {

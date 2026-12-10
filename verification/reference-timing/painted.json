@@ -1,0 +1,162 @@
+{
+  "before": {
+    "hana": {
+      "0": {
+        "head-angle": 0,
+        "torso-angle": 0.1756
+      },
+      "21": {
+        "head-angle": 1.7784,
+        "torso-angle": 0.3586
+      },
+      "39": {
+        "head-angle": -3.7613,
+        "torso-angle": 2.1327
+      },
+      "54": {
+        "head-angle": -3.5974,
+        "torso-angle": 2.7454
+      },
+      "78": {
+        "head-angle": 0.5597,
+        "torso-angle": 1.6324
+      },
+      "94": {
+        "head-angle": 1.7841,
+        "torso-angle": 0.6394
+      }
+    },
+    "isol": {
+      "0": {
+        "head-angle": 0,
+        "torso-angle": 0.1404
+      },
+      "21": {
+        "head-angle": 1.2883,
+        "torso-angle": 0.4244
+      },
+      "39": {
+        "head-angle": 3.7189,
+        "torso-angle": 0.2549
+      },
+      "54": {
+        "head-angle": 5.6648,
+        "torso-angle": -0.4979
+      },
+      "78": {
+        "head-angle": 5.0973,
+        "torso-angle": -0.8358
+      },
+      "94": {
+        "head-angle": 3.2186,
+        "torso-angle": -0.4806
+      }
+    },
+    "seorin": {
+      "0": {
+        "head-angle": 0,
+        "torso-angle": 0.1385
+      },
+      "21": {
+        "head-angle": 1.9207,
+        "torso-angle": 0.2928
+      },
+      "39": {
+        "head-angle": -1.4362,
+        "torso-angle": 1.3133
+      },
+      "54": {
+        "head-angle": -2.2567,
+        "torso-angle": 2.0922
+      },
+      "78": {
+        "head-angle": -0.9506,
+        "torso-angle": 2.0323
+      },
+      "94": {
+        "head-angle": 1.2452,
+        "torso-angle": 1.2611
+      }
+    }
+  },
+  "after": {
+    "hana": {
+      "0": {
+        "head-angle": 0,
+        "torso-angle": 0.1756
+      },
+      "21": {
+        "head-angle": -2.7288,
+        "torso-angle": 1.1132
+      },
+      "39": {
+        "head-angle": -3.16,
+        "torso-angle": 1.7642
+      },
+      "54": {
+        "head-angle": 1.5534,
+        "torso-angle": 0.9146
+      },
+      "78": {
+        "head-angle": 1.56,
+        "torso-angle": 0.4933
+      },
+      "94": {
+        "head-angle": 1.5243,
+        "torso-angle": 0.4461
+      }
+    },
+    "isol": {
+      "0": {
+        "head-angle": 0,
+        "torso-angle": 0.1404
+      },
+      "21": {
+        "head-angle": 3.5147,
+        "torso-angle": 0.1059
+      },
+      "39": {
+        "head-angle": 5.4812,
+        "torso-angle": -0.1583
+      },
+      "54": {
+        "head-angle": 4.5869,
+        "torso-angle": -0.0132
+      },
+      "78": {
+        "head-angle": 1.1857,
+        "torso-angle": 0.7459
+      },
+      "94": {
+        "head-angle": 1.3967,
+        "torso-angle": 0.7389
+      }
+    },
+    "seorin": {
+      "0": {
+        "head-angle": 0,
+        "torso-angle": 0.1385
+      },
+      "21": {
+        "head-angle": -0.7137,
+        "torso-angle": 0.6926
+      },
+      "39": {
+        "head-angle": -2.0165,
+        "torso-angle": 1.4364
+      },
+      "54": {
+        "head-angle": 0.052,
+        "torso-angle": 1.27
+      },
+      "78": {
+        "head-angle": 1.6843,
+        "torso-angle": 0.6852
+      },
+      "94": {
+        "head-angle": 1.5261,
+        "torso-angle": 0.6354
+      }
+    }
+  }
+}
