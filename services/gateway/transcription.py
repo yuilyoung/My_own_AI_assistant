@@ -124,7 +124,9 @@ class Transcriptions:
         for job in list(self.jobs.values()):
             job.status, job.text = "cancelled", None
         for task in tasks:
-            task.cancel()
+            # Do not interrupt provider cleanup already started by cancellation.
+            if not task.done() and not task.cancelling():
+                task.cancel()
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
         self.jobs.clear()

@@ -224,3 +224,54 @@ async def test_expired_transcript_does_not_block_a_new_text_turn(tmp_path, monke
     assert sid not in manager.current
     await manager.close()
     store.close()
+
+
+@pytest.mark.parametrize("cancel_first", [True, False])
+async def test_shutdown_does_not_interrupt_stt_provider_cleanup(tmp_path, cancel_first):
+    from gateway.transcription import Transcriptions
+
+    entered = asyncio.Event()
+    cleanup_started = asyncio.Event()
+    release = asyncio.Event()
+    cleaned = asyncio.Event()
+
+    class SlowCleanupSTT:
+        async def transcribe(self, data):
+            entered.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cleanup_started.set()
+                await release.wait()
+                cleaned.set()
+
+    store = Store(tmp_path / "db.sqlite3")
+    manager = Transcriptions(store, SlowCleanupSTT())
+    sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+    closes = []
+    try:
+        job = manager.start(sid, wav_bytes())
+        task = manager.jobs[job["id"]].task
+        await asyncio.wait_for(entered.wait(), 2)
+        if cancel_first:
+            manager.cancel(sid, job["id"])
+        else:
+            closes.append(asyncio.create_task(manager.close()))
+        await asyncio.wait_for(cleanup_started.wait(), 2)
+        closes.append(asyncio.create_task(manager.close()))
+        await asyncio.sleep(0)
+        assert task.cancelling() == 1
+        assert manager.inference.locked()
+        assert not cleaned.is_set()
+        release.set()
+        await asyncio.wait_for(asyncio.gather(*closes), 2)
+        assert cleaned.is_set()
+        assert not manager.inference.locked()
+        assert not manager.jobs
+        assert not manager.current
+        assert store.history(sid) == []
+    finally:
+        release.set()
+        await asyncio.gather(*closes, return_exceptions=True)
+        await manager.close()
+        store.close()
