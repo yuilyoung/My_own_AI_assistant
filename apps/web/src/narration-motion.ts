@@ -512,7 +512,7 @@ export function createNarrationMotion(
     );
     pose.torsoX = torsoX.advance(pose.headYaw * 0.14 + armLean * 1.1);
     pose.torsoAngle = torso.advance(
-      turn * 0.32 - lean * tilt * 0.65 + armLean * 0.18,
+      turn * 0.32 - lean * tilt * 0.48 + armLean * 0.18,
     );
     pose.torsoY =
       -pose.breath * 0.8 + pose.headY * 0.17 + pose.torsoPitch * 0.2;

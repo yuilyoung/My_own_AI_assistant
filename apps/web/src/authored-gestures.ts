@@ -154,11 +154,15 @@ export const authoredGestures = {
   tilt: author(94, {
     lean: [
       [0, 0],
-      [10, -0.1],
-      [12, -0.1],
-      [20, 0],
-      [36, 1],
-      [58, 1],
+      // Eye-line roll, measured relative to the shoulders in the seated take.
+      [8, -0.04],
+      [15, 0.84],
+      [23, 0.96],
+      [31, 0.92],
+      [38, 1],
+      [46, 0.48],
+      [53, 0.05],
+      [65, 0],
       [94, 0],
     ],
   }),
