@@ -10,7 +10,7 @@ import mediapipe as mp
 import numpy as np
 
 
-def measure(detector, data):
+def measure(detector, data, *, with_depth=False):
     image = data["original"]
     j = data["joints"]
     span = np.linalg.norm(j[11] - j[12])
@@ -33,7 +33,13 @@ def measure(detector, data):
                 pts = pts * [x1 - x0, y1 - y0] + [x0, y0]
                 err = np.linalg.norm(pts[0] - j[16])
                 if err < span * 0.30:
-                    candidates.append((err, pts))
+                    depth = (x1 - x0) * np.asarray([p.z for p in hand.landmark])
+                    candidates.append(
+                        (
+                            err,
+                            np.column_stack([pts, depth - depth[0]]) if with_depth else pts,
+                        )
+                    )
             if candidates and candidates[-1][0] < span * 0.16:
                 break
         if candidates:
@@ -47,6 +53,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("actors", nargs="+")
+    parser.add_argument(
+        "--depth-only",
+        action="store_true",
+        help="save wrist-relative depths beside the sleeve observations",
+    )
     args = parser.parse_args()
     with mp.solutions.hands.Hands(
         static_image_mode=True,
@@ -72,7 +83,30 @@ if __name__ == "__main__":
                 if not path.exists():
                     continue
                 data = np.load(path)
-                pts = measure(detector, data)
+                pts = measure(detector, data, with_depth=args.depth_only)
+                if args.depth_only:
+                    stored = json.loads((dest / (name + "-hand.json")).read_text())
+                    # Previous photo observations and the depth estimate must
+                    # describe the same hand and the same cropped camera view.
+                    residual = float(np.linalg.norm(pts[:, :2] - stored["points"], axis=1).max())
+                    if residual > 1.0:
+                        raise ValueError(
+                            f"Different hand observation at {actor}/{name}: {residual:.2f}px"
+                        )
+                    depth_path = (
+                        Path(__file__).with_name("arm-plates") / actor / (name + "-depth.json")
+                    )
+                    depth_path.parent.mkdir(parents=True, exist_ok=True)
+                    depth_path.write_text(
+                        json.dumps(
+                            {
+                                "source_sha256": stored["source_sha256"],
+                                "depth": pts[:, 2].round(5).tolist(),
+                            }
+                        )
+                        + "\n"
+                    )
+                    continue
                 result = {
                     "source": name,
                     "points": pts.round(4).tolist(),

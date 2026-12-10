@@ -10,11 +10,9 @@ import tempfile
 import time
 from pathlib import Path
 
-import bow_bust
 import cv2
 import numpy as np
 from bow_bust import BowBust
-from bow_rife import BowRife
 from native_rig import H, PhotoRig, W
 from performance import ACTORS, CAST, blink_at, controls
 from photo_head import RegisteredHead
@@ -37,9 +35,9 @@ class Line:
             for g in ("audio3d", "audio")
             if (p := repo / "apps/web/src" / g / (key + ".mp3")).is_file()
         )
-        self.cues = json.loads((repo / "apps/web/src/audio3d/korean-syllables.json").read_text())[
-            key
-        ]
+        self.cues = json.loads(
+            (repo / "apps/web/src/audio3d/korean-syllables.json").read_text()
+        )[key]
         raw = subprocess.check_output(
             [
                 "ffmpeg",
@@ -60,7 +58,9 @@ class Line:
         self.duration = len(self.samples) / 16000
         # The body and voice share the decoded audio clock. Coarticulation changes
         # by onset/coda, not one generic open-mouth image at every syllable peak.
-        self.max_energy = max(0.023, float(np.percentile(np.abs(self.samples), 86)) * 0.86)
+        self.max_energy = max(
+            0.023, float(np.percentile(np.abs(self.samples), 86)) * 0.86
+        )
 
     def accents(self, actor, action):
         # Pick the stressed vowel of a voiced group. Discard syllable taps too
@@ -89,7 +89,9 @@ class Line:
         # Favor a release after a phrase rather than closing on its accent.
         gaps = [
             (end + min(150, (start - end) * 0.44)) / 1000
-            for end, start in zip(self.cues["end"][:-1], self.cues["start"][1:], strict=True)
+            for end, start in zip(
+                self.cues["end"][:-1], self.cues["start"][1:], strict=True
+            )
             if start - end > 105
         ]
         marks = []
@@ -105,7 +107,7 @@ class Line:
         c = self.cues
         ms = t * 1000
         i = np.searchsorted(c["start"], ms, side="right") - 1
-        k = int(round(t * 16000))
+        k = round(t * 16000)
         piece = self.samples[max(0, k - 280) : k + 280]
         energy = math.sqrt(float(np.mean(piece * piece))) if len(piece) else 0.0
         if i < 0 or ms >= c["end"][i]:
@@ -120,7 +122,10 @@ class Line:
             middle = float(spec[(frequency >= 1000) & (frequency < 2800)].sum())
             upper = float(spec[frequency >= 3400].sum())
             sonority = (low + 0.35 * middle) / (low + middle + upper + 1e-12)
-            strength = float(np.clip((energy - floor) / (self.max_energy * 1.12), 0, 1)) ** 0.72
+            strength = (
+                float(np.clip((energy - floor) / (self.max_energy * 1.12), 0, 1))
+                ** 0.72
+            )
             return strength * (0.35 + 0.49 * sonority), float(
                 np.clip(0.88 - middle / (low + middle + 1e-12), 0.08, 0.82)
             )
@@ -174,18 +179,19 @@ class Take:
         r.calibrated_head = True
         r.base = r.geometry(r.xy)
         r.facial = r.geometry(r.face)
-        r.register_hanging_fingertips(
-            controls(actor, "bow", CAST[actor].bottom + 0.08, SILENT["bow"] - 1 / FPS)
-        )
         self.self_expression = self.head.expressions[0]
-        self.bust = BowBust(work, actor, r, self.head)
+        self.bust = None
 
     def configure(self, act):
         self.action = act
+        if act in ("bow", "greeting") and self.bust is None:
+            self.bust = BowBust(self.work, self.actor, self.rig, self.head)
         self.line = Line(self.repo, self.actor, act) if act in SPEECH else None
         self.duration = self.line.duration if self.line else SILENT[act]
         self.frames = (
-            round(self.duration * FPS) if self.line is None else math.ceil(self.duration * FPS)
+            round(self.duration * FPS)
+            if self.line is None
+            else math.ceil(self.duration * FPS)
         )
         self.duration_frames = (self.frames - 1) / FPS
         delivery = CAST[self.actor]
@@ -203,8 +209,15 @@ class Take:
 
     def frame(self, n):
         t = n / FPS
+        # Rest is shared with poster, gesture and live-mouth cuts. Close the
+        # optical exposure gradually on entry and return the exact detail in UV
+        # space before exit, never dissolve two different posed frames.
+        distance = np.clip(min(n, self.frames - n - 1) / (0.24 * FPS), 0, 1)
+        self.rig.photograph.rest_exposure = float(1 - distance**2 * (3 - 2 * distance))
         aperture, roundness = self.line.at(t) if self.line else (0.0, 0.1)
-        c = controls(self.actor, self.action, t, self.duration_frames, aperture, self.accents)
+        c = controls(
+            self.actor, self.action, t, self.duration_frames, aperture, self.accents
+        )
         c["jaw_open"] = aperture
         blink = blink_at(t, self.blinks, CAST[self.actor].tempo)
         if self.action not in ("greeting", "bow"):
@@ -216,9 +229,8 @@ class Take:
             )
             film = self.rig.render(c, tex)
         else:
-            xy, *_ = self.head.geometry(c)
-            body = self.rig.render(c, self.rig.image)
-            film = self.bust.render(c, aperture, roundness, blink, body, xy)
+            xy = self.bust.pose_face(c)
+            film = self.bust.render(c, aperture, roundness, blink)
         if n in (0, self.frames - 1) and aperture < 0.04:
             film = self.rig.image.copy()
             xy[:468] = self.rig.face[:468]
@@ -236,7 +248,9 @@ class Take:
         trans = []
         measured = []
         t0 = time.monotonic()
-        with tempfile.NamedTemporaryFile(suffix=".mp4", dir=dest.parent, delete=False) as tmp:
+        with tempfile.NamedTemporaryFile(
+            suffix=".mp4", dir=dest.parent, delete=False
+        ) as tmp:
             path = Path(tmp.name)
         args = [
             "ffmpeg",
@@ -278,7 +292,9 @@ class Take:
             "-preset",
             "medium",
             "-crf",
-            "17",
+            "15",
+            "-x264-params",
+            "aq-mode=3:qcomp=0.72",
             "-pix_fmt",
             "yuv420p",
             "-movflags",
@@ -290,7 +306,9 @@ class Take:
             for n in range(self.frames):
                 im, xy, c = self.frame(n)
                 process.stdin.write(im.tobytes())
-                trans.append(np.linalg.lstsq(base, xy[idx], rcond=None)[0].T.round(7).tolist())
+                trans.append(
+                    np.linalg.lstsq(base, xy[idx], rcond=None)[0].T.round(7).tolist()
+                )
                 measured.append(
                     [
                         round(float(z), 3)
@@ -334,10 +352,9 @@ class Take:
                     ],
                     "video_sha256": sha(dest),
                     "audio_sha256": sha(self.line.audio) if self.line else None,
-                    "exposure_interpolation": "rife-v4.6"
+                    "exposure_interpolation": "fixed-material-chart"
                     if action in ("greeting", "bow")
-                    and isinstance(bow_bust.aligned_transition, BowRife)
-                    else "depth-projection",
+                    else "registered-sensor-texture",
                 },
                 separators=(",", ":"),
             )
@@ -377,13 +394,7 @@ def main():
     p.add_argument("actions", nargs="+", choices=(*SPEECH, *SILENT))
     p.add_argument("--frame", type=int)
     p.add_argument("--out-frame", type=Path)
-    p.add_argument("--rife-bin", type=Path)
-    p.add_argument("--rife-model", type=Path)
     args = p.parse_args()
-    if bool(args.rife_bin) != bool(args.rife_model):
-        p.error("Supply both RIFE executable and model directory")
-    if args.rife_bin:
-        bow_bust.aligned_transition = BowRife(args.rife_bin, args.rife_model)
     take = Take(args.work, args.repo, args.actor)
     for action in args.actions:
         take.configure(action)

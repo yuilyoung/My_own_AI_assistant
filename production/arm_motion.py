@@ -1,7 +1,7 @@
 """Render a full photographic arm on a fixed-length skeleton at each 60 Hz shutter.
 
-The arm and hand use spatial opacity mattes. A frame never crossfades two
-exposures or resamples a neighbouring video frame.
+Every moving exposure samples its own skeleton and overlapping photographic
+surfaces. The locked camera uses no neighbouring video frames.
 """
 
 import argparse
@@ -15,9 +15,11 @@ from typing import NamedTuple
 
 import cv2
 import numpy as np
+from photo_sampling import Photograph
 from scipy.interpolate import PchipInterpolator
 from scipy.ndimage import distance_transform_edt, gaussian_filter1d, maximum_filter1d
 from scipy.spatial import Delaunay
+from scipy.spatial.transform import Rotation, RotationSpline
 
 cv2.setNumThreads(1)
 W, H = 384, 640
@@ -61,10 +63,6 @@ def angle(v):
     return math.atan2(v[1], v[0])
 
 
-def wrap(a):
-    return (a + np.pi) % (2 * np.pi) - np.pi
-
-
 def ease(t):
     t = np.clip(t, 0, 1)
     return t * t * t * (10 + t * (-15 + 6 * t))
@@ -77,10 +75,6 @@ def phase(t, start, peak, hold, end):
 def read_npz(path):
     with np.load(path) as f:
         return {k: f[k] for k in f.files}
-
-
-def direction(a):
-    return np.array([math.cos(a), math.sin(a)])
 
 
 def smooth(t):
@@ -113,9 +107,11 @@ def read_points(path):
 
 
 class Hand:
-    def __init__(self, image, alpha, points):
-        self.image = image
+    def __init__(self, photograph, alpha, points):
+        self.photograph = photograph
+        image = photograph.sample(GRID)
         self.alpha = alpha.astype("float32") / 255
+        self.signed_alpha = distance_field(self.alpha)
         self.joints = points.astype("float64")
         ys, xs = np.where(alpha > 8)
         if not xs.size:
@@ -153,6 +149,17 @@ class Hand:
         values = np.exp(-(ds**2 - (ds.min(1) ** 2)[:, None]) / (2 * 2.25**2))
         self.weights = values / values.sum(axis=1)[:, None]
         self.src_axis = angle(points[9] - points[0])
+        self.bone_positions = np.column_stack(
+            [
+                np.clip(
+                    ((self.verts - points[a]) @ (points[b] - points[a]))
+                    / max(np.sum((points[b] - points[a]) ** 2), 1e-6),
+                    0,
+                    1,
+                )
+                for a, b in self.bones
+            ]
+        )
         # Extrapolate *photographed skin* into UV coordinates temporarily hidden
         # by a folded finger; a missing UV sample may never mean transparent skin.
         r, g, b = (image[:, :, c].astype(float) for c in (2, 1, 0))
@@ -174,7 +181,7 @@ class Hand:
             dest += self.weights[:, n, None] * transformed
         return dest
 
-    def sample(self, dest, joints, box):
+    def sample(self, dest, joints, depth, box):
         lo, hi = box
         gx, gy = np.meshgrid(np.arange(lo[0], hi[0]), np.arange(lo[1], hi[1]))
         grid = np.dstack([gx, gy]).astype("float32")
@@ -201,21 +208,49 @@ class Hand:
             radiance += softness[..., None] * layer
             total += softness
         direct = np.full_like(grid, -100)
+        # Depth-test self-overlapping fingers. The old 2D mesh order changed
+        # the visible nail/knuckle when triangles crossed during palm roll.
+        start, end = np.asarray(self.bones).T
+        vertex_z = np.sum(
+            self.weights * (depth[start] + self.bone_positions * (depth[end] - depth[start])),
+            axis=1,
+        )
+        z_buffer = np.full(grid.shape[:2], np.inf)
         for ti in self.tris:
             tri = np.float32(dest[ti])
             minp = np.maximum(np.floor(tri.min(0) - 1).astype(int), lo)
             maxp = np.minimum(np.ceil(tri.max(0) + 2).astype(int), hi)
             if (maxp <= minp).any():
                 continue
-            mat = cv2.getAffineTransform(tri, np.float32(self.verts[ti]))
-            mask = np.zeros((maxp[1] - minp[1], maxp[0] - minp[0]), np.uint8)
-            cv2.fillConvexPoly(mask, np.int32(np.rint((tri - minp) * 16)), 1, shift=4)
             area = np.s_[minp[1] - lo[1] : maxp[1] - lo[1], minp[0] - lo[0] : maxp[0] - lo[0]]
-            keep = mask.astype(bool)
-            direct[area][keep] = grid[area][keep] @ mat[:, :2].T + mat[:, 2]
+            # Sample at the actual subpixel triangle, rather than assigning an
+            # overfilled edge pixel a different triangle's extrapolated UV.
+            a, b = tri[1] - tri[0], tri[2] - tri[0]
+            determinant = a[0] * b[1] - a[1] * b[0]
+            if abs(determinant) < 0.01:
+                continue
+            delta = grid[area] - tri[0]
+            u = (delta[..., 0] * b[1] - delta[..., 1] * b[0]) / determinant
+            v = (a[0] * delta[..., 1] - a[1] * delta[..., 0]) / determinant
+            keep = (u >= -1e-5) & (v >= -1e-5) & (u + v <= 1.00001)
+            original = self.verts[ti]
+            uv = (
+                original[0]
+                + u[..., None] * (original[1] - original[0])
+                + v[..., None] * (original[2] - original[0])
+            )
+            x = np.clip(np.rint(uv[..., 0]).astype(int), 0, W - 1)
+            y = np.clip(np.rint(uv[..., 1]).astype(int), 0, H - 1)
+            depth0, depth1, depth2 = vertex_z[ti]
+            z = depth0 + u * (depth1 - depth0) + v * (depth2 - depth0)
+            # The photo's empty UVs cannot occlude a visible finger behind it.
+            z += np.where(self.alpha[y, x] > 0.12, 0.0, 1000.0)
+            keep &= z < z_buffer[area]
+            direct[area][keep] = uv[keep]
+            z_buffer[area][keep] = z[keep]
         alpha = cv2.remap(self.alpha, direct, None, cv2.INTER_LINEAR)
-        use = alpha > 0.68
-        coords[use] = direct[use]
+        boundary = cv2.remap(self.signed_alpha, direct, None, cv2.INTER_LINEAR, borderValue=-12)
+
         sharp = cv2.remap(
             self.opaque_texture,
             coords,
@@ -225,10 +260,10 @@ class Hand:
         )
         # A whole-body matte underestimates fingertips. For directly observed
         # UVs retain the original photograph's nails, highlights and creases.
-        recorded = cv2.remap(self.image, direct, None, cv2.INTER_LINEAR)
-        sharp[use] = recorded[use]
+        recorded = self.photograph.sample(direct)
+        sharp = blend(sharp, recorded, smooth((alpha - 0.50) / 0.37))
         diffuse = np.uint8(np.clip(radiance / np.maximum(total[..., None], 1e-12), 0, 255))
-        return sharp, alpha, diffuse
+        return sharp, alpha, diffuse, boundary
 
 
 def distance_field(matte):
@@ -252,10 +287,15 @@ def hand_surface(joints, elbow, radius, grid):
     wrist_width = radius * 2.40
 
     def polygon(pts):
-        pts = cv2.convexHull(np.float32(pts - grid[0, 0]))
-        mask = np.zeros(grid.shape[:2], np.uint8)
-        cv2.fillConvexPoly(mask, np.int32(np.rint(pts * 16)), 1, shift=4)
-        return distance_field(mask)
+        hull = cv2.convexHull(np.float32(pts), clockwise=False).reshape(-1, 2)
+        distance = np.full(grid.shape[:2], np.inf)
+        inside = np.ones(grid.shape[:2], bool)
+        for a, b in zip(hull, np.roll(hull, -1, axis=0)):
+            edge = b - a
+            delta = grid - a
+            inside &= edge[0] * delta[..., 1] - edge[1] * delta[..., 0] >= 0
+            distance = np.minimum(distance, segment_distance(grid, a, b))
+        return np.where(inside, distance, -distance)
 
     # The wrist continues proximally under the cuff, including when the palm
     # flexes and the visible cuff points a different direction to the fingers.
@@ -282,6 +322,9 @@ def hand_surface(joints, elbow, radius, grid):
             ]
         )
     )
+    # The palm still presents its lateral thickness when the metacarpals
+    # line up in the camera. Never let a laterally viewed hand collapse flat.
+    palm = np.maximum(palm, radius * 1.45 - segment_distance(grid, wrist, joints[9]))
     for digit, start in enumerate((1, 5, 9, 13, 17)):
         width = radius * [1.04, 1.02, 1.05, 0.93, 0.80][digit]
         for n in range(3):
@@ -313,16 +356,14 @@ class Take:
         self.span = np.linalg.norm(self.joints[11] - self.s)
         self.upper = np.linalg.norm(self.e - self.s)
         self.fore = np.linalg.norm(self.w - self.e)
-        self.upper_angle = angle(self.e - self.s)
-        self.fore_angle = angle(self.w - self.e)
-        self.rest_hand_angle = angle(self.neutral_hand[9] - self.neutral_hand[0])
+        self.sensor = Photograph(root, actor, "body-front", self.base)
         self.hand = Hand(
-            self.target["original"],
+            Photograph(root, actor, gesture, self.target),
             cv2.imread(str(src / (gesture + "-hand-matte.png")), 0),
             self.target_hand,
         )
         self.relaxed = Hand(
-            self.base["original"],
+            self.sensor,
             cv2.imread(str(src / "body-front-hand-matte.png"), 0),
             self.neutral_hand,
         )
@@ -343,11 +384,77 @@ class Take:
             self.plates.append(
                 (
                     key,
-                    Hand(intermediate["original"], cv2.imread(str(mask), 0), points),
+                    Hand(
+                        Photograph(root, actor, name, intermediate),
+                        cv2.imread(str(mask), 0),
+                        points,
+                    ),
                     name,
                 )
             )
         self.plates.append((1.0, self.hand, gesture))
+        self.source_names = [name for _, _, name in self.plates]
+        # Lift from the actor's photographed elbow plane. The forearm points
+        # towards the lens halfway up. Its projected length can get very short
+        # while the actual bone length stays constant.
+        directions = []
+        self.sleeves = []
+        for key, plate, name in self.plates:
+            photo = self.base if name == "body-front" else read_npz(reg / (name + ".npz"))
+            shoulder, elbow = photo["joints"][[12, 14]]
+            if name == "body-front":
+                self.sleeves.append((key, None, None, (shoulder, elbow, plate.joints[0])))
+            else:
+                source_mask = Path(__file__).with_name("arm-plates") / actor / (name + ".png")
+                observed = cv2.imread(str(source_mask), cv2.IMREAD_GRAYSCALE)
+                if observed is None:
+                    raise FileNotFoundError(source_mask)
+                observed = (observed > 127) & (plate.alpha < 0.12)
+                interior = cv2.erode(observed.astype("uint8"), np.ones((3, 3), "uint8"))
+                confidence = cv2.GaussianBlur(interior.astype("float32"), (5, 5), 0.9)
+                self.sleeves.append(
+                    (
+                        key,
+                        plate.photograph,
+                        confidence,
+                        (shoulder, elbow, plate.joints[0]),
+                    )
+                )
+            measured = (elbow - shoulder, plate.joints[0] - elbow)
+            segments = []
+            for xy, length in zip(measured, (self.upper, self.fore)):
+                planar = xy / length
+                planar /= max(1.0, np.linalg.norm(planar))
+                depth = math.sqrt(max(0, 1 - planar @ planar))
+                segments.append([*planar, depth])
+            directions.append(segments)
+        # Some photographed auxiliary "quarter" poses actually point farther
+        # toward the camera than the finish. Use the measured pitch to order
+        # useful views and discard duplicates/out-of-arc observations.
+        angles = np.array([math.atan2(-v[1][1], v[1][2]) for v in directions])
+        progress = (angles - angles[0]) / (angles[-1] - angles[0])
+        primary = [
+            i
+            for i, (_, _, name) in enumerate(self.plates)
+            if name in ("body-front", "mid-" + gesture, gesture)
+        ]
+        primary_keys = np.array([0.0, np.clip(progress[primary[1]], 0.27, 0.73), 1.0])
+        self.joint_path = PchipInterpolator(primary_keys, np.asarray(directions)[primary], axis=0)
+        self.palm_path = PchipInterpolator(
+            primary_keys,
+            np.unwrap([self.plates[i][1].src_axis for i in primary]),
+        )
+        keep = {i: key for i, key in zip(primary, primary_keys)}
+        for i, key in enumerate(progress):
+            if (
+                i not in keep
+                and 0.12 < key < 0.88
+                and min(abs(key - v) for v in keep.values()) > 0.11
+            ):
+                keep[i] = key
+        observations = sorted(keep.items(), key=lambda pair: pair[1])
+        self.plates = [(key, *self.plates[i][1:]) for i, key in observations]
+        self.sleeves = [(key, *self.sleeves[i][1:]) for i, key in observations]
         self.mattes(
             cv2.imread(str(src / "arm-matte.png"), 0),
             cv2.imread(str(src / "body-front-hand-matte.png"), 0),
@@ -393,26 +500,41 @@ class Take:
             * 1.5
         )
 
-        # Fit angles and lengths in individual phalanges' local planes.
-        # Re-easing every source interval made the fingers stop at each photo.
-        finger_parent = np.arange(20).reshape(5, 4)
-        finger_parent[:, 0] = 0
-        angles = []
-        lengths = []
-        for _, hand, _ in self.plates:
-            scale = np.clip(
-                np.linalg.norm(self.neutral_hand[9] - self.neutral_hand[0])
-                / np.linalg.norm(hand.joints[9] - hand.joints[0]),
-                0.84,
-                1.16,
+        # Recover the plane of the photographed metacarpals in three
+        # dimensions. Interpolating independent screen-space finger angles
+        # collapsed an edge-on turning palm to a thin blade within 2–3 frames.
+        parents = np.arange(20).reshape(5, 4)
+        parents[:, 0] = 0
+        normals, local_rays, measured_lengths = [], [], []
+        # These two quarter-pose photos keep the knuckles turned away longer
+        # than a fit through neutral, middle and raised poses. The fitted
+        # rotation missed by 52 degrees for Seorin and 28 degrees for Doyun.
+        names = ["body-front", "mid-" + gesture, gesture]
+        if (actor, gesture) in (("seorin", "point"), ("doyun", "wave")):
+            names.append("quarter-" + gesture)
+        primary_hands = [view for view in self.plates if view[2] in names]
+        self.hand_views = [name for _, _, name in primary_hands]
+        keys = [key for key, _, _ in primary_hands]
+        for _, plate, name in primary_hands:
+            info = json.loads(
+                (
+                    Path(__file__).with_name("arm-plates") / actor / (name + "-depth.json")
+                ).read_text()
             )
-            bones = (hand.joints[1:] - hand.joints[finger_parent.ravel()]) @ rot(-hand.src_axis).T
-            angles.append(np.arctan2(bones[:, 1], bones[:, 0]))
-            lengths.append(scale * np.linalg.norm(bones, axis=1))
-        self.rays = PchipInterpolator(
-            [key for key, _, _ in self.plates],
-            np.stack([np.unwrap(angles, axis=0), lengths], axis=2),
-        )
+            xyz = np.column_stack([plate.joints, info["depth"]])
+            xyz -= xyz[0].copy()
+            long = unit(xyz[9])
+            across = xyz[17] - xyz[5]
+            across = unit(across - long * (across @ long))
+            basis = np.column_stack([across, long, np.cross(across, long)])
+            normals.append(basis)
+            bones = (xyz[1:] - xyz[parents.ravel()]) @ basis
+            length = np.linalg.norm(bones, axis=1)
+            local_rays.append(bones / np.maximum(length[:, None], 0.001))
+            measured_lengths.append(length)
+        self.palm_rotation = RotationSpline(keys, Rotation.from_matrix(normals))
+        self.finger_directions = PchipInterpolator(keys, local_rays)
+        self.phalanx_lengths = measured_lengths[0]
         # The index finishes pointing after the other fingers close.
         delay = (
             [0.02, 0.08, 0.04, 0.09, 0.13] if gesture == "wave" else [0.09, 0.29, 0.06, 0.04, 0.03]
@@ -425,12 +547,14 @@ class Take:
         # inverted the wrist's horizontal velocity the instant a finger met
         # the camera margin. The shoulder can instead start tucking in early.
         poses = []
+        self.hand_depth = []
         needed = []
         for frame in range(self.frames):
             t = frame / FPS
             pose = self.kinematics(t)
-            s, e, w, _, _, theta, opening, *_ = pose
-            fingers = self.finger_pose(w, theta, opening, t)
+            _s, _e, w, _, _, theta, opening, *_ = pose
+            fingers, depth = self.finger_pose(w, theta, opening, t)
+            self.hand_depth.append(depth)
             poses.append((pose, fingers))
             needed.append(max(0.0, 16.6 - fingers[:, 0].min()))
         # Each term contributing to the smoothed correction contains the
@@ -438,18 +562,25 @@ class Take:
         lead = round(0.17 * FPS)
         envelope = maximum_filter1d(needed, 2 * lead + 1, mode="nearest")
         blocking = gaussian_filter1d(envelope, lead / 2.5, radius=lead, mode="nearest")
+        self.blocking = blocking
         for (pose, fingers), inset in zip(poses, blocking):
-            if inset <= 0:
-                continue
-            s, e, w = pose[:3]
-            shoulder_to_elbow = e - s
-            dx = min(shoulder_to_elbow[0] + inset, self.upper * 0.15)
-            elbow = s + [dx, np.sqrt(max(1.0, shoulder_to_elbow @ shoulder_to_elbow - dx * dx))]
-            shift = elbow - e
-            e[:] = elbow
-            w += shift
-            fingers += shift
+            self.block_pose(pose, fingers, inset)
         return poses
+
+    def block_pose(self, pose, fingers, inset):
+        if inset <= 0:
+            return
+        s, e, w = pose[:3]
+        shoulder_to_elbow = e - s
+        dx = min(shoulder_to_elbow[0] + inset, self.upper * 0.15)
+        elbow = s + [
+            dx,
+            np.sqrt(max(1.0, shoulder_to_elbow @ shoulder_to_elbow - dx * dx)),
+        ]
+        shift = elbow - e
+        e[:] = elbow
+        w += shift
+        fingers += shift
 
     def mattes(self, raw, neutralhand):
         s, e, w = self.s, self.e, self.w
@@ -540,6 +671,22 @@ class Take:
         # the chest. This covers the stable armhole over the rotating humerus.
         erase *= smooth((YY - (s[1] - 1)) / 21)
         self.rest = blend(self.image, replacement, erase)
+        # Only the premultiplied subject residual follows the body. The studio
+        # wall and floor are locked to the camera through the complete gesture.
+        # Build a double-density subject texture from the source photograph.
+        # Keep the recorded lighting and repaired underarm on the registered
+        # stage, while the optical footprint resolves weave and hair subpixels.
+        fine_size = (2 * W, 2 * H)
+
+        def to_fine(array):
+            return cv2.resize(array.astype(np.float32), fine_size, interpolation=cv2.INTER_LINEAR)
+
+        subject = (self.base["alpha"] / 255.0) * (1.0 - erase)
+        residual = self.rest.astype(np.float32) - self.background
+        fine = self.sensor.fine.astype(np.float32) - to_fine(self.base["original"])
+        self.rest_residual = np.int16(
+            np.rint(to_fine(residual) + to_fine(subject)[..., None] * fine)
+        )
         # The cap and cuff use one texture, with forearm in front of upper arm
         # during flexion. Rounded elbow cross sections prevent a detached flap.
         alongupper = (GRID - e) @ unit(e - s)
@@ -597,17 +744,10 @@ class Take:
             return self.pelvis + rot(body) @ (pt - self.pelvis) + np.array([0, -breath])
 
         s = trans(self.s) + [-1.0 * shoulder, -3.4 * shoulder]
-        js = self.target["joints"]
-        ta = np.clip(angle(js[14] - js[12]), DEG * 101, DEG * (132 if wave else 139))
-        fa = angle(self.target_hand[0] - js[14])
-        while fa < self.fore_angle:
-            fa += 2 * np.pi
-        fa = np.clip(fa, DEG * (246 if wave else 174), DEG * (284 if wave else 212))
-        resolve = phase(t, peak - 0.10, peak + 0.19, peak + 0.20, release + 0.18)
-        ua = self.upper_angle + wrap(ta - self.upper_angle) * elbow + body
-        ua += DEG * (-1.1 * gather + 1.2 * resolve - 4.2 * land)
-        foreangle = self.fore_angle + (fa - self.fore_angle) * fore + body
-        foreangle += DEG * (2.3 * resolve - 1.7 * land)
+        upper_vector = unit(self.joint_path(elbow)[0])
+        fore_vector = unit(self.joint_path(fore)[1])
+        upper_turn = body + DEG * (-1.1 * gather - 2.5 * land)
+        fore_turn = body + DEG * (1.8 * gather - 2.2 * land)
         palm_sweep = 0.0
         if wave:
             # The larger first presentation is followed by a softer rebound.
@@ -621,36 +761,37 @@ class Take:
                     * (1 - 0.40 * ease((beat - 0.40) / 1.0))
                 )
 
-            foreangle += DEG * 2.9 * flourish(0)
+            fore_turn += DEG * 2.9 * flourish(0)
             palm_sweep = DEG * timing.wrist_degrees * flourish(0.058)
         else:
             # Present the index, settle from its first extension and withdraw
             # from the target before the elbow begins its return.
             aim = phase(t, peak - 0.13, peak + 0.21, peak + 0.22, release + 0.20)
             settle = phase(t, peak + 0.13, peak + 0.39, release + 0.03, release + 0.43)
-            foreangle += DEG * (1.6 * aim - 1.2 * settle)
+            fore_turn += DEG * (1.6 * aim - 1.2 * settle)
             palm_sweep = DEG * (1.3 * aim - 0.9 * settle)
-        # True 3D lengths remain fixed; depth excursion supplies modest,
-        # bounded photographic foreshortening on the camera plane.
-        uf = 1 - 0.038 * elbow
-        ff = 1 - (0.075 if wave else 0.055) * fore
-        e = s + direction(ua) * self.upper * uf
-        w = e + direction(foreangle) * self.fore * ff
-        uz = self.upper * np.sqrt(max(0, 1 - uf * uf))
-        fz = self.fore * np.sqrt(max(0, 1 - ff * ff))
-        targetangle = self.hand.src_axis
-        while targetangle < self.rest_hand_angle:
-            targetangle += 2 * np.pi
-        if targetangle - self.rest_hand_angle > np.pi * 1.42:
-            targetangle -= 2 * np.pi
-        theta = (
-            self.rest_hand_angle
-            + (targetangle - self.rest_hand_angle) * wrist_turn
-            + palm_sweep
-            + body
-        )
+        e = s + rot(upper_turn) @ upper_vector[:2] * self.upper
+        w = e + rot(fore_turn) @ fore_vector[:2] * self.fore
+        uz = self.upper * upper_vector[2]
+        fz = self.fore * fore_vector[2]
+        theta = float(self.palm_path(wrist_turn)) + palm_sweep + body
         # The distal hand settles roughly two shutters after the elbow.
-        return s, e, w, uz, fz, theta, fingers, body, head, breath, gaze, shoulder
+        return (
+            s,
+            e,
+            w,
+            uz,
+            fz,
+            theta,
+            fingers,
+            body,
+            head,
+            breath,
+            gaze,
+            shoulder,
+            elbow,
+            fore,
+        )
 
     def body_frame(self, body, head, breath, gaze, shoulder):
         # Inverse camera warp independently pivots pelvis and skull; feet remain
@@ -687,13 +828,14 @@ class Take:
         )
         x += gaze * eye_delta * (1.05 if self.gesture == "point" else 0.58)
 
-        return cv2.remap(
-            self.rest,
-            np.float32(np.dstack([x, y])),
+        residual = cv2.remap(
+            self.rest_residual,
+            np.float32(np.dstack([x, y])) * 2 + 0.5,
             None,
             cv2.INTER_LINEAR,
             borderMode=cv2.BORDER_REPLICATE,
         )
+        return np.uint8((self.background + residual).clip(0, 255))
 
     def adjacent_hands(self, opening):
         for first, second in zip(self.plates, self.plates[1:]):
@@ -709,23 +851,116 @@ class Take:
         # Continuous angular velocities through each measured camera pose.
         # Tendons delay distal joints slightly; all still meet at either rest.
         times = opening - self.finger_delay * opening * (1 - opening)
-        rays = self.rays(times)[np.arange(20), np.arange(20)]
-        angles = rays[:, 0]
-        if self.gesture == "wave":
-            beat = (t - self.peak) / DIRECTION[self.actor].swing
-            settle = phase(beat, -0.04, 0.30, 1.18, 1.85)
-            digit = np.repeat(np.arange(5), 4)
-            distal = np.tile(np.arange(4), 5)
-            angles += DEG * settle * distal * 0.58 * np.sin(2 * np.pi * beat - 0.27 * digit)
-        vectors = rays[:, 1:] * np.column_stack([np.cos(angles), np.sin(angles)])
-        joints = np.zeros((21, 2))
-        joints[1:] = np.cumsum(vectors.reshape(5, 4, 2), axis=1).reshape(20, 2)
-        return joints @ rot(theta).T + wrist
+        turn = phase(
+            t,
+            0.24,
+            self.peak + 0.12,
+            self.release - 0.02,
+            (self.frames - 1) / FPS - 0.08,
+        )
+        # All knuckles stay on one rolling palm; flexion of the index and
+        # fingertips is delayed independently of that forearm pronation.
+        times[::4] = turn
+        rays = self.finger_directions(times)[np.arange(20), np.arange(20)]
+        rays /= np.maximum(np.linalg.norm(rays, axis=1, keepdims=True), 1e-6)
+        bones = self.palm_rotation(turn).apply(self.phalanx_lengths[:, None] * rays)
+        joints = np.zeros((21, 3))
+        joints[1:] = np.cumsum(bones.reshape(5, 4, 3), axis=1).reshape(20, 3)
+        # Wrist articulation contributes a small in-plane sweep after the
+        # forearm settles. Retain the photo's observed off-axis palm through roll.
+        extra = theta - float(self.palm_path(turn))
+        return joints[:, :2] @ rot(extra).T + wrist, joints[:, 2]
+
+    def illuminate_sleeve(self, base, alpha, origin, end, progress, segment):
+        # Resting fabric cannot be squeezed into a bent sleeve: the cuff turns
+        # toward camera and a new set of folds becomes visible on the elbow.
+        # Transport radiance from measured cloth into this frame's single
+        # sleeve surface. Both samples share this skeleton and silhouette.
+        indices = np.nonzero(alpha > 0.006)
+        if not indices[0].size:
+            return base
+        box = tuple(slice(int(v.min()), int(v.max()) + 1) for v in indices)
+        grid = GRID[box]
+        source = base[box].astype("float32")
+        for left, right in zip(self.sleeves, self.sleeves[1:]):
+            if progress <= right[0] + 1e-8:
+                break
+        fraction = float(smooth((progress - left[0]) / (right[0] - left[0])))
+        correction = np.zeros_like(source)
+        for plate, weight in ((left, 1 - fraction), (right, fraction)):
+            _, texture, valid, bones = plate
+            if weight <= 1e-5 or texture is None:
+                continue
+            inv = placement(origin, end, bones[segment], bones[segment + 1])
+            uv = np.float32(grid @ inv[:, :2].T + inv[:, 2])
+            observed = texture.sample(uv)
+            confidence = cv2.remap(valid, uv, None, cv2.INTER_LINEAR)
+            correction += weight * confidence[..., None] * (observed - source)
+        base[box] = np.uint8(np.rint(source + correction).clip(0, 255))
+        return base
 
     def render(self, frame):
         t = frame / FPS
         pose, digits = self.poses[frame]
-        s, e, w, uz, fz, handangle, opening, body, head, breath, gaze, shoulder = pose
+        image = self.exposure_sample(t, pose, digits, self.hand_depth[frame])
+        if 0 < frame < self.frames - 1:
+            speed = (
+                np.max(np.linalg.norm(self.poses[frame + 1][1] - self.poses[frame - 1][1], axis=1))
+                / 2
+            )
+            # A moving fingertip travels several pixels in a single 60 Hz
+            # interval. Integrate a short camera exposure inside that interval.
+            # Fade in the extra samples while subpixel movement is imperceptible.
+            strength = float(smooth((speed - 1.0) / 1.3))
+            if strength > 0:
+                samples = []
+                for sign in (-1, 1):
+                    shutter = frame + sign * 0.18
+                    when = shutter / FPS
+                    subpose = self.kinematics(when)
+                    fingers, depth = self.finger_pose(subpose[2], subpose[5], subpose[6], when)
+                    inset = np.interp(
+                        shutter,
+                        (frame - 1, frame, frame + 1),
+                        self.blocking[frame - 1 : frame + 2],
+                    )
+                    self.block_pose(subpose, fingers, inset)
+                    samples.append(self.exposure_sample(when, subpose, fingers, depth))
+                sides = cv2.addWeighted(samples[0], 0.5, samples[1], 0.5, 0)
+                image = cv2.addWeighted(image, 1 - (5 / 9) * strength, sides, (5 / 9) * strength, 0)
+        s, e, w, uz, fz, handangle, opening, body, head, _, gaze, *_ = pose
+        return image, {
+            "frame": frame,
+            "seconds": round(t, 7),
+            "gaze": round(gaze, 7),
+            "skull_roll_rad": round(head, 7),
+            "thorax_roll_rad": round(body, 7),
+            "hand_roll_rad": round(handangle, 7),
+            "finger_extension": round(opening, 7),
+            "shoulder": [float(s[0]), float(s[1]), 0.0],
+            "elbow": [float(e[0]), float(e[1]), float(uz)],
+            "wrist": [float(w[0]), float(w[1]), float(uz + fz)],
+            "hand_points": digits.round(3).tolist(),
+            "hand_depth_from_wrist": self.hand_depth[frame].round(4).tolist(),
+        }
+
+    def exposure_sample(self, t, pose, digits, depth):
+        (
+            s,
+            e,
+            w,
+            _uz,
+            _fz,
+            _handangle,
+            opening,
+            body,
+            head,
+            breath,
+            gaze,
+            shoulder,
+            upper_phase,
+            fore_phase,
+        ) = pose
         out = self.body_frame(body, head, breath, gaze, shoulder)
         # Skin the sleeve cap to the shoulder before the upper arm starts to
         # rotate. Its photographed top edge stays against the blazer neckline.
@@ -737,10 +972,18 @@ class Take:
         amount = smooth(((GRID - s) @ unit(e - s) + 3) / 36)[..., None]
         uv = np.float32(cap + (rigid - cap) * amount)
         upper_alpha = cv2.remap(self.upper_matte, uv, None, cv2.INTER_LINEAR)
-        upper_color = cv2.remap(self.image, uv, None, cv2.INTER_LINEAR)
+        upper_color = self.sensor.sample(uv)
+        upper_color = self.illuminate_sleeve(upper_color, upper_alpha, s, e, upper_phase, 0)
         out = blend(out, upper_color, upper_alpha)
 
-        side_hand, front_hand, local_phase = self.adjacent_hands(opening)
+        turn = phase(
+            t,
+            0.24,
+            self.peak + 0.12,
+            self.release - 0.02,
+            (self.frames - 1) / FPS - 0.08,
+        )
+        side_hand, front_hand, local_phase = self.adjacent_hands(0.72 * turn + 0.28 * opening)
         verts0 = side_hand.retarget(digits)
         verts1 = front_hand.retarget(digits)
         points = np.vstack([digits, verts0, verts1, w - unit(w - e) * 14])
@@ -757,40 +1000,48 @@ class Take:
             donor = front_hand
             verts = verts1
             distance = (1 - local_phase) * 2
-        sharp, photographic_alpha, diffuse = donor.sample(verts, digits, (lo, hi))
+        sharp, photographic_alpha, diffuse, observed_boundary = donor.sample(
+            verts, digits, depth, (lo, hi)
+        )
         # Interpolate the implicit boundary only where fingers uncover new
         # surfaces. At the recorded intermediate wrist-roll angle (including
         # during ascent and release), use that actual unoccluded camera image.
         contour_mix = smooth((distance - 0.30) / 0.64)
         if contour_mix < 0.001:
-            silhouette = distance_field(photographic_alpha)
+            silhouette = observed_boundary
         else:
-            silhouette = (
-                distance_field(photographic_alpha) * (1 - contour_mix) + modeled * contour_mix
-            )
+            silhouette = observed_boundary * (1 - contour_mix) + modeled * contour_mix
         # Retain camera texture and finger creases across the full gesture.
         # Hidden texels use a local diffuse estimate from that same photo.
         triangle_coverage = smooth((photographic_alpha - 0.30) / 0.45)
         diffuse_weight = contour_mix * (0.18 + 0.65 * (1 - triangle_coverage))
         tex = blend(sharp, diffuse, diffuse_weight)
         if 0.27 < local_phase < 0.73:
-            # Two calibrated observations give the low-frequency skin radiance
-            # at this *one* shutter-time surface. One donor supplies fine creases.
-            # This never overlays silhouettes or leaves two wrist/hand edges.
+            # The neighboring plate is registered onto the exact same finger
+            # joints. Transport the crease and nail radiance continuously as a
+            # knuckle turns into view. Only one anatomical contour is exposed.
             peer = front_hand if local_phase <= 0.5 else side_hand
             peer_vertices = verts1 if local_phase <= 0.5 else verts0
-            _, _, peer_diffuse = peer.sample(peer_vertices, digits, (lo, hi))
-            u = float(smooth((local_phase - 0.27) / 0.46))
-            other_weight = u if local_phase <= 0.5 else 1 - u
-            texture = tex.astype("float32") + other_weight * (
-                peer_diffuse.astype("float32") - diffuse
+            peer_sharp, peer_alpha, peer_diffuse, _ = peer.sample(
+                peer_vertices, digits, depth, (lo, hi)
             )
-            tex = np.uint8(texture.clip(0, 255))
+            coverage = smooth((peer_alpha - 0.30) / 0.45)
+            peer_tex = blend(peer_sharp, peer_diffuse, contour_mix * (0.18 + 0.65 * (1 - coverage)))
+            u = float(smooth((local_phase - 0.27) / 0.46))
+            tex = cv2.addWeighted(
+                tex,
+                1 - (u if local_phase <= 0.5 else 1 - u),
+                peer_tex,
+                u if local_phase <= 0.5 else 1 - u,
+                0,
+            )
         tissue = np.clip(bridge + 0.5, 0, 1).astype("float32")
         out[crop] = blend(out[crop], tex, tissue)
         mat = placement(self.e, self.w, e, w)
         fore_alpha = cv2.warpAffine(self.fore_matte, mat, (W, H), flags=cv2.INTER_LINEAR)
-        fore_color = cv2.warpAffine(self.image, mat, (W, H), flags=cv2.INTER_LINEAR)
+        inverse = cv2.invertAffineTransform(mat)
+        fore_color = self.sensor.sample(np.float32(GRID @ inverse[:, :2].T + inverse[:, 2]))
+        fore_color = self.illuminate_sleeve(fore_color, fore_alpha, e, w, fore_phase, 1)
         out = blend(out, fore_color, fore_alpha)
         alpha = np.clip(silhouette + 0.5, 0, 1).astype("float32")
         out[crop] = blend(out[crop], tex, alpha)
@@ -798,7 +1049,7 @@ class Take:
         # the zero-pose residual only while hand and sleeve still coincide
         # with that source, so a stationary hand cannot ghost over the moving one.
         if self.neutral_detail is None:
-            if frame != 0:
+            if t != 0:
                 self.render(0)
             else:
                 self.neutral_detail = self.image.astype("int16") - out
@@ -806,19 +1057,7 @@ class Take:
         if excursion < 1.5:
             neutral_weight = 1.0 - smooth(excursion / 1.5)
             out = np.uint8(np.rint(out + self.neutral_detail * neutral_weight).clip(0, 255))
-        return out, {
-            "frame": frame,
-            "seconds": round(t, 7),
-            "gaze": round(gaze, 7),
-            "skull_roll_rad": round(head, 7),
-            "thorax_roll_rad": round(body, 7),
-            "hand_roll_rad": round(handangle, 7),
-            "finger_extension": round(opening, 7),
-            "shoulder": [float(s[0]), float(s[1]), 0.0],
-            "elbow": [float(e[0]), float(e[1]), float(uz)],
-            "wrist": [float(w[0]), float(w[1]), float(uz + fz)],
-            "hand_points": digits.round(3).tolist(),
-        }
+        return out
 
 
 def encode(root, actor, gesture):
@@ -852,7 +1091,9 @@ def encode(root, actor, gesture):
         "-preset",
         "medium",
         "-crf",
-        "16",
+        "14",
+        "-g",
+        str(FPS),
         "-threads",
         "2",
         "-pix_fmt",
@@ -886,18 +1127,34 @@ def encode(root, actor, gesture):
         "fps": FPS,
         "width": W,
         "height": H,
-        "engine": "60 Hz articulated photographic surfaces, one exposure sampled per visible surface",
+        "engine": "60 Hz articulated photos, depth-tested palm, measured sleeve, 2x optical sensor and within-shutter sampling",
         "source_photos": {
             name + ".png": hashlib.sha256(
                 (root / "refs" / actor / (name + ".png")).read_bytes()
             ).hexdigest()
-            for _, _, name in take.plates
+            for name in take.source_names
         },
         "matte_sha256": {
             path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted((root / "arm-sources" / actor).iterdir())
             if path.name in ("arm-matte.png", "sleeve-seam.json")
-            or path.name.removesuffix("-hand-matte.png") in {n for _, _, n in take.plates}
+            or path.name.removesuffix("-hand-matte.png") in take.source_names
+            or path.name.removesuffix("-hand.json") in take.source_names
+        },
+        "hand_depth_sha256": {
+            name: hashlib.sha256(
+                (
+                    Path(__file__).with_name("arm-plates") / actor / (name + "-depth.json")
+                ).read_bytes()
+            ).hexdigest()
+            for name in take.hand_views
+        },
+        "cloth_matte_sha256": {
+            name: hashlib.sha256(
+                (Path(__file__).with_name("arm-plates") / actor / (name + ".png")).read_bytes()
+            ).hexdigest()
+            for _, _, name in take.plates
+            if name != "body-front"
         },
         "video_sha256": hashlib.sha256(final.read_bytes()).hexdigest(),
         "upper_arm_range_3d_px": lengths[:, 0].max().item() - lengths[:, 0].min().item(),

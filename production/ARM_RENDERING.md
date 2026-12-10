@@ -1,8 +1,12 @@
 # Rendering the photographed wave and point performances
 
-Each H.264 stream contains one independently rendered RGB frame per 1/60 second at 384×640. A performance starts and ends at the registered neutral photograph. Each actor has individual reach, anticipation, lingering and release times. The eyes acquire the target, followed by head turn and a small transfer of weight. The elbow rises ahead of the wrist. A wave rebounds with a smaller second sweep, and the pointing hand settles slightly after extending its index. The elbow drops along a lower arc while returning. The upper arm, forearm, wrist and individual finger joints follow separate curves. The upper-arm and forearm lengths stay fixed in three dimensions. The projected lengths can vary modestly when the forearm moves toward the camera. Precomputed camera blocking lets the elbow adjust about 167 ms before an approaching fingertip would meet the frame edge. Shape-preserving cubic curves carry phalanx angles and lengths continuously through measured poses. Each shutter samples its own resulting geometry.
+Each H.264 stream contains an individually projected pose at every 1/60 second on the fixed 384×640 camera. The shoulder loads, the elbow lifts, the forearm turns toward the camera, and the wrist presents the palm. During a wave the second sweep is smaller. During a point the index extends after the supporting fingers close. The eyes and head lead the hand. Each actor has a separate reach, linger and release time.
 
-The renderer uses the same subject's neutral, mid-gesture and final photographs. When quarter and upper poses are available in the source set, it uses those views as well. MobileSAM segments the neutral sleeve and the photographed hands. MediaPipe measures arm, face and 21 hand landmarks. The wrist crosses under the cuff and the camera sees one continuous hand surface. A projected finger can cover a neighboring finger as the wrist turns. The dedicated hand surface samples the original studio RGB at observed locations to retain fingernails and highlights. Occluded finger surfaces use adjacent skin from the corresponding hand photograph. These are authored photographic performances. The flexions, timing, gaze and camera path use a rig. The method has a frontal camera and cannot synthesize an arbitrary new rear or side view.
+The registration photographs revealed a large depth change halfway through the lift. Isol’s forearm projected to approximately 33 pixels at mid-wave, compared with 85 pixels in the resting view. The previous take kept nearly its full projected length and moved the wrist toward the left edge. The renderer now fits shoulder, elbow and wrist directions to the observed camera poses. The central palm turns in three dimensions. Its fixed-length fingers flex along separate curves. A depth buffer resolves which photographed finger covers another. Observed silhouettes and the modeled thickness of a rotating palm determine the outside edge. In a full-body 384-pixel-wide frame, adjacent fingers partly merge when seen edge-on.
+
+The cloth under the arm changes as the elbow turns. The renderer reads folds from the actor’s segmented sleeve in other poses, registered to the same moving bone and silhouette. A twice-resolution filtered photograph supplies the skin, cloth and hair samples. The clean wall and floor stay locked to the camera. During fast movements the camera integrates short sub-frame exposures at the moving skeleton. Its three time samples belong to a single 60 Hz frame. The original photograph supplies each neutral join.
+
+These authored performances use frontal source photographs, estimated relative depth and an orthographic camera. The available view and visible surfaces are limited to those recorded in the photographs.
 
 ## Inputs
 
@@ -10,6 +14,7 @@ The project root supplied to the commands below holds these directories.
 
 - `refs/<actor>/` contains `body-front.png`, `mid-wave.png`, `wave.png`, `mid-point.png` and `point.png`. Optional `quarter-wave.png`, `upper-wave.png`, `quarter-point.png` and `upper-point.png` supply additional measured wrist views.
 - `registration/<actor>/*.npz` holds the full image, clean stage, body matte and landmarks from `detect.py`.
+- Within this checkout, `production/arm-plates/<actor>/` contains the archived sleeve masks and wrist-relative depths of 21 hand landmarks. There are 36 raised-sleeve masks and 42 measured hand-depth files across the cast.
 - `arm-sources/<actor>/` holds `arm-matte.png` plus one `*-hand.json` and `*-hand-matte.png` per measured pose. The new cardigan and blazer also include `sleeve-seam.json`. Its body-front source checksum and hand-traced 384×640 inner sleeve coordinates disambiguate adjacent fabric in the same color. These saved masks and landmarks permit rendering without installing MobileSAM. `arm-overlay.jpg` is an inspection image.
 
 ## Reproduce a take
@@ -23,13 +28,15 @@ python arm_motion.py "$MODEL_ROOT" doyun wave point
 python verify_arm_motion.py "$MODEL_ROOT" doyun
 ```
 
-The outputs are `video/doyun/wave.mp4` and `video/doyun/point.mp4`. Each matching `arm-evidence/doyun/*.json` records the media SHA-256, source photographs and mattes, frame count, camera size, frame rate, the per-frame shoulder–elbow–wrist chain, gaze, skull and thorax roll, wrist angle, finger opening and the 21 projected hand landmarks. The verifier decodes every frame, measures the cuff-to-palm seam against the studio background, and checks visible hand motion in both even and odd moving intervals. It also checks acceleration at the camera margin, bone length, complete timestamps and both neutral joins. The streams have no audio. Native H.264 bytes may differ with FFmpeg, x264, BLAS or operating system versions.
+The outputs are `video/doyun/wave.mp4` and `video/doyun/point.mp4`. Each matching `arm-evidence/doyun/*.json` records the media SHA-256, source photographs and mattes, frame count, camera size, frame rate, the per-frame shoulder–elbow–wrist chain, gaze, skull and thorax roll, wrist angle, finger opening and the 21 projected hand landmarks with depth relative to the wrist. The verifier decodes every frame, measures the cuff-to-palm seam against the studio background, and checks visible hand motion in both even and odd moving intervals. It also checks acceleration at the camera margin, bone length, complete timestamps and both neutral joins. The streams have no audio. Native H.264 bytes may differ with FFmpeg, x264, BLAS or operating system versions.
 
 ## Decoded release measurements
 
-The twelve native 60 Hz files contain 2,412 pictures. The verifier observed 1,742 intervals with at least 0.5 pixels of hand-joint movement. Each of these intervals changed at least 139 decoded pixels in the hand region by more than six levels in one channel. The worst projected wrist acceleration was 0.777 pixels per frame squared. The smallest horizontal fingertip margin was 16.6 pixels. The centerline from the sleeve through the wrist and palm retained foreground contrast in every frame. The app verifier measured at most 1.6% matching neutral-palm pixels under the raised arm. Pixel measurements use the 384×640 stage.
+The comparison presents the lift at matched times and in the same camera crop. The per-take checks recompute source and media digests, decode every native frame, measure the cuff-to-palm connection, count changed hand pixels on even and odd intervals, and recover all 20 hand bone lengths from each frame’s recorded coordinates. [Matched lift frames](../verification/motion-repair/hand-turn.webp) · [Native hand checks](../verification/motion-repair/hand-joints.json)
 
-The comparison samples Isol’s wave and Seorin’s point on the same camera at times common to both streams. [Decoded comparison](../verification/decoded/release/arm-time-comparison.webp) · [Per-take measurements](../verification/decoded/release/native-60-arm-checks.json)
+Across the twelve takes, all 2,412 native frames decoded. The verifier found 1,651 moving hand intervals and a minimum horizontal joint margin of 34.9 pixels. Wrist acceleration peaked at 0.57 pixels per frame squared. The maximum difference in reconstructed hand bone length across a clip was 0.0023 pixels after rounding the stored coordinates. Every sampled cuff-to-palm centreline retained foreground coverage.
+
+The independent motion-compensated test tracks the hand and cuff in three adjacent decoded frames. Across twelve takes, the median of the per-take high-frequency residuals fell from 7.00 to 3.91 luma levels. Median local detail changed from 10.95 to 10.15. The version, region and percentile definitions are documented with the [measurement script](../verification/motion-repair/texture.py).
 
 ## Regenerate the masks and hand measurements
 
@@ -40,9 +47,11 @@ Set SAM_PYTHON to a separate Python executable with PyTorch 2.8.0+cpu, torchvisi
 ```bash
 python detect.py "$MODEL_ROOT" doyun
 python measure_hands.py "$MODEL_ROOT" doyun
+python measure_hands.py "$MODEL_ROOT" doyun --depth-only
 export PYTHONPATH="$MOBILE_SAM"
 "$SAM_PYTHON" prepare_arm_mattes.py "$MODEL_ROOT" "$MOBILE_SAM/weights/mobile_sam.pt" doyun
 "$SAM_PYTHON" prepare_hand_mattes.py "$MODEL_ROOT" "$MOBILE_SAM/weights/mobile_sam.pt" doyun
+"$SAM_PYTHON" measure_sleeve_plates.py "$MODEL_ROOT" "$MOBILE_SAM/weights/mobile_sam.pt" doyun
 python arm_motion.py "$MODEL_ROOT" doyun wave point
 python verify_arm_motion.py "$MODEL_ROOT" doyun
 ```

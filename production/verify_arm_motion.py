@@ -24,6 +24,14 @@ def verify(root, actor, action):
             path = root / folder / actor / name
             if sha256(path) != expected:
                 raise ValueError(f"Source differs from its registered digest: {path}")
+    for key, suffix in (
+        ("cloth_matte_sha256", ".png"),
+        ("hand_depth_sha256", "-depth.json"),
+    ):
+        for name, expected in report.get(key, {}).items():
+            path = Path(__file__).with_name("arm-plates") / actor / (name + suffix)
+            if sha256(path) != expected:
+                raise ValueError(f"Measured photographic plate differs from recorded input: {path}")
     frames = report["joints"]
     if [row["frame"] for row in frames] != list(range(report["frames"])):
         raise ValueError(f"Missing or reordered joint observation in {film}")
@@ -33,6 +41,18 @@ def verify(root, actor, action):
     if np.any(variation > 0.001):
         raise ValueError(f"Bone length changed in {film} by {variation}")
     hands = np.array([row["hand_points"] for row in frames])
+    hand_evidence = {}
+    if "hand_depth_from_wrist" in frames[0]:
+        depth = np.array([row["hand_depth_from_wrist"] for row in frames])
+        spatial = np.dstack([hands, depth])
+        parents = np.arange(20).reshape(5, 4)
+        parents[:, 0] = 0
+        finger_lengths = np.linalg.norm(spatial[:, 1:] - spatial[:, parents.ravel()], axis=2)
+        span = float(np.max(np.ptp(finger_lengths, axis=0)))
+        if span > 0.004:
+            raise ValueError(f"Phalanx length changes during {film}: {span}")
+        hand_evidence["maximum_phalanx_3d_length_span_px"] = round(span, 4)
+    projected = np.linalg.norm(joints[:, 2, :2] - joints[:, 1, :2], axis=1)
     margin = float(min(hands[:, :, 0].min(), report["width"] - 1 - hands[:, :, 0].max()))
     if margin < 8:
         raise ValueError(
@@ -119,6 +139,10 @@ def verify(root, actor, action):
         "upper_arm_3d_length_span_px": round(float(variation[0]), 8),
         "forearm_3d_length_span_px": round(float(variation[1]), 8),
         "smallest_measured_hand_joint_horizontal_margin_px": round(margin, 2),
+        "shortest_projected_forearm_fraction_of_3d_length": round(
+            float(projected.min() / length[0, 1]), 4
+        ),
+        **hand_evidence,
         "neutral_join_mean_absolute_rgb_error": [round(v, 3) for v in errors],
     }
 

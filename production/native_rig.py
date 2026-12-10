@@ -6,6 +6,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from photo_sampling import Photograph
 from scipy.interpolate import LinearNDInterpolator
 
 W, H = 384, 640
@@ -20,6 +21,9 @@ def ease(x):
 
 
 def rot(pitch=0.0, yaw=0.0, roll=0.0):
+    # Camera space is +Y down and +Z toward the viewer. In a forward
+    # bow the top of the ribcage travels toward the lens, while the nose
+    # descends relative to the ears.
     p, y, r = np.radians([pitch, yaw, roll])
     cp, cy, cr = np.cos([p, y, r])
     sp, sy, sr = np.sin([p, y, r])
@@ -77,13 +81,16 @@ class PhotoRig:
     def __init__(self, work, actor):
         self.data = dict(np.load(work / "registration" / actor / "body-front.npz"))
         self.image = self.data["image"]
+        self.photograph = Photograph(work, actor, "body-front", self.data)
         self.bg = self.data["background"]
         self.face = self.data["face"]
         self.pose = self.data["joints"]
         self.actor = actor
         self.mapper = rasterizer(work / "build")
-        self.alpha = np.clip((self.data["alpha"].astype("float32") / 255 - 0.035) / 0.91, 0, 1)
-        ys, xs = np.where(self.alpha > 0.15)
+        self.alpha = np.clip(
+            (self.data["alpha"].astype("float32") / 255 - 0.035) / 0.91, 0, 1
+        )
+        ys, _xs = np.where(self.alpha > 0.15)
         self.top = float(ys.min())
         self.face_center = self.face[[234, 454]].mean(0)
         self.chin = self.face[152]
@@ -97,8 +104,12 @@ class PhotoRig:
         self.mass_scale = np.linalg.norm(self.pose[11] - self.pose[12]) / 108.0
         # Mouth/eyelids inherit the measured 3D facial surface including protruding
         # lips, cheekbones and brow. Use the ears as the depth reference plane.
-        self.face_depth = self.data["face_depth"] - self.data["face_depth"][[234, 454]].mean()
-        self.face_interpolator = LinearNDInterpolator(self.face, self.face_depth, fill_value=np.nan)
+        self.face_depth = (
+            self.data["face_depth"] - self.data["face_depth"][[234, 454]].mean()
+        )
+        self.face_interpolator = LinearNDInterpolator(
+            self.face, self.face_depth, fill_value=np.nan
+        )
         self.hip = np.float32([*self.hip2, 0])
         self.should = np.float32([*self.should2, 0])
         ear = self.face[[234, 454]].mean(0)
@@ -123,7 +134,7 @@ class PhotoRig:
             avg = col.mean(2)
             normal = col / np.maximum(col.sum(2, keepdims=True), 1.0)
             chrom = np.max(abs(normal - ref / ref.sum()), axis=2)
-            yy, xx = np.mgrid[:H, :W]
+            yy, _xx = np.mgrid[:H, :W]
             cloth = (
                 (chrom < 0.098)
                 & (avg < ref.mean() * 1.75 + 12)
@@ -161,8 +172,12 @@ class PhotoRig:
                 np.column_stack([cells + 1, cells + ww + 1, cells + ww]),
             ]
         )
-        mask = cv2.dilate((self.alpha > 0.03).astype("uint8"), np.ones((9, 9), np.uint8))
-        keep = np.any(mask[points[tri, 1].astype(int), points[tri, 0].astype(int)] > 0, axis=1)
+        mask = cv2.dilate(
+            (self.alpha > 0.03).astype("uint8"), np.ones((9, 9), np.uint8)
+        )
+        keep = np.any(
+            mask[points[tri, 1].astype(int), points[tri, 0].astype(int)] > 0, axis=1
+        )
         used, ids = np.unique(tri[keep], return_inverse=True)
         self.tri = ids.reshape(-1, 3).astype("int32")
         self.xy = points[used]
@@ -196,11 +211,15 @@ class PhotoRig:
             ],
         )
         depth = (
-            np.sqrt(np.maximum(0, 1 - ((x - hip[0]) / np.maximum(12, body_width)) ** 2)) * 28 * mass
+            np.sqrt(np.maximum(0, 1 - ((x - hip[0]) / np.maximum(12, body_width)) ** 2))
+            * 28
+            * mass
         )
         headmask = ease((self.chin[1] + 10 * mass - y) / (14 * mass))
         headspan = np.clip(
-            1.0 - np.maximum(0, np.abs(x - self.face_center[0]) - self.head_radius_x + 5) / 12,
+            1.0
+            - np.maximum(0, np.abs(x - self.face_center[0]) - self.head_radius_x + 5)
+            / 12,
             0,
             1,
         )
@@ -216,12 +235,23 @@ class PhotoRig:
         zhead = np.where(inside, zface, zhead)
         headmask = np.where(inside, 1.0, headmask)
         neckmask = (
-            (1.0 - ease((y - self.chin[1] + 1) / (max(10, self.neck[1] - self.chin[1]) + 6)))
+            (
+                1.0
+                - ease(
+                    (y - self.chin[1] + 1) / (max(10, self.neck[1] - self.chin[1]) + 6)
+                )
+            )
             * (1 - headmask)
             * ease(1.0 - np.abs(x - self.skull[0]) / max(12.0, 0.3 * self.jaw_width))
         )
-        neckdepth = 15 * mass * np.sqrt(np.clip(1 - ((x - self.skull[0]) / (14 * mass)) ** 2, 0, 1))
-        depth = depth * (1 - headmask - neckmask) + zhead * headmask + neckdepth * neckmask
+        neckdepth = (
+            15
+            * mass
+            * np.sqrt(np.clip(1 - ((x - self.skull[0]) / (14 * mass)) ** 2, 0, 1))
+        )
+        depth = (
+            depth * (1 - headmask - neckmask) + zhead * headmask + neckdepth * neckmask
+        )
         torso = ease((self.knee - y) / (self.knee - hip[1] + 6))
         torso = np.where(y <= hip[1] + 5, 1.0, torso)
         armweights = []
@@ -237,7 +267,9 @@ class PhotoRig:
             v, vt = line_weight(xy, elbow, wrist, 17 * mass)
             h, _ = line_weight(xy, wrist, extend, 14 * mass)
             mask = (
-                np.maximum.reduce([u, v, h]) * ease((y - shoulder[1] + 6) / 18) * (1.0 - headmask)
+                np.maximum.reduce([u, v, h])
+                * ease((y - shoulder[1] + 6) / 18)
+                * (1.0 - headmask)
             )
             armweights.append(mask)
             foreweights.append(np.maximum(v * ease((vt + 0.17) / 0.55), h))
@@ -267,10 +299,14 @@ class PhotoRig:
                     and np.min(np.abs(v - anchor_x[row])) < 19 * mass
                 ]
                 if separate:
-                    comp = min(separate, key=lambda v: np.min(np.abs(v - anchor_x[row])))
+                    comp = min(
+                        separate, key=lambda v: np.min(np.abs(v - anchor_x[row]))
+                    )
                     if len(comp) < 55 * mass:
                         inner[row] = comp.min() - 4 if side_sign > 0 else comp.max() + 4
-            inner = cv2.GaussianBlur(inner.astype(np.float32)[:, None], (1, 9), 1.4).ravel()
+            inner = cv2.GaussianBlur(
+                inner.astype(np.float32)[:, None], (1, 9), 1.4
+            ).ravel()
             lateral = (x - inner[np.clip(y.astype(int), 0, H - 1)]) * side_sign
             full = (
                 ease((lateral + 1) / 7)
@@ -294,10 +330,12 @@ class PhotoRig:
             # delayed pelvis translation while each shoe remains on its mark.
             yi = np.clip(y.astype(int), 0, H - 1)
             xi = np.clip(x.astype(int), 0, W - 1)
-            skirt = self.cloth_region[yi, xi] * (1.0 - np.maximum(bowarms[0], bowarms[1]))
-            hemprogress = np.clip((y - self.waist) / (self.hem - self.waist), 0, 1).astype(
-                "float32"
+            skirt = self.cloth_region[yi, xi] * (
+                1.0 - np.maximum(bowarms[0], bowarms[1])
             )
+            hemprogress = np.clip(
+                (y - self.waist) / (self.hem - self.waist), 0, 1
+            ).astype("float32")
         jaw = np.zeros(len(xy), np.float32)
         if getattr(self, "calibrated_head", False):
             height = max(2.0, self.chin[1] - face[13, 1])
@@ -306,21 +344,21 @@ class PhotoRig:
                 * ease((self.chin[1] + 1 - y) / 4)
                 * inside.astype(float)
             )
-        return dict(
-            jaw=jaw,
-            skirt=skirt,
-            hemprogress=hemprogress,
-            world=world,
-            head=headmask.astype("float32"),
-            neck=neckmask.astype("float32"),
-            body=torso.astype("float32"),
-            arms=np.array(armweights, dtype="float32"),
-            fore=np.array(foreweights, dtype="float32"),
-            bowarms=np.asarray(bowarms, np.float32),
-            bowfore=np.asarray(bowfore, np.float32),
-            bones=fore_base,
+        return {
+            "jaw": jaw,
+            "skirt": skirt,
+            "hemprogress": hemprogress,
+            "world": world,
+            "head": headmask.astype("float32"),
+            "neck": neckmask.astype("float32"),
+            "body": torso.astype("float32"),
+            "arms": np.array(armweights, dtype="float32"),
+            "fore": np.array(foreweights, dtype="float32"),
+            "bowarms": np.asarray(bowarms, np.float32),
+            "bowfore": np.asarray(bowfore, np.float32),
+            "bones": fore_base,
             # Sleeve caps and outer collar respond together to the clavicle.
-            clavicle=np.asarray(
+            "clavicle": np.asarray(
                 [
                     ease((x - sh[0]) / (j[11 + side, 0] - sh[0]))
                     * (1.0 - ease(np.abs(y - sh[1]) / (46 * mass)))
@@ -329,7 +367,7 @@ class PhotoRig:
                 ],
                 np.float32,
             ),
-        )
+        }
 
     def pose_points(self, surf, c):
         pts = surf["world"]
@@ -374,7 +412,9 @@ class PhotoRig:
                 pelvis,
             )
             # Waist follows the hinge; skirt falls under gravity with a small delayed swing.
-            free = pts + np.float32([c["cloth_dx"], c["pelvis_y"] * 0.45, c["pelvis_z"] * 0.45])
+            free = pts + np.float32(
+                [c["cloth_dx"], c["pelvis_y"] * 0.45, c["pelvis_z"] * 0.45]
+            )
             cloth = base * (1 - h) + free * h
             out += (cloth - out) * surf["skirt"][:, None]
         out += (neckpos - out) * surf["neck"][:, None]
@@ -392,7 +432,9 @@ class PhotoRig:
         return self.uv_map(screen, z, inv)
 
     def uv_map(self, screen, z, inv):
-        mesh = np.ascontiguousarray(np.column_stack([screen, z, self.uv0, inv]), dtype="float32")
+        mesh = np.ascontiguousarray(
+            np.column_stack([screen, z, self.uv0, inv]), dtype="float32"
+        )
         uv = np.full((H, W, 2), -1000, np.float32)
         depth = np.full((H, W), -1e20, np.float32)
         self.mapper(
@@ -413,7 +455,9 @@ class PhotoRig:
         # the same forearm as the wrist for every frame of the performance.
         uv = self.texture_coordinates(peak)
         alpha = cv2.remap(self.alpha, uv, None, cv2.INTER_LINEAR)
-        n, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 0.30).astype(np.uint8))
+        n, labels, stats, _ = cv2.connectedComponentsWithStats(
+            (alpha > 0.30).astype(np.uint8)
+        )
         x, y = self.xy.T
         for k in range(1, n):
             if not 4 <= stats[k, cv2.CC_STAT_AREA] <= 220:
@@ -432,16 +476,26 @@ class PhotoRig:
                     (y - wrist[1]) / max(12.0, center[1] - wrist[1]), 0, 1
                 ) * (center[0] - wrist[0])
                 fingers = (
-                    (1.0 - ease((abs(x - anchor_x) - 13 * self.mass_scale) / (9 * self.mass_scale)))
+                    (
+                        1.0
+                        - ease(
+                            (abs(x - anchor_x) - 13 * self.mass_scale)
+                            / (9 * self.mass_scale)
+                        )
+                    )
                     * ease((y - wrist[1] + 6) / 12)
                     * ease((end + 8 - y) / 7)
                 )
-                self.base["bowarms"][side] = np.maximum(self.base["bowarms"][side], fingers)
-                self.base["bowfore"][side] = np.maximum(self.base["bowfore"][side], fingers)
+                self.base["bowarms"][side] = np.maximum(
+                    self.base["bowarms"][side], fingers
+                )
+                self.base["bowfore"][side] = np.maximum(
+                    self.base["bowfore"][side], fingers
+                )
 
     def render(self, c, tex, matte=None):
         uv = self.texture_coordinates(c)
-        color = cv2.remap(tex, uv, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        color = self.photograph.sample(uv, tex)
         amount = cv2.remap(
             self.alpha if matte is None else matte,
             uv,
@@ -458,14 +512,19 @@ class PhotoRig:
             pts = self.base["world"]
             offset = np.float32([c["pelvis_x"], c["pelvis_y"], c["pelvis_z"]])
             waist = local(
-                pts, self.hip, rot(0, c["body_yaw"] * 0.6, c["body_roll"] * 0.24), self.hip + offset
+                pts,
+                self.hip,
+                rot(0, c["body_yaw"] * 0.6, c["body_roll"] * 0.24),
+                self.hip + offset,
             )
             free = pts + np.float32([c["cloth_dx"], offset[1] * 0.45, offset[2] * 0.45])
             h = self.base["hemprogress"][:, None]
             cloth = waist * (1 - h) + free * h
             inv = F / (F - cloth[:, 2])
-            garment_uv = self.uv_map(CAM + (cloth[:, :2] - CAM) * inv[:, None], cloth[:, 2], inv)
-            fabric = cv2.remap(tex, garment_uv, None, cv2.INTER_LINEAR)
+            garment_uv = self.uv_map(
+                CAM + (cloth[:, :2] - CAM) * inv[:, None], cloth[:, 2], inv
+            )
+            fabric = self.photograph.sample(garment_uv, tex)
             fabric_alpha = cv2.remap(
                 self.alpha * self.cloth_region, garment_uv, None, cv2.INTER_LINEAR
             )[:, :, None]

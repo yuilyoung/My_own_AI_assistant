@@ -1,43 +1,53 @@
 {
-  "procedure": "Restore the two actor ZIPs in a new empty work directory. Compile the renderer there. Generate three complete 60 Hz films using only the restored inputs; compare each MP4, its entire RGB24 decode, its corresponding per-frame source measurements and the idle face track to the release.",
+  "procedure": "Restore and checksum the six actor ZIPs in a new empty work directory. Compile the photographic projection kernel there. Render the representative 60 Hz takes listed below from restored inputs and source-controlled production files. Compare each MP4, the full RGB24 decode, its per-frame measurements and the listed listening anchor to the application candidates.",
   "source": "This branch, packages and production/",
-  "system": "Linux x86-64, Python 3.12.14, FFmpeg 7.1.5, libx264 0.164.3108+git31e19f9, CPU RIFE v4.6 for greeting",
+  "system": "Linux x86-64, Python 3.12.14, FFmpeg 7.1.5, libx264 0.164.3108+git31e19f9",
   "films": [
     {
-      "actor": "seorin",
-      "action": "idle",
-      "frames": 288,
-      "encoded_mp4_sha256": "152f9fb79e3d02aa5015df0ae1f509c21dd3d37ddcaadea13bbaaaac3ac80dd6",
-      "decoded_rgb24_sha256": "ab3a938e3fbcbadb06f920501d14b550011eb41c06b0c5307431101f4f7b4758",
-      "source_measurement": "measurements/seorin/idle.json",
-      "measurement_sha256": "d20f9fe6198b3f7d812ea98b930de60ee2697a789da59744445b143106d2b4ae"
+      "actor": "hana",
+      "action": "nod",
+      "frames": 138,
+      "encoded_mp4_sha256": "1e77c529abe712834da7c94a2b9ea6e647ac7933d6c1789c0fea0327be275f14",
+      "decoded_rgb24_sha256": "62b90a3cebbf5db8a08cebbaebf447eda970c75525784d701718bc6542b433ca",
+      "source_measurement": "measurements/hana/nod.json",
+      "measurement_sha256": "7213dd5f381fc1549b5a047111874586a60cceca82631151c3c6ccf6aced60cb"
     },
     {
-      "actor": "doyun",
-      "action": "point",
-      "frames": 182,
-      "encoded_mp4_sha256": "1ee2dfc1a160bce4f6afc3d3217a5651f1db2f11132f759dbb80469309c7d7d9",
-      "decoded_rgb24_sha256": "d6e052dff6d9ed15e09bad2e833baf66a940fea609d08b680af88f88c425adff",
-      "source_measurement": "arm-evidence/doyun/point.json",
-      "measurement_sha256": "f2a8371b61b7a41b999dcbbe33a622dff82742b0b40206f9f714765dafc87201"
+      "actor": "isol",
+      "action": "wave",
+      "frames": 205,
+      "encoded_mp4_sha256": "08fe1cc627f5d12730354261269f8fbae0d22d2d68a01e608534a8c744545aa2",
+      "decoded_rgb24_sha256": "c40838623d1658950e1d4395d5e8ff47b9537bda470aa82ddef3c1db915a8e18",
+      "source_measurement": "arm-evidence/isol/wave.json",
+      "measurement_sha256": "01b24ee925a83f884b36d52822efa9df54f3424da054d192d6432ebf8a687a7b"
+    },
+    {
+      "actor": "seorin",
+      "action": "bow",
+      "frames": 168,
+      "encoded_mp4_sha256": "7c911325431e404422fbc59852e8905fb5719cad8756b34d3a6867a770f2ffe6",
+      "decoded_rgb24_sha256": "d9eaa88bef0f8090d91963b18861c0a7fd6ee891aa867f955e5a08b034e4ac88",
+      "source_measurement": "measurements/seorin/bow.json",
+      "measurement_sha256": "f1c3e5e2c31c1140025a0c2bc9909cdddc55f079c18b7a7cad365c94b65295e7"
     },
     {
       "actor": "seorin",
       "action": "greeting",
       "frames": 477,
-      "encoded_mp4_sha256": "8a34ec7258afb05f85063fe541218935126b57cab267ddae9772bcf6752f0e9e",
-      "decoded_rgb24_sha256": "4cc6961b5a9f480a234a106716ed77866a1285ee50d3377a9e9f44b6a081b557",
+      "encoded_mp4_sha256": "636eb6973766f7322b55a7abacc7565ab1717d4e850eadb31de25ddb8f555c23",
+      "decoded_rgb24_sha256": "81ceacb71068cac388bb300e1948d26ef854ff74dee678917e9437dcc4c9f7da",
       "source_measurement": "measurements/seorin/greeting.json",
-      "measurement_sha256": "f52c092210757381914c8804f5fe01b80c900fe44bcf05a2440562e6f83e106f"
+      "measurement_sha256": "2b848b6e5a993985aaad8a6fca0859de2d0cb4e8707a5bdaa2a7e9f835969798"
     }
   ],
   "live_track": {
-    "file": "live-tracks/seorin-idle.json",
-    "frames": 288,
-    "raw_production_sha256": "c040f877b43b8659afeecb4185461c06cfd5fc897ec2065e6a0b54085c763dd7"
+    "file": "live-tracks/hana-nod.json",
+    "frames": 138,
+    "raw_production_sha256": "4592bded692a80801053831d9d3b9a52e3e4267a8b9f6b84052d15d20b5c67d2"
   },
   "release_file_count": 54,
   "total_presentation_frames": 13416,
+  "presentation_clock": "All video packets in all 54 films start at n/60 seconds in presentation order, starting at zero and lasting exactly 1/60 second. Integer packet PTS and duration were checked against the stream time base.",
   "all_actor_source_files_verified": {
     "hana": 55,
     "isol": 35,
@@ -104,5 +114,28 @@
         "max_silent_tile_rgb_difference": 0
       }
     }
+  },
+  "arm_source_plates": {
+    "method": "Independently segment the four raised-arm Isol exposures using the MobileSAM TinyViT checkpoint and the source-control prompts. Run MediaPipe Hands on the same four restored exposures plus the resting exposure and compare the wrist-relative depths. Check each PNG and JSON byte stream against production/arm-plates/isol/.",
+    "checkpoint_sha256": "6dbb90523a35330fedd7f1d3dfc66f995213d81b29a5ca8108dbcdd4e37d6c2f",
+    "all_cast_sleeve_masks": 36,
+    "all_cast_hand_depth_observations": 42,
+    "isol_independent_sha256": {
+      "body-front-depth.json": "235d27798856a73c2f18bc34c27bce30243f0241e0ff810f572928237e5da7ee",
+      "mid-point-depth.json": "5c2b9191b503e7ae4ffb5ee271112d4d2989893aee8441b5ff538ea9f75dfa0a",
+      "mid-point.png": "f6c6fd43f75221bd63e81e3575d41ca1bf3244c894686dc318b6c5497557c3fb",
+      "mid-wave-depth.json": "86c7da046f37143d41ae086942d22c99526b1d8eec68c5ba0f12f01351346011",
+      "mid-wave.png": "667f465468aa3b0ddb224667d023aa187bce39ed3ea6dda8a094fac0821f0d4b",
+      "point-depth.json": "f97d66da3d9196af05185314200c532cc22f31a62537ca083228121c7f50dfcc",
+      "point.png": "b93b3c76e2d1cf5c777b541f762b0b8fc5264ceb8ba83aef90ce669ada0a41bf",
+      "wave-depth.json": "fa4f3e6212977783e07f208dd6b1b65ecdcf6d180c355bd9f010ea1b5e939c82",
+      "wave.png": "9fe1a71bf64582da2abd8509b0717c91b4af58f37c646d9828892362697d0f2d"
+    }
+  },
+  "compared_to_previous_release": {
+    "source_reference": "483eb57450645cde1158aae6e3424bf53f629a0b",
+    "encoded_movies_changed": 54,
+    "decoded_rgb24_changed": 54,
+    "compared_movies": 54
   }
 }

@@ -43,16 +43,26 @@ SHA-256 of its encoded film.
 
 For each silent action, the return index compares the visible pose and its
 direction of travel over 50 ms. Its `match[i]` and `stop[i]` select frames in
-the outgoing take. The search window spans at most 44 frames at 60 Hz. The
+the outgoing take. The search window spans at most 57 frames at 60 Hz (950 ms). The
 player reads the media time of the presented frame, keeps that decoder when the
-return is buffered, and eases toward at most 1.95× over 55 ms at each end. The
-return has a 475 ms wall-clock deadline. A subsequent actor selection cancels
-the old take. When the same idle film continues under live
+return is buffered, and plays the remaining filmed motion at its native speed.
+The player allows 475 ms for the seek, then resets that stall timer whenever a
+newer frame appears. A decoder recovering from several short delays can still
+show the whole gesture. A subsequent actor selection cancels the old take.
+When the same idle film continues under live
 speech, its phase carries over. Jaw opening uses a 35 ms time constant, release
 52 ms and lip rounding 80 ms. These use elapsed time so the jaw can settle
 during Korean speech pauses at different display rates. The new tracks contain
 3,510 frames. Across three templates per frame the maximum registration error
-was 1.41 pixels and the minimum correlation was 0.883.
+was 1.00 pixel and the minimum correlation was 0.880.
+
+For the 18 bundled Korean samples, `verification/speech/analyze.py` compares
+the decoded AAC with the original recording and tracks the mouth in each
+decoded image independently of the renderer. The audio correlations were
+0.9975–0.9999 and the simultaneous correlations between mouth motion and
+speech energy were 0.5851–0.7947. The per-film source hashes, tracking
+coverage, and quiet and voiced measurements are in
+[`korean-samples.json`](../verification/motion-repair/korean-samples.json).
 
 The repository's scripts/avatar_studio_smoke.py drives the actual paired and
 unpaired web app with Playwright in desktop Chromium and an emulated Pixel 7.

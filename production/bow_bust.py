@@ -1,300 +1,366 @@
-"""Reproject the photographed head, collar, hair and chest as a continuous surface."""
+"""Transport neighbouring full-body photographs through fixed material correspondences."""
 
+import csv
+import itertools
 from pathlib import Path
 
 import cv2
 import numpy as np
 from native_rig import H, W, ease
-from scipy.spatial import Delaunay
+from performance import CAST, controls
+from photo_sampling import Photograph
+from scipy.spatial import cKDTree
+
+Y, X = np.mgrid[:H, :W].astype(np.float32)
+GRID = np.dstack((X, Y))
+# Widely spaced landmarks on each rigid facial feature. Mouth and eyelids
+# retain the photographed Korean expression donor within this surface.
+FACE = [
+    10,
+    109,
+    67,
+    103,
+    54,
+    21,
+    162,
+    127,
+    234,
+    93,
+    132,
+    58,
+    172,
+    136,
+    150,
+    149,
+    176,
+    148,
+    152,
+    377,
+    400,
+    378,
+    379,
+    365,
+    397,
+    288,
+    361,
+    323,
+    454,
+    356,
+    389,
+    251,
+    284,
+    332,
+    297,
+    338,
+    33,
+    133,
+    362,
+    263,
+    70,
+    105,
+    300,
+    334,
+    1,
+    98,
+    327,
+    61,
+    291,
+    13,
+    14,
+    168,
+    50,
+    280,
+]
 
 
-def landmarks(data, head):
-    """Fiducials on one intact exposure, including the outline around both shoulders."""
-    head["face"][:468]
-    alpha = data["alpha"].astype(np.float32) / 255
-    pose = data["joints"]
-    shoulder = pose[[11, 12]].mean(axis=0)
-    hip = pose[[23, 24]].mean(axis=0)
-    top = head["top"]
-    ear = head["ear"]
-    span = np.linalg.norm(pose[11] - pose[12])
-    lower = shoulder[1] + (hip[1] - shoulder[1]) * 0.91
-    pts = []
-    head_weights = []
-    native_weights = []
+def sample(img, uv):
+    return cv2.remap(img, uv, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
-    def add(x, y, head_weight, fit_lower):
-        pts.append([x, y])
-        head_weights.append(head_weight)
-        native_weights.append(fit_lower)
 
-    # The hair and blouse overlap in the same exposure. There is no independent
-    # silhouette cut under a chin, behind an ear, or along the front of a collar.
-    for section, levels in enumerate(
-        (
-            (0, 0.025, 0.065, 0.12, 0.2, 0.31, 0.43, 0.54, 0.65, 0.77, 0.88, 1.0),
-            (0.08, 0.17, 0.29, 0.43, 0.57, 0.71, 0.85, 1.0),
-        )
-    ):
-        for u in levels:
-            y = (
-                top + (shoulder[1] - top) * u
-                if section == 0
-                else shoulder[1] + (lower - shoulder[1]) * u
+def correspond_materials(neutral, bent, mid, nominal, manual):
+    """Locate the intermediate collar, hair tips, lapels and buttons in its actual exposure."""
+
+    def gray(p):
+        return cv2.cvtColor(p["data"]["original"], cv2.COLOR_BGR2GRAY)
+
+    rest, end, between = [gray(p) for p in (neutral, bent, mid)]
+    fitted = []
+    for landmark in manual:
+        a = np.float32([landmark["neutral_x"], landmark["neutral_y"]])
+        b = np.float32([landmark["bent_x"], landmark["bent_y"]])
+        if landmark["mid_x"] and landmark["mid_y"]:
+            fitted.append((a, [float(landmark["mid_x"]), float(landmark["mid_y"])], b))
+            continue
+        center = a * (1 - nominal) + b * nominal
+        x, y = np.rint(center).astype(int)
+        half, radius = 5, 12
+        patch = between[
+            y - radius - half : y + radius + half + 1,
+            x - radius - half : x + radius + half + 1,
+        ]
+        maps = []
+        for image, xy in ((rest, a), (end, b)):
+            u, v = np.rint(xy).astype(int)
+            needle = image[v - half : v + half + 1, u - half : u + half + 1]
+            maps.append(cv2.matchTemplate(patch, needle, cv2.TM_CCOEFF_NORMED))
+        yy, xx = np.mgrid[-radius : radius + 1, -radius : radius + 1]
+        score = np.maximum(*maps) + 0.35 * np.minimum(*maps) - 0.0015 * (xx**2 + yy**2)
+        dy, dx = np.unravel_index(score.argmax(), score.shape)
+        fitted.append((a, [x + dx - radius, y + dy - radius], b))
+    return np.float32(fitted).transpose(1, 0, 2)
+
+
+def outline(p):
+    mat = p["data"]["alpha"]
+    face, joints = p["head"]["face"], p["data"]["joints"]
+    top = np.where(mat > 90)[0].min()
+    levels = [
+        top + 1,
+        face[[33, 263], 1].mean(),
+        face[152, 1],
+        joints[[11, 12], 1].mean(),
+        joints[[23, 24], 1].mean(),
+        joints[[25, 26], 1].mean(),
+        joints[[27, 28], 1].mean(),
+    ]
+    points = []
+    for a, b in itertools.pairwise(levels):
+        for u in np.linspace(0, 1, 5, endpoint=False):
+            y = round(a + (b - a) * u)
+            xs = np.where(mat[y] > 92)[0]
+            if not len(xs):
+                xs = np.array([min(face[:, 0]), max(face[:, 0])])
+            points.extend(((xs.min(), y), (xs.max(), y)))
+    static = [(x, y) for x in (-5, W + 5) for y in np.linspace(-5, H + 5, 9)]
+    static += [(x, y) for y in (-5, H + 5) for x in np.linspace(0, W, 9)]
+    return np.vstack((face[FACE], joints[11:33], p["fabric"], points, static)).astype(
+        np.float32
+    )
+
+
+def ground(uv, pose, neutral):
+    """Lock each photographed ankle to its resting camera position under the knee."""
+    d = pose["data"]["joints"]
+    rest = neutral["data"]["joints"]
+    left, right = sorted([27, 28], key=lambda i: d[i, 0])
+    middle = (d[left, 0] + d[right, 0]) * 0.5
+    side = ease((uv[..., 0] - middle + 8) / 16)
+    knee = d[[25, 26], 1].mean()
+    heel = d[[27, 28], 1].mean()
+    hip = d[[23, 24], 1].mean()
+    near_knee = ease((uv[..., 1] - hip - 15) / max(30, knee - hip - 15))
+    down = ease((uv[..., 1] - knee) / max(15, heel - knee - 10))
+
+    def offset(l, r):
+        return (rest[l] - d[l]) * (1 - side[..., None]) + (rest[r] - d[r]) * side[
+            ..., None
+        ]
+
+    move = (
+        offset(left - 2, right - 2) * (1 - down[..., None])
+        + offset(left, right) * down[..., None]
+    )
+    return (uv + move * near_knee[..., None]).astype(np.float32)
+
+
+class Segment:
+    def __init__(self, rig, pair, neutral):
+        self.rig = rig
+        self.pair = pair
+        j = neutral["data"]["joints"]
+        knee, ankle = j[[25, 26], 1].mean(), j[[27, 28], 1].mean()
+        # A standing bow keeps its soles on the floor. The observed cameras
+        # disagree by several pixels about shoe width and the exact floor
+        # contact. The trouser/shin surface is already grounded at both joints;
+        # carry the original lower-leg and shoe exposure all the way to rest.
+        self.floor = ease((Y - knee - 0.35 * (ankle - knee)) / (0.35 * (ankle - knee)))[
+            ..., None
+        ]
+        a, b = pair
+        mark_a, mark_b = a["marks"], b["marks"]
+        center = (mark_a + mark_b) * 0.5
+        # Moving least squares preserves affine neighbourhoods. A regular
+        # camera lattice keeps a sparse collar/ear triangle from ever becoming
+        # a screen-sized, sharp triangle of skin or background.
+        ys = np.r_[np.arange(0, H, 3), H - 1]
+        xs = np.r_[np.arange(0, W, 3), W - 1]
+        xx, yy = np.meshgrid(xs, ys)
+        self.g = np.dstack((xx, yy)).astype(np.float32)
+        grid = self.g.reshape(-1, 2)
+        d, idx = cKDTree(center).query(grid, k=18)
+        wt = 1 / (d * d + 3.5) ** 1.55
+        wt /= wt.sum(1, keepdims=True)
+        n = center[idx]
+        avg = (n * wt[..., None]).sum(1)
+        dev = n - avg[:, None]
+        cov = np.einsum("nki,nk,nkj->nij", dev, wt, dev)
+        cov[:, 0, 0] += 3.0
+        cov[:, 1, 1] += 3.0
+        fact = np.linalg.solve(cov, (grid - avg)[..., None]).squeeze(-1)
+        coeff = wt * (1 + np.einsum("nki,ni->nk", dev, fact))
+        coeff = np.clip(coeff, -0.15, 1.0)
+        coeff /= coeff.sum(1, keepdims=True)
+        self.tri = self.triangles(*self.g.shape[:2])
+
+        def dense(points):
+            uv = grid + np.einsum("nk,nki->ni", coeff, (points - center)[idx])
+            return self.raster(grid, uv)
+
+        maps = [dense(m) for m in (mark_a, mark_b)]
+        images = [
+            sample(p["data"]["image"], uv) for p, uv in zip(pair, maps, strict=True)
+        ]
+        gray = [cv2.cvtColor(im, cv2.COLOR_BGR2GRAY) for im in images]
+        flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+        flow.setFinestScale(0)
+        f = [flow.calc(gray[i], gray[1 - i], None) for i in (0, 1)]
+        coords = []
+        for i in (0, 1):
+            cycle = f[i] + sample(f[1 - i], GRID + f[i])
+            trust = 1 - ease((np.linalg.norm(cycle, axis=2) - 1.25) / 4)
+            # Register once in material space. Keep occluded hair/lapel pixels
+            # owned by their photographed exposure rather than extrapolating
+            # an unverified motion vector through an opaque neighbouring part.
+            shift = cv2.GaussianBlur(
+                np.clip(f[i], -11, 11) * trust[..., None], (5, 5), 0.9
             )
-            scan = int(np.clip(round(y), 0, H - 1))
-            xs = np.flatnonzero(alpha[scan] > 0.4)
-            if len(xs) < 2:
-                xs = [ear[0] - 2, ear[0] + 2]
-            lo, hi = xs[0] - 4.0, xs[-1] + 4.0
-            weight = float(1 - ease((u - 0.38) / 0.53)) if section == 0 else 0.0
-            lower_weight = 0.0 if section == 0 else float(ease((u - 0.42) / 0.50))
-            for u_x in (0.0, 1.0) if section == 0 else (0.0, 0.13, 0.30, 0.50, 0.70, 0.87, 1.0):
-                add(lo + (hi - lo) * u_x, y, weight, lower_weight)
-    # Include a narrow exterior band of real studio pixels; this prevents a
-    # sampled edge against grey from ever reading an unrelated patch of skin.
-    for u in (0.0, 0.5, 1.0):
-        add(ear[0] + (u - 0.5) * span * 1.02, top - 11, 1.0, 0.0)
-        add(shoulder[0] + (u - 0.5) * span * 2.3, lower + 16, 0.0, 1.0)
-    return np.float32(pts), np.float32(head_weights), np.float32(native_weights)
-
-
-def collar_fiducials(picture, head):
-    """Follow the real skin-to-garment line, including its disappearance under a lowered jaw."""
-    face = head["face"]
-    jaw = face[152]
-    span = head["span"]
-    yc = cv2.cvtColor(picture, cv2.COLOR_BGR2YCrCb)
-    cheek = face[50].round().astype(int)
-    # Match the threshold to the actor. This separates a cream knit from skin,
-    # which a fixed skin-colour classifier cannot reliably do.
-    sample = yc[cheek[1] - 3 : cheek[1] + 4, cheek[0] - 3 : cheek[0] + 4]
-    cr_ref, cb_ref = np.median(sample, axis=(0, 1))[1:]
-    xs = np.array([-0.64, -0.44, -0.23, 0, 0.23, 0.44, 0.64]) * span + jaw[0]
-    ys = []
-    for unit, xf in zip(np.linspace(-1, 1, len(xs)), xs, strict=True):
-        x = round(xf)
-        start = round(jaw[1] - 2 - 4 * unit**2)
-        colors = np.median(yc[start : start + 46, x - 1 : x + 2], axis=1)
-        skin = (
-            (colors[:, 0] > 64)
-            & (colors[:, 1] >= np.clip(cr_ref - 3.0, 140.5, 143.0))
-            & (colors[:, 2] < np.clip(cb_ref + 7.0, 122.0, 127.0))
+            coords.append(sample(maps[i], GRID - 0.5 * shift))
+        # Both the moving camera position and source texture coordinates use
+        # the same dense vertices. At each genuine photo key they cancel to
+        # identity instead of leaving a distorted neckline in the key frame.
+        self.src = [uv[yy, xx].reshape(-1, 2).copy() for uv in coords]
+        self.pose = [
+            ground(src, p, neutral) for src, p in zip(self.src, pair, strict=True)
+        ]
+        self.fall = ease((grid[:, 1] - center[: len(FACE), 1].max()) / 110)
+        self.face_y = center[: len(FACE), 1].mean()
+        # A stronger edge disagreement is usually a disocclusion. Switch
+        # ownership there over a shorter interval than a broad luminance shift.
+        ax, bx = [
+            sample(p["data"]["image"], uv).astype(np.float32)
+            for p, uv in zip(pair, coords, strict=True)
+        ]
+        self.disagree = ease(
+            (cv2.GaussianBlur(np.mean(abs(ax - bx), axis=2), (5, 5), 0.9) - 4) / 18
         )
-        rest = np.convolve((~skin).astype(np.int32), np.ones(4, np.int32), mode="valid")
-        ends = np.flatnonzero(rest >= 3)
-        cut = start + (int(ends[0]) if len(ends) else 35)
-        ys.append(max(jaw[1] + 1.1 - 3 * unit**2, cut))
-    ys = np.median(np.stack([np.r_[ys[0], ys[:-1]], ys, np.r_[ys[1:], ys[-1]]]), axis=0)
-    return np.float32(
-        [[x, y + off * span] for off in (0, 0.10, 0.26, 0.50) for x, y in zip(xs, ys, strict=True)]
-    )
 
+    @staticmethod
+    def triangles(ny, nx):
+        indices = np.arange(ny * nx, dtype=np.int32).reshape(ny, nx)
+        a, b, c, d = (
+            indices[:-1, :-1],
+            indices[:-1, 1:],
+            indices[1:, :-1],
+            indices[1:, 1:],
+        )
+        return np.ascontiguousarray(
+            np.vstack(
+                [
+                    np.column_stack([a.flat, c.flat, b.flat]),
+                    np.column_stack([b.flat, c.flat, d.flat]),
+                ]
+            ),
+            np.int32,
+        )
 
-def aligned_transition(a, b, weight):
-    first = cv2.cvtColor(a, cv2.COLOR_BGR2GRAY)
-    second = cv2.cvtColor(b, cv2.COLOR_BGR2GRAY)
-    flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
-    flow.setFinestScale(0)
-    ab = flow.calc(first, second, None)
-    ba = flow.calc(second, first, None)
-    xx, yy = np.meshgrid(
-        np.arange(a.shape[1], dtype=np.float32), np.arange(a.shape[0], dtype=np.float32)
-    )
+    def raster(self, dest, uv):
+        values = np.ascontiguousarray(
+            np.column_stack((dest, np.ones(len(dest)), uv, np.ones(len(dest)))),
+            np.float32,
+        )
+        out = GRID.copy()
+        z = np.full((H, W), -1e20, np.float32)
+        self.rig.mapper(
+            W,
+            H,
+            values.ctypes.data,
+            self.tri.ctypes.data,
+            len(self.tri),
+            z.ctypes.data,
+            out.ctypes.data,
+        )
+        return out
 
-    def transport(picture, direction, scale):
-        # Sampling backwards reads a single intact source location, so the
-        # moving shoulder seam is never left behind in one static exposure.
-        return cv2.remap(
-            picture,
-            xx + direction[:, :, 0] * scale,
-            yy + direction[:, :, 1] * scale,
-            cv2.INTER_LINEAR,
-            borderMode=cv2.BORDER_REPLICATE,
-        ).astype(np.float32)
-
-    before = transport(a, ba, weight)
-    after = transport(b, ab, 1 - weight)
-    # A narrow continuous visibility ramp avoids abrupt high-frequency swaps.
-    # Well-registered pores and fabric texture can agree at the same pixel;
-    # inconsistent edges form a local surface occlusion.
-    low_a = cv2.GaussianBlur(before, (0, 0), 1.15)
-    low_b = cv2.GaussianBlur(after, (0, 0), 1.15)
-    detail_weight = float(ease((weight - 0.17) / 0.66))
-    image = (
-        (1 - weight) * low_a
-        + weight * low_b
-        + (1 - detail_weight) * (before - low_a)
-        + detail_weight * (after - low_b)
-    )
-    return np.clip(image, 0, 255).astype(np.uint8)
+    def render(self, c, q, delay, aperture, roundness, blink):
+        f = np.clip(q + delay * np.sin(q * np.pi) * self.fall, 0, 1)[:, None]
+        dest = self.pose[0] * (1 - f) + self.pose[1] * f
+        # Preserve a small asymmetrical weight transfer separately from the
+        # photographed forward hinge. Feet remain registered to the floor.
+        weight = 1 - ease((dest[:, 1] - self.face_y) / 350)
+        dest[:, 0] += weight * (c["pelvis_x"] * 0.45 + c["head_yaw"] * 0.21)
+        pixels = []
+        for p, src in zip(self.pair, self.src, strict=True):
+            uv = self.raster(dest, src)
+            tex = p["expr"].render(
+                aperture, roundness, blink, c["gaze_x"], c["gaze_y"], c.get("smile", 0)
+            )
+            color = p["photo"].sample(uv, tex)
+            mat = sample(p["photo"].alpha, uv)[..., None]
+            pixels.append(color * mat + self.rig.bg * (1 - mat))
+        ca, cb = pixels
+        chart = self.raster(dest, self.g.reshape(-1, 2))
+        unreliable = sample(self.disagree, chart)
+        mix = q + (ease((q - 0.27) / 0.46) - q) * unreliable
+        ans = ca + (cb - ca) * mix[..., None]
+        ans += (self.rig.image - ans) * self.floor
+        return np.uint8(np.clip(np.rint(ans), 0, 255))
 
 
 class BowBust:
     def __init__(self, work, actor, rig, head):
-        self.rig, self.head = rig, head
+        with Path(__file__).with_name("bow-material.csv").open() as stream:
+            manual = [r for r in csv.DictReader(stream) if r["actor"] == actor]
+        if not manual:
+            raise ValueError(f"Missing garment correspondences for {actor}")
         self.plates = []
-        for i, (name, h) in enumerate(head.items):
-            with np.load(Path(work) / "registration" / actor / (name + ".npz")) as npz:
-                data = dict(npz)
-            extra, self.head_weights, self.native_weights = landmarks(data, h)
+        for name in ("body-front", "mid-bow", "mid-high-bow"):
+            k = next(i for i, (n, _) in enumerate(head.items) if n == name)
+            h = head.items[k][1]
+            with np.load(work / "registration" / actor / (name + ".npz")) as z:
+                data = dict(z)
+            photo = (
+                rig.photograph
+                if not self.plates
+                else Photograph(work, actor, name, data)
+            )
             self.plates.append(
-                {
-                    "head": h,
-                    "data": data,
-                    "extra": extra,
-                    "shoulder": data["joints"][[11, 12]].mean(axis=0),
-                    "width": np.linalg.norm(data["joints"][11] - data["joints"][12]),
-                }
+                {"head": h, "data": data, "photo": photo, "expr": head.expressions[k]}
             )
-        neutral = self.plates[0]
-        # Contact under the jaw changes visibility quickly. Keep a narrow strip
-        # of the photographed throat/collar locally undistorted instead of
-        # stretching three pixels of a hidden ribbon across a newly open neck.
-        for plate in self.plates:
-            plate["throat"] = collar_fiducials(plate["data"]["image"], plate["head"])
-        self.expr = head.expressions
-        self.geom = rig.geometry(neutral["extra"])
-        self.shoulder_geom = rig.geometry(rig.pose[[11, 12]])
-        self.lower_y = rig.should2[1] + (rig.hip2[1] - rig.should2[1]) * 0.80
-        self.join_geom = rig.geometry(np.float32([[rig.should2[0], self.lower_y]]))
-        self.source = [
-            np.vstack([p["head"]["face"][:468], p["throat"], p["extra"]]).astype(np.float32)
-            for p in self.plates
-        ]
-        # Remove coincident feature indices once: every exposure must then have
-        # the same triangulation for the jaw, neckline and fabric between them.
-        ref = self.source[0]
-        valid = []
-        for k, v in enumerate(ref):
-            # The bowed chin enters the former chest projection. A torso control
-            # in that occluded patch would pull an isolated thread of skin out
-            # of the jaw. Let the connected jaw and throat define its surface.
-            if k >= 468 + len(neutral["throat"]) and any(
-                abs(src[k, 0] - plate["head"]["face"][152, 0]) < plate["head"]["span"] * 0.65
-                and plate["head"]["face"][10, 1]
-                < src[k, 1]
-                < plate["head"]["face"][152, 1] + plate["head"]["span"] * 0.57
-                for src, plate in zip(self.source, self.plates, strict=True)
-            ):
-                continue
-            if not valid or np.min(np.linalg.norm(ref[valid] - v, axis=1)) > 1.1:
-                valid.append(k)
-        self.keep = np.array(valid)
-        self.tri = [
-            np.ascontiguousarray(Delaunay(source[self.keep]).simplices, np.int32)
-            for source in self.source
-        ]
-        self.sentinel = -1e3
-        self.rows = np.arange(H, dtype=np.float32)[:, None, None]
-
-    def render(self, c, aperture, roundness, blink, body_image, xy):
-        face, lo, hi, q = self.head.geometry(c)
-        # The common target follows the rigid skull and animated shoulders.
-        # Interpolation changes the visible torso surface as the upper back turns.
-        sh = self.rig.pose_points(self.shoulder_geom, c)[0].mean(axis=0)
-        ear = face[[234, 454]].mean(axis=0)
-        eye_span = np.linalg.norm(face[33] - face[263])
-        neutral = self.plates[0]
-        native = self.rig.pose_points(self.geom, c)[0]
-
-        def outline(index):
-            p = self.plates[index]
-            h = p["head"]
-            hw = self.head_weights[:, None]
-            nw = self.native_weights[:, None]
-            head_scale = np.clip(eye_span / h["span"], 0.86, 1.20)
-            torso_scale = np.clip(neutral["width"] / p["width"], 0.85, 1.18)
-            head_pts = ear + (p["extra"] - h["ear"]) * head_scale
-            torso_pts = sh + (p["extra"] - p["shoulder"]) * torso_scale
-            return ((1 - hw) * torso_pts + hw * head_pts) * (1 - nw) + native * nw
-
-        extra = outline(lo) * (1 - q) + outline(hi) * q
-
-        def under_chin(index):
-            p = self.plates[index]
-            jaw = p["head"]["face"][152]
-            return face[152] + (p["throat"] - jaw) * np.clip(
-                eye_span / p["head"]["span"], 0.90, 1.1
-            )
-
-        throat = (1 - q) * under_chin(lo) + q * under_chin(hi)
-        dest = np.vstack([face[:468], throat, extra])[self.keep]
-        height = min(H, max(1, int(np.ceil(dest[:, 1].max())) + 3))
-
-        def warp(index):
-            p = self.plates[index]
-            vertices = np.ascontiguousarray(
-                np.column_stack(
-                    (
-                        dest,
-                        np.ones(len(dest)),
-                        self.source[index][self.keep],
-                        np.ones(len(dest)),
-                    )
-                ),
-                np.float32,
-            )
-            uv = np.full((height, W, 2), self.sentinel, np.float32)
-            z = np.full((height, W), -1e20, np.float32)
-            tri = self.tri[index]
-            self.rig.mapper(
-                W,
-                height,
-                vertices.ctypes.data,
-                tri.ctypes.data,
-                len(tri),
-                z.ctypes.data,
-                uv.ctypes.data,
-            )
-            # Preserve original contact between the jaw, collar and side hair;
-            # the only alpha mask is the outside edge of the entire performer.
-            tex = (
-                p["data"]["image"]
-                if p["head"].get("occluded")
-                else self.expr[index].render(
-                    aperture,
-                    roundness,
-                    blink,
-                    c["gaze_x"],
-                    c["gaze_y"],
-                    c.get("smile", 0.0),
-                )
-            )
-            picture = cv2.remap(tex, uv, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
-            alpha = p["data"]["alpha"].astype(np.float32) / 255
-            al = cv2.remap(alpha, uv, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)[
-                :, :, None
-            ]
-            return picture.astype(np.float32), al
-
-        def exposure(index):
-            material, alpha = warp(index)
-            _, labels, stats, _ = cv2.connectedComponentsWithStats(
-                (alpha[:, :, 0] > 0.40).astype(np.uint8)
-            )
-            if len(stats) > 1:
-                main = (labels == 1 + np.argmax(stats[1:, cv2.CC_STAT_AREA])).astype(np.uint8)
-                alpha *= cv2.dilate(main, np.ones((3, 3), np.uint8))[:, :, None]
-            return np.clip(material * alpha + self.rig.bg[:height] * (1 - alpha), 0, 255).astype(
-                np.uint8
-            )
-
-        if q < 0.002:
-            image = exposure(lo)
-        elif q > 0.998:
-            image = exposure(hi)
-        else:
-            # The views already share all anatomical landmarks. Transport the
-            # remaining hair and fabric texture towards its position at this
-            # shutter before resolving visibility between the two exposures.
-            a = exposure(lo)
-            b = exposure(hi)
-            image = aligned_transition(a, b, q)
-        join_y = self.rig.pose_points(self.join_geom, c)[0][0, 1]
-        blend = 1 - ease((self.rows[:height] - join_y + 27) / 34)
-        updated = body_image.copy()
-        updated[:height] = np.clip(image * blend + updated[:height] * (1 - blend), 0, 255).astype(
-            np.uint8
+        a, mid, b = self.plates
+        ref_y = [p["head"]["ear"][1] for p in self.plates]
+        self.middle = float(
+            np.clip((ref_y[1] - ref_y[0]) / (ref_y[2] - ref_y[0]), 0.25, 0.72)
         )
-        return updated
+        for p, marks in zip(
+            self.plates,
+            correspond_materials(a, b, mid, self.middle, manual),
+            strict=True,
+        ):
+            p["fabric"] = marks
+            p["marks"] = outline(p)
+        self.segments = [Segment(rig, (a, mid), a), Segment(rig, (mid, b), a)]
+        peak = controls(actor, "bow", CAST[actor].bottom + 0.08, 2.78)
+        self.max_head = peak["head_pitch"]
+        self.max_body = peak["body_pitch"]
+
+    def stage(self, c):
+        stage = np.clip(c["head_pitch"] / self.max_head, 0, 1)
+        body = np.clip(c["body_pitch"] / self.max_body, 0, 1)
+        i = int(stage > self.middle)
+        lo, hi = [0, self.middle] if i == 0 else [self.middle, 1]
+        return (
+            i,
+            float((stage - lo) / (hi - lo)),
+            float(np.clip((body - stage) / (hi - lo), -0.16, 0.16)),
+        )
+
+    def pose_face(self, c):
+        i, f, _ = self.stage(c)
+        a, b = self.plates[i : i + 2]
+        out = a["head"]["face"][:468] * (1 - f) + b["head"]["face"][:468] * f
+        out[:, 0] += c["pelvis_x"] * 0.45 + c["head_yaw"] * 0.21
+        return out
+
+    def render(self, c, aperture, roundness, blink):
+        i, q, delay = self.stage(c)
+        return self.segments[i].render(c, q, delay, aperture, roundness, blink)
