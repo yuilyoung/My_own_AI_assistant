@@ -133,6 +133,32 @@ describe("narrator motion", () => {
     );
   });
 
+  it.each([30, 60])(
+    "lets the supporting shoulder settle after the head during Hana's spoken tilt at %i fps",
+    (fps) => {
+      const model = createNarrationMotion("hana");
+      const rest = sample(model, 0.5, idle, fps);
+      const frames = Array.from({ length: Math.ceil(1.12 * fps) }, (_, i) => {
+        // The production speech fixture changes volume twice before its first pause.
+        const t = i / fps;
+        return model.advance(1 / fps, {
+          emotion: "curious",
+          gesture: "tilt",
+          level: t < 0.32 ? 0.24 : t < 0.67 ? 0.08 : 0.38,
+        });
+      });
+      function halfExcursion(key: "headAngle" | "torsoAngle") {
+        const distance = frames.map((pose) => Math.abs(pose[key] - rest[key]));
+        const peak = Math.max(...distance);
+        expect(peak).toBeGreaterThan(0.3);
+        return distance.findIndex((value) => value >= peak / 2) / fps;
+      }
+      expect(
+        halfExcursion("torsoAngle") - halfExcursion("headAngle"),
+      ).toBeGreaterThan(0.16);
+    },
+  );
+
   it("follows a stage target eyes first, then settles back when the pointer leaves", () => {
     const model = createNarrationMotion("seorin", 5);
     const target = { ...idle, focus: { x: 2, y: -2 } };

@@ -21,7 +21,7 @@ Windows 로컬 PC에서 시작해 Mac mini로 이전할 수 있는 **개인 AI �
 
 하나의 실사 영상은 하이틴 아이돌 화보 느낌으로 연분홍 블라우스에 펄 장식 아이보리 재킷, 라즈베리색 플리츠 치마와 메리제인을 맞췄습니다. 서린은 30대 한국 아나운서 스타일로 블루 테일러드 재킷과 아이보리 블라우스, 네이비 미디스커트와 작은 진주 귀걸이를 착용합니다. 두 인물의 카드와 전신 사진, 여섯 인물의 숙이기와 손동작을 이전 영상의 같은 시점과 비교할 수 있습니다. [하나·서린 의상 비교](docs/design/natural-wardrobe.webp) · [여섯 인물의 30fps·60fps 동일 시점 영상](docs/design/cast-60fps-comparison.mp4)
 
-같은 인물의 손인사나 목례를 중간에 바꾸면 현재 자세와 이어지는 복귀 구간을 찾아 원래 속도로 재생합니다. 다음 영상이 준비되는 동안에는 마지막 자세가 보입니다. **재생 중지**와 다른 인물 선택은 이 복귀 구간도 취소합니다. [실사 프로필 카드](docs/design/cast-60fps-cards.webp) · [여섯 인물의 같은 시점 실사 비교와 재생 검증](docs/design/motion-repair-photo.md) · [인물별 생성 사진·제작 코드·재현 절차](https://github.com/yuilyoung/My_own_AI_assistant/tree/63fcfe460f76432285240f30f33b3abbd45f7769)
+같은 인물의 손인사나 목례를 중간에 바꾸면 현재 자세와 이어지는 복귀 구간을 찾아 원래 속도로 재생합니다. 다음 영상이 준비되는 동안에는 마지막 자세가 보입니다. **재생 중지**와 다른 인물 선택은 이 복귀 구간도 취소합니다. [실사 프로필 카드](docs/design/cast-60fps-cards.webp) · [여섯 인물의 같은 시점 실사 비교와 재생 검증](docs/design/motion-repair-photo.md) · [인물별 생성 사진·제작 코드·재현 절차](https://github.com/yuilyoung/My_own_AI_assistant/tree/6bfbc2e617eedaaf0573cd8ca35b0d5fd4577133)
 
 2D 인사에서는 눈과 고개가 먼저 내려가고, 흉곽과 골반이 뒤따릅니다. 로컬 Windows의 nizima LIVE에서 녹화한 머리·몸통 곡선도 하나·이솔·서린에게 각각 적용할 수 있습니다. [세 배우의 인사 전후 비교 영상](docs/design/motion-repair-2d.mp4) · [목·어깨·손목의 실측과 확대 화면](docs/design/motion-repair-2d.md) · [첨부 영상의 동작 분석](docs/design/motion-repair-references.md) · [두 Kling 참고 영상과 최신 동작 비교](docs/design/reference-performance-timing.md) · [nizima LIVE 녹화·적용 절차](docs/live2d-asset-handoff.md)
 
