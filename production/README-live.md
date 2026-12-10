@@ -56,6 +56,13 @@ during Korean speech pauses at different display rates. The new tracks contain
 3,510 frames. Across three templates per frame the maximum registration error
 was 1.00 pixel and the minimum correlation was 0.880.
 
+In Chromium, switching from Seorin's bow at 1.10 s to the introduction kept
+audio paused throughout the return. The largest adjacent sampled image change
+fell from 4.04 to 3.11 on desktop and to 3.14 in the Pixel 7 profile on the
+0–255 RGB scale. Waiting for the full return increased the click-to-speech
+time from 591 to 1,208 ms on desktop and from 583 to 1,235 ms on mobile.
+[`gesture-handoff.json`](../verification/motion-repair/gesture-handoff.json)
+
 For the 18 bundled Korean samples, `verification/speech/analyze.py` compares
 the decoded AAC with the original recording and tracks the mouth in each
 decoded image independently of the renderer. The audio correlations were

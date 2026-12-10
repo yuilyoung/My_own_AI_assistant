@@ -232,6 +232,14 @@ class Segment:
         self.pose = [
             ground(src, p, neutral) for src, p in zip(self.src, pair, strict=True)
         ]
+        for pose, p in zip(self.pose, pair, strict=True):
+            if "camera_x" in p:
+                joints = p["data"]["joints"]
+                knee = joints[[25, 26], 1].mean()
+                ankle = joints[[27, 28], 1].mean()
+                pose[:, 0] += p["camera_x"] * (
+                    1 - ease((pose[:, 1] - knee) / (ankle - knee))
+                )
         self.fall = ease((grid[:, 1] - center[: len(FACE), 1].max()) / 110)
         self.face_y = center[: len(FACE), 1].mean()
         # A stronger edge disagreement is usually a disocclusion. Switch
@@ -289,6 +297,7 @@ class Segment:
         weight = 1 - ease((dest[:, 1] - self.face_y) / 350)
         dest[:, 0] += weight * (c["pelvis_x"] * 0.45 + c["head_yaw"] * 0.21)
         pixels = []
+        boundaries = []
         for p, src in zip(self.pair, self.src, strict=True):
             uv = self.raster(dest, src)
             tex = p["expr"].render(
@@ -297,11 +306,25 @@ class Segment:
             color = p["photo"].sample(uv, tex)
             mat = sample(p["photo"].alpha, uv)[..., None]
             pixels.append(color * mat + self.rig.bg * (1 - mat))
+            if "distance" in p:
+                boundaries.append((mat, sample(p["distance"], uv)[..., None], color))
         ca, cb = pixels
         chart = self.raster(dest, self.g.reshape(-1, 2))
         unreliable = sample(self.disagree, chart)
         mix = q + (ease((q - 0.27) / 0.46) - q) * unreliable
         ans = ca + (cb - ca) * mix[..., None]
+        if boundaries:
+            # A fitted foreground contour is one surface. Between sparse photos
+            # two disagreeing soft mattes must not uncover a second, grey scalp.
+            m0, d0, p0 = boundaries[0]
+            m1, d1, p1 = boundaries[1]
+            edge = ease(np.abs(m0 - m1) / 0.42)
+            coverage = ease((d0 * (1 - q) + d1 * q + 0.78) / 1.56)
+            a0 = m0 * (1 - mix[..., None])
+            a1 = m1 * mix[..., None]
+            surface = (p0 * a0 + p1 * a1) / np.maximum(a0 + a1, 0.00001)
+            single = surface * coverage + self.rig.bg * (1 - coverage)
+            ans += (single - ans) * edge
         ans += (self.rig.image - ans) * self.floor
         return np.uint8(np.clip(np.rint(ans), 0, 255))
 
@@ -313,7 +336,10 @@ class BowBust:
         if not manual:
             raise ValueError(f"Missing garment correspondences for {actor}")
         self.plates = []
-        for name in ("body-front", "mid-bow", "mid-high-bow"):
+        names = ["body-front", "mid-bow", "mid-high-bow"]
+        if actor == "jihu":
+            names[2:2] = ["medium-bow", "medium-high-bow"]
+        for name in names:
             k = next(i for i, (n, _) in enumerate(head.items) if n == name)
             h = head.items[k][1]
             with np.load(work / "registration" / actor / (name + ".npz")) as z:
@@ -326,19 +352,34 @@ class BowBust:
             self.plates.append(
                 {"head": h, "data": data, "photo": photo, "expr": head.expressions[k]}
             )
-        a, mid, b = self.plates
-        ref_y = [p["head"]["ear"][1] for p in self.plates]
-        self.middle = float(
-            np.clip((ref_y[1] - ref_y[0]) / (ref_y[2] - ref_y[0]), 0.25, 0.72)
-        )
-        for p, marks in zip(
-            self.plates,
-            correspond_materials(a, b, mid, self.middle, manual),
-            strict=True,
-        ):
-            p["fabric"] = marks
+        first, last = self.plates[0], self.plates[-1]
+        ears = np.array([p["head"]["ear"][1] for p in self.plates])
+        self.stops = (ears - ears[0]) / (ears[-1] - ears[0])
+        if len(self.plates) == 3:
+            self.stops[1] = np.clip(self.stops[1], 0.25, 0.72)
+        self.stops = [float(s) for s in self.stops]
+        if np.any(np.diff(self.stops) <= 0):
+            raise ValueError(f"{actor}: bow plates must descend in camera order")
+        hips = [p["data"]["joints"][[23, 24], 0].mean() for p in self.plates]
+        for i, (p, at) in enumerate(zip(self.plates, self.stops, strict=True)):
+            endpoints = ("neutral", "bent")
+            if i in (0, len(self.plates) - 1):
+                end = endpoints[int(i != 0)]
+                p["fabric"] = np.float32(
+                    [[r[end + "_x"], r[end + "_y"]] for r in manual]
+                )
+            else:
+                p["fabric"] = correspond_materials(first, last, p, at, manual)[1]
             p["marks"] = outline(p)
-        self.segments = [Segment(rig, (a, mid), a), Segment(rig, (mid, b), a)]
+            if actor == "jihu":
+                p["camera_x"] = hips[0] * (1 - at) + hips[-1] * at - hips[i]
+                mask = (p["photo"].alpha >= 0.50).astype(np.uint8)
+                p["distance"] = cv2.distanceTransform(
+                    mask, cv2.DIST_L2, 5
+                ) - cv2.distanceTransform(1 - mask, cv2.DIST_L2, 5)
+        self.segments = [
+            Segment(rig, pair, first) for pair in itertools.pairwise(self.plates)
+        ]
         peak = controls(actor, "bow", CAST[actor].bottom + 0.08, 2.78)
         self.max_head = peak["head_pitch"]
         self.max_body = peak["body_pitch"]
@@ -346,8 +387,14 @@ class BowBust:
     def stage(self, c):
         stage = np.clip(c["head_pitch"] / self.max_head, 0, 1)
         body = np.clip(c["body_pitch"] / self.max_body, 0, 1)
-        i = int(stage > self.middle)
-        lo, hi = [0, self.middle] if i == 0 else [self.middle, 1]
+        i = int(
+            np.clip(
+                np.searchsorted(self.stops, stage, side="left") - 1,
+                0,
+                len(self.segments) - 1,
+            )
+        )
+        lo, hi = self.stops[i : i + 2]
         return (
             i,
             float((stage - lo) / (hi - lo)),
@@ -359,6 +406,8 @@ class BowBust:
         a, b = self.plates[i : i + 2]
         out = a["head"]["face"][:468] * (1 - f) + b["head"]["face"][:468] * f
         out[:, 0] += c["pelvis_x"] * 0.45 + c["head_yaw"] * 0.21
+        if "camera_x" in a:
+            out[:, 0] += a["camera_x"] * (1 - f) + b["camera_x"] * f
         return out
 
     def render(self, c, aperture, roundness, blink):

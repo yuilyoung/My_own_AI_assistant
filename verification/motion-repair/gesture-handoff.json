@@ -1,0 +1,52 @@
+{
+  "scenario": "Seorin bow at 1.10 s → Korean introduction, whole matched return buffered, fresh Chromium page",
+  "script": "verification/browser/return.py",
+  "results": {
+    "previous": {
+      "index_sha256": "71c142817beea8fd5219ed342b130fa518da67b195dab7ed8575991838ef9b49",
+      "bow_sha256": "f7cd391305f7b2de03b95335ed049633154b1d916c34a021712fa891fa8adeb8",
+      "intro_sha256": "28205e8ffce4eb5f2469daec9b328245f795d06e291fb1a1786fc2c5e09da7ad",
+      "profiles": [
+        {
+          "device": "desktop",
+          "msUntilSpeech": 591,
+          "maxStepMAD": 4.039,
+          "readyStepMAD": 4.039,
+          "returnFrames": 24,
+          "audioAdvancedBehindReturn": 0
+        },
+        {
+          "device": "mobile",
+          "msUntilSpeech": 583,
+          "maxStepMAD": 4.039,
+          "readyStepMAD": 4.039,
+          "returnFrames": 23,
+          "audioAdvancedBehindReturn": 0
+        }
+      ]
+    },
+    "candidate": {
+      "index_sha256": "f630acae780e2a2e62301d72600753024c5c6ed70811b8f028f7f2e63b5da1af",
+      "bow_sha256": "7c911325431e404422fbc59852e8905fb5719cad8756b34d3a6867a770f2ffe6",
+      "intro_sha256": "b6734b5784d256fb01dea709fde5bee8b62b286d65ac9e87e195c9e8f3adcd3e",
+      "profiles": [
+        {
+          "device": "desktop",
+          "msUntilSpeech": 1208,
+          "maxStepMAD": 3.111,
+          "readyStepMAD": 3.088,
+          "returnFrames": 57,
+          "audioAdvancedBehindReturn": 0
+        },
+        {
+          "device": "mobile",
+          "msUntilSpeech": 1235,
+          "maxStepMAD": 3.141,
+          "readyStepMAD": 3.141,
+          "returnFrames": 56,
+          "audioAdvancedBehindReturn": 0
+        }
+      ]
+    }
+  }
+}

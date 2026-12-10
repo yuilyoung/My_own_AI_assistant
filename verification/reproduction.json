@@ -22,6 +22,24 @@
       "measurement_sha256": "01b24ee925a83f884b36d52822efa9df54f3424da054d192d6432ebf8a687a7b"
     },
     {
+      "actor": "jihu",
+      "action": "bow",
+      "frames": 168,
+      "encoded_mp4_sha256": "14ee7f2e6cbce70e688eff06b449f0a8682933b261f0379ad3d3d2f36d5ebd37",
+      "decoded_rgb24_sha256": "3533a9df5414b18c1f9af90768987110f159fa2b730a1350ba055265ce60b89a",
+      "source_measurement": "measurements/jihu/bow.json",
+      "measurement_sha256": "af2b5655c7862620523eb37daed73099cb801afe03c49bcbc961d6fd1706edfe"
+    },
+    {
+      "actor": "jihu",
+      "action": "greeting",
+      "frames": 252,
+      "encoded_mp4_sha256": "18c14b75878c6a2c690247c52c09774925116e9533e6be2cd77c9ab83556a67c",
+      "decoded_rgb24_sha256": "d425de220fecadac141a415495dcfcbf451e0f129a0b1203ef2667fa9877cbcc",
+      "source_measurement": "measurements/jihu/greeting.json",
+      "measurement_sha256": "def4e36f1d2b3b29f16c6686a26895aca419305524537f675f3ae9dc036166ab"
+    },
+    {
       "actor": "seorin",
       "action": "bow",
       "frames": 168,
@@ -137,5 +155,19 @@
     "encoded_movies_changed": 54,
     "decoded_rgb24_changed": 54,
     "compared_movies": 54
+  },
+  "jihu_contour_revision": {
+    "first_candidate_source": "7a68598673ad0e326025ed9e4eab3a4d3d4ea089",
+    "changed_encoded_and_decoded": [
+      "jihu/bow.mp4",
+      "jihu/greeting.mp4"
+    ],
+    "unchanged_complete_movies": 52,
+    "additional_source_plates_and_registrations": {
+      "refs/jihu/medium-bow.png": "78bcb04b10d9d8d7583fc7301e21f63f4b064e169e3d29415d9fb76c5eebf9c3",
+      "registration/jihu/medium-bow.npz": "3a521020f1f6abb2fe3a7c645087c409e83c93b28c4706ea3d5930716e61df03",
+      "refs/jihu/medium-high-bow.png": "c4be2fda5a3275842dcbd7dcec91ae5b327e14ac5e69ed98ab26587ce7d04ad9",
+      "registration/jihu/medium-high-bow.npz": "b4264325d5229755d8c34a9fca0bca6c273be6d9f021c39f0b3c5cf8601d2e0e"
+    }
   }
 }

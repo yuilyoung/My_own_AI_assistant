@@ -1,0 +1,314 @@
+[
+  {
+    "actor": "hana",
+    "action": "wave",
+    "sha256": "7b6b1ef800a9a213a57e7c628037763194f96d1b3b062adf845bb967d2aa3575",
+    "decoded_frames": 201,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.57,
+    "native_moving_intervals_checked_even_odd": [
+      74,
+      76
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      230,
+      144
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 60.84,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.2827,
+    "maximum_phalanx_3d_length_span_px": 0.0021,
+    "neutral_join_mean_absolute_rgb_error": [
+      2.223,
+      2.273
+    ]
+  },
+  {
+    "actor": "hana",
+    "action": "point",
+    "sha256": "30982b345476cf69c594d76fbdedc603b57c2d21f66fa92887a9210287515678",
+    "decoded_frames": 190,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.415,
+    "native_moving_intervals_checked_even_odd": [
+      53,
+      53
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      115,
+      172
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 34.91,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.5746,
+    "maximum_phalanx_3d_length_span_px": 0.0021,
+    "neutral_join_mean_absolute_rgb_error": [
+      2.22,
+      2.218
+    ]
+  },
+  {
+    "actor": "isol",
+    "action": "wave",
+    "sha256": "08fe1cc627f5d12730354261269f8fbae0d22d2d68a01e608534a8c744545aa2",
+    "decoded_frames": 205,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.312,
+    "native_moving_intervals_checked_even_odd": [
+      78,
+      80
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      64,
+      44
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 64.19,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.3364,
+    "maximum_phalanx_3d_length_span_px": 0.0021,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.799,
+      1.843
+    ]
+  },
+  {
+    "actor": "isol",
+    "action": "point",
+    "sha256": "f28d1be1359c6b96de7962449405cf8ffba72bdc92bc0755a992d655f071f910",
+    "decoded_frames": 194,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.312,
+    "native_moving_intervals_checked_even_odd": [
+      56,
+      55
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      73,
+      110
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 39.83,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.5055,
+    "maximum_phalanx_3d_length_span_px": 0.0021,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.8,
+      1.797
+    ]
+  },
+  {
+    "actor": "seorin",
+    "action": "wave",
+    "sha256": "96efc8d689cb89aa27116bfd1003a639580976ac2f6071777913a96eac0e9480",
+    "decoded_frames": 209,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.342,
+    "native_moving_intervals_checked_even_odd": [
+      81,
+      83
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      390,
+      166
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 71.09,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.2865,
+    "maximum_phalanx_3d_length_span_px": 0.0022,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.865,
+      1.9
+    ]
+  },
+  {
+    "actor": "seorin",
+    "action": "point",
+    "sha256": "828a93e2ada73a8617d5f27d7ca235dd5332bcdb59ba38ee122bcb387db892b8",
+    "decoded_frames": 198,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.247,
+    "native_moving_intervals_checked_even_odd": [
+      57,
+      57
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      173,
+      140
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 43.57,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.4511,
+    "maximum_phalanx_3d_length_span_px": 0.0022,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.87,
+      1.895
+    ]
+  },
+  {
+    "actor": "doyun",
+    "action": "wave",
+    "sha256": "8bc6489f5f49c9deee78aa44f5a8ba119cbcb69c79cbda310ec787d152127dfd",
+    "decoded_frames": 192,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.472,
+    "native_moving_intervals_checked_even_odd": [
+      76,
+      75
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      245,
+      131
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 62.22,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.1963,
+    "maximum_phalanx_3d_length_span_px": 0.0023,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.691,
+      1.699
+    ]
+  },
+  {
+    "actor": "doyun",
+    "action": "point",
+    "sha256": "9104ca6d7e09f6cba7a0de08a62256163ef7f5967ba1533232fc253780fbd4d3",
+    "decoded_frames": 182,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.366,
+    "native_moving_intervals_checked_even_odd": [
+      56,
+      55
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      153,
+      141
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 39.22,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.4973,
+    "maximum_phalanx_3d_length_span_px": 0.0021,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.691,
+      1.742
+    ]
+  },
+  {
+    "actor": "jihu",
+    "action": "wave",
+    "sha256": "35bd0035dbe9adc924693bd21fc68bb5bbc9df5286180712d91386fe42763522",
+    "decoded_frames": 218,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.346,
+    "native_moving_intervals_checked_even_odd": [
+      88,
+      87
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      234,
+      229
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 78.45,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.3144,
+    "maximum_phalanx_3d_length_span_px": 0.0023,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.97,
+      2.04
+    ]
+  },
+  {
+    "actor": "jihu",
+    "action": "point",
+    "sha256": "9ec5b79e5f821755ebb1a4fc6c150b84b63fa9a496f27afc3be13da1e215c239",
+    "decoded_frames": 207,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.313,
+    "native_moving_intervals_checked_even_odd": [
+      61,
+      61
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      181,
+      228
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 47.77,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.5933,
+    "maximum_phalanx_3d_length_span_px": 0.0021,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.971,
+      2.034
+    ]
+  },
+  {
+    "actor": "hyeonu",
+    "action": "wave",
+    "sha256": "e8c67d4bd493574f90d989b3f58d0c44b3df326c07663993948e1f5a4245454b",
+    "decoded_frames": 213,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.326,
+    "native_moving_intervals_checked_even_odd": [
+      82,
+      83
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      294,
+      311
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 76.0,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.2285,
+    "maximum_phalanx_3d_length_span_px": 0.0021,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.689,
+      1.741
+    ]
+  },
+  {
+    "actor": "hyeonu",
+    "action": "point",
+    "sha256": "853f688fc2ceb407b9887e08555585c470053916947bcbddd683f21d5afe4403",
+    "decoded_frames": 203,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.276,
+    "native_moving_intervals_checked_even_odd": [
+      62,
+      62
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      263,
+      273
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 47.58,
+    "shortest_projected_forearm_fraction_of_3d_length": 0.5056,
+    "maximum_phalanx_3d_length_span_px": 0.0022,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.692,
+      1.739
+    ]
+  }
+]

@@ -189,8 +189,8 @@
       "frames": 205
     },
     "jihu/bow.mp4": {
-      "sha256": "3602eb6c252c042b462744b12a7a80ece60511d19588dd288182c727460d8e51",
-      "rgb24_sha256": "ca41d0236911af3f8ec95efca560e51abe99c5bedf1b42828d7c42581f037572",
+      "sha256": "14ee7f2e6cbce70e688eff06b449f0a8682933b261f0379ad3d3d2f36d5ebd37",
+      "rgb24_sha256": "3533a9df5414b18c1f9af90768987110f159fa2b730a1350ba055265ce60b89a",
       "frames": 168
     },
     "jihu/dialogue.mp4": {
@@ -199,8 +199,8 @@
       "frames": 276
     },
     "jihu/greeting.mp4": {
-      "sha256": "765ddc545aec147b79b3c9f871a6f53bccbe3607ce5c3ae2f0c7b525cc0abbaa",
-      "rgb24_sha256": "19073e6c640049133b6e89037bcea85017b371a6bf6fce538c810a15b3b61fd1",
+      "sha256": "18c14b75878c6a2c690247c52c09774925116e9533e6be2cd77c9ab83556a67c",
+      "rgb24_sha256": "d425de220fecadac141a415495dcfcbf451e0f129a0b1203ef2667fa9877cbcc",
       "frames": 252
     },
     "jihu/idle.mp4": {
