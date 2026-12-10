@@ -1,3 +1,5 @@
 dist
 node_modules
 package-lock.json
+# Generated at 60 Hz by scripts/import-nizima-bow.mjs
+src/recorded-bows/*.json

@@ -17,7 +17,7 @@ import { seorinArt } from "./SeorinArt";
 import { hanaArt } from "./HanaArt";
 import { isolArt } from "./IsolArt";
 import type { Segment } from "./gateway";
-import { PaintedBowHead } from "./PaintedBowHead";
+import { PaintedBowHead, portraitViewMaps } from "./PaintedBowHead";
 import { PaintedFace, type PaintedFaceRig } from "./PaintedFace";
 import { useNarrationMotion } from "./useNarrationMotion";
 import { usePortraitReady } from "./usePortraitReady";
@@ -45,7 +45,7 @@ type Art = Record<"Backdrop" | "HairBehind", ComponentType<{ id: string }>> & {
   Accessory?: ComponentType<{ id: string }>;
   shoulderPivot?: string;
   elbowPivot?: string;
-  neckPivot?: string;
+  neckPivot: string;
   rearHairPivot?: string;
   fringePivot?: string;
   accessoryPivot?: string;
@@ -106,7 +106,11 @@ function Portrait({
     handPivot,
     poseImages,
   } = artwork[character];
-  const status = usePortraitReady(baseImages, faceRig);
+  const requiredImages = useMemo(
+    () => [...baseImages, ...portraitViewMaps[character]],
+    [baseImages, character],
+  );
+  const status = usePortraitReady(requiredImages, faceRig);
   const id = useId();
   const stage = useRef<SVGSVGElement>(null);
   const arm =
@@ -140,6 +144,8 @@ function Portrait({
       <RestSleeve />
     </g>
   );
+  const [clavicleX, clavicleY] = neckPivot.split(" ").map(parseFloat);
+  const ribY = hip[1] - (hip[1] - clavicleY) * 0.4;
   return (
     <svg
       ref={stage}
@@ -149,7 +155,10 @@ function Portrait({
           background: transparent ? "transparent" : undefined,
           "--shoulder-pivot": shoulderPivot,
           "--hip-pivot": hip[0] + "px " + hip[1] + "px",
-          "--upper-body-clip": `url(#${id}-above-hip)`,
+          "--upper-body-clip": `url(#${id}-above-ribs)`,
+          "--rib-pivot": hip[0] + "px " + ribY + "px",
+          "--skull-pivot": `${clavicleX}px ${clavicleY - (character === "seorin" ? 8 : 13)}px`,
+          "--face-turn": `url(#${id}-face-turn)`,
           "--elbow-pivot": elbowPivot,
           "--neck-pivot": neckPivot,
           "--rear-hair-pivot": rearHairPivot,
@@ -204,11 +213,19 @@ function Portrait({
             data-arm-pose={activeArm}
           >
             <defs>
-              <clipPath id={id + "-above-hip"}>
-                <rect x="-80" y="-80" width="520" height={hip[1] + 80} />
+              <clipPath id={id + "-above-ribs"}>
+                <rect x="-80" y="-80" width="520" height={ribY + 80} />
+              </clipPath>
+              <clipPath id={id + "-waist"}>
+                <rect
+                  x="-80"
+                  y={ribY - 1}
+                  width="520"
+                  height={hip[1] - ribY + 2}
+                />
               </clipPath>
               <clipPath id={id + "-below-hip"}>
-                <rect x="-80" y={hip[1] - 2} width="520" height="300" />
+                <rect x="-80" y={hip[1] - 4} width="520" height="300" />
               </clipPath>
             </defs>
             <g className="narration__pelvis">
@@ -217,6 +234,11 @@ function Portrait({
                 clipPath={`url(#${id}-below-hip)`}
               >
                 <use href={`#${id}-rest-costume`} />
+              </g>
+              <g className="narration__lumbar">
+                <g clipPath={`url(#${id}-waist)`}>
+                  <use href={`#${id}-rest-costume`} />
+                </g>
               </g>
               <g className="narration__torso">
                 {RearHair && (

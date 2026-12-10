@@ -15,6 +15,8 @@
 | CMU Graphics Lab의 사람 손인사 `141_16 Wave Hello` | 보정용 첫 자세 다음부터 120fps로 오른팔을 살폈다. 0.00초, 0.13초, 0.20초의 팔꿈치 굽힘은 45°, 82°, 91°였다. 손목은 어깨 아래에서 출발해 0.20초쯤 어깨 높이를 지나며 아래팔 방향도 함께 변한다. 이솔이 팔을 조금 낮게 드는 인사에 이 순서를 참고했다. [원본 모션 목록](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/cmu-mocap-index-text.txt#L2759) · [모션 데이터](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/141/141_16.bvh) |
 | KalidoKit 제작자의 실시간 캐릭터 시연 | 웹캠과 VRM 아바타를 함께 보여 준다. 7.2초에는 팔이 내려가 있고, 7.4~7.6초에 위팔과 팔꿈치가 올라간 뒤 7.8초에 손바닥이 화면 위쪽으로 들어온다. 9.4~9.8초에는 팔꿈치가 내려가도 한 손은 얼굴 옆에 남는다. [제작자 시연](https://github.com/yeemachine/kalidokit/blob/6437947da2f889fdf241b84745b53082f9e881a8/docs/kalidokit_glitch.gif) |
 
+2026년 12월 10일 Haru의 두 원본 모션(각 63곡선)을 SDK 샘플에 고정된 Cubism Web Framework의 JSON 검사기와 곡선 평가기로 1/60초 간격에서 다시 읽었다. `m26`에서 3.433초의 몸통 Y는 −7, 머리 Y는 −20.21이다. 3.500초에 머리 Y가 −22에 닿을 때 몸통 Y는 이미 −6.11로 돌아온다. `m06`의 오른팔 B는 1.667초에 3.9, 손 각도는 1.883초에 −1에 처음 닿는다. 이 값은 Haru 전용 파라미터 단위다. 이 측정에서는 공식 Framework의 모션 데이터를 평가했다. 기본 원화의 픽셀 검사는 앱에서 별도로 수행한다. [공식 곡선 평가 함수](https://github.com/Live2D/CubismWebFramework/blob/d4da0aa07e47d2c1e4f5fa7ea6047861ea5e5d0b/src/motion/cubismmotion.ts#L204) · [실행 코드와 전체 표본 결과](https://github.com/yuilyoung/My_own_AI_assistant/tree/assets/stable-photo-motion/verification/cubism-reference)
+
 ![실제 사람의 손인사에서 어깨·팔꿈치·손목 위치를 0.00~0.27초 다섯 시점에 정면으로 투영한 그림](human-wave-lift.png)
 
 이 도표는 CMU Graphics Lab Motion Capture Database의 관절 좌표로 작성했다. 팔꿈치 굽힘은 3차원 각도이고 그림은 정면 투영이다. 데이터 수집 지원은 NSF EIA-0196217이다. [CMU 데이터 출처와 사용 조건](https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/READMEFIRST.txt#L168-L182)

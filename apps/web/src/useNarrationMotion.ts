@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { isolGreetingPose } from "./isol-greeting-pose";
+import { recordedBowFor } from "./recorded-bow";
 import { paintIsolGreetingSleeve } from "./IsolGreetingSleeve";
 import type { AvatarCharacter } from "./avatar-cast";
 import {
@@ -10,9 +11,9 @@ import {
 
 const heldTilt = { hana: -5, seorin: -3.5, isol: 4 };
 const armDepth = {
-  hana: { forearm: 0.46, hand: 0.46, shoulder: 10, opened: 11 },
-  seorin: { forearm: 0.25, hand: 0.24, shoulder: 4, opened: 19 },
-  isol: { forearm: 0.48, hand: 0.43, shoulder: 13, opened: 12 },
+  hana: { planeCosine: 0.47, hand: 0.12, shoulder: 10, opened: 11 },
+  seorin: { planeCosine: 0.78, hand: 0.11, shoulder: 4, opened: 19 },
+  isol: { planeCosine: 0.44, hand: 0.14, shoulder: 13, opened: 12 },
 };
 type Arm = Exclude<NarrationPose["armPose"], "idle">;
 type ArmRig = Readonly<{
@@ -55,6 +56,9 @@ function draw(
   character: AvatarCharacter,
   pose: NarrationPose,
   rig: ArmRig | undefined,
+  pitchKey: SVGFEDisplacementMapElement | null,
+  yawKey: SVGFEDisplacementMapElement | null,
+  lumbarLength: number,
 ) {
   function channel(name: string, value: number, unit = "") {
     const next = Math.round(value * 10000) / 10000 + unit;
@@ -66,53 +70,61 @@ function draw(
   const standingBow = pose.bowWeight > 0.001 || pose.bowHinge > 0.04;
   if (svg.hasAttribute("data-standing-bow") !== standingBow)
     svg.toggleAttribute("data-standing-bow", standingBow);
-  const chestScale = projectedScale(pose.bowHinge);
-  // The skull is mounted at the painted clavicle. Its global pitch is independent
-  // of its parent's foreshortening; applying both cosine scales would shrink it twice.
-  // A rounded skull keeps most of its silhouette as it rotates. Its surface
-  // landmarks describe the pitch through the measured offsets in PaintedBowHead.
-  const skullScale =
-    (1 - 0.27 * (1 - projectedScale(pose.bowHead))) / chestScale;
-  channel("--skull-depth", Math.sin(pose.bowHead * radians));
-  channel("--hip-drop", pose.bowWeight * 1.45, "px");
-  channel(
-    "--hip-shift",
-    pose.bowWeight * (character === "isol" ? -0.85 : 0.65),
-    "px",
-  );
+  const hinge = pose.bowHinge * radians;
+  // The spine bends in the direction of each painted three-quarter view.
+  // Project first the hip-to-ribs bone, then the ribs-to-clavicle bone.
+  const side = { hana: -0.23, isol: 0.2, seorin: -0.21 }[character];
+  const lumbar = 0.77 * hinge;
+  const chest = 1.04 * hinge + 0.12 * pose.torsoPitch * radians;
+  const lumbarScale = Math.cos(lumbar);
+  const chestScale = Math.cos(chest);
+  const shear = -side * Math.sin(chest);
+  channel("--lumbar-scale", lumbarScale);
+  channel("--lumbar-shear", -side * Math.sin(lumbar));
+  channel("--rib-x", side * Math.sin(lumbar) * lumbarLength, "px");
+  channel("--rib-y", (1 - lumbarScale) * lumbarLength, "px");
+  channel("--chest-shear", shear);
+  channel("--torso-scale-y", chestScale);
+  // Invert just the rib projection at the clavicle. The centre of the skull
+  // and the hanging arm travel with their joints but keep their own volume.
+  channel("--counter-shear", -shear / chestScale);
+  channel("--counter-height", 1 / chestScale);
+  const pitch = standingBow ? pose.bowHead : pose.headPitch;
+  const headTurn = Math.sin(pitch * radians);
+  const yaw = Math.sin(pose.headYaw * radians);
+  const deform = Math.abs(pitch) > 0.15 || Math.abs(pose.headYaw) > 0.2;
+  if (svg.hasAttribute("data-face-turn") !== deform)
+    svg.toggleAttribute("data-face-turn", deform);
+  for (const [element, value] of [
+    [pitchKey, (48 * headTurn) / Math.sin(40 * radians)],
+    [yawKey, (56 * yaw) / Math.sin(24 * radians)],
+  ] as const) {
+    const next = String(Math.round(value * 1000) / 1000);
+    if (element && element.getAttribute("scale") !== next)
+      element.setAttribute("scale", next);
+  }
+  channel("--body-bank", side * (0.21 * pose.bowHinge + pose.bowWeight), "deg");
+  channel("--hip-drop", pose.bowWeight * 1.25, "px");
+  channel("--hip-shift", -side * pose.bowWeight * 5.4, "px");
   channel("--bow-hinge", pose.bowHinge, "deg");
   channel("--bow-head", pose.bowHead, "deg");
-  // A hanging sleeve stays close to vertical as its attached shoulder advances.
-  channel("--hang-stretch", 1 + 0.83 * (1 / chestScale - 1));
-  channel("--hang-angle", pose.bowWeight * 2.15, "deg");
+  channel("--hang-angle", -side * pose.bowHinge * 0.17, "deg");
   channel("--accent", pose.accent);
   channel(
     "--blink",
-    Math.max(pose.blink, 0.67 * pose.bowGaze + 0.15 * pose.bowWeight),
+    Math.max(pose.blink, 0.34 * pose.bowGaze + 0.18 * pose.bowWeight),
   );
   channel("--gaze-x", pose.gazeX);
   channel("--gaze-y", pose.gazeY * (1 + 0.48 * pose.bowGaze));
   channel("--brow-lift", pose.browLift);
-  channel("--head-x", pose.headX, "px");
-  channel("--head-y", pose.headY, "px");
-  channel("--head-angle", pose.headAngle, "deg");
+  channel("--head-angle", pose.headAngle + side * pitch * 0.32, "deg");
+  channel("--neck-angle", pose.neckAngle + side * pitch * 0.13, "deg");
+  channel("--torso-x", pose.torsoX * 0.22, "px");
+  channel("--torso-y", -pose.breath * 0.24, "px");
   channel(
-    "--head-scale-y",
-    standingBow ? skullScale : projectedScale(pose.headPitch),
-  );
-  channel(
-    "--head-scale-x",
-    projectedScale(pose.headYaw) *
-      (1 + 0.028 * Math.sin(pose.bowHinge * radians)),
-  );
-  channel("--head-yaw-skew", pose.headYaw * 0.11, "deg");
-  channel("--neck-angle", pose.neckAngle, "deg");
-  channel("--torso-x", pose.torsoX, "px");
-  channel("--torso-y", pose.torsoY, "px");
-  channel("--torso-angle", pose.torsoAngle, "deg");
-  channel(
-    "--torso-scale-y",
-    standingBow ? chestScale : projectedScale(pose.torsoPitch),
+    "--torso-angle",
+    pose.torsoAngle + side * pose.torsoPitch * 0.27 + pose.breath * 0.22,
+    "deg",
   );
   channel("--fringe-angle", pose.fringeAngle, "deg");
   channel("--hair-angle", pose.hairAngle, "deg");
@@ -132,22 +144,6 @@ function draw(
       : undefined;
   if (close) paintIsolGreetingSleeve(svg, close.upperPaint, close.forearmPaint);
   const transit = ease(open / 0.27) * (1 - ease((open - 0.87) / 0.115));
-  const forearmScale = close?.forearmScale ?? 1 - profile.forearm * transit;
-  const forearmAngle = rig
-    ? Math.atan2(rig.forearmY, rig.forearmX) / radians
-    : -90;
-  const basis = signedBend(rig?.upperAngle ?? 75, forearmAngle);
-  const projectedAngle = rig
-    ? Math.atan2(rig.forearmY * forearmScale, rig.forearmX) / radians
-    : forearmAngle;
-  const projectedBend = signedBend(rig?.upperAngle ?? 75, projectedAngle);
-  const closed = -basis - 6;
-  const flex = closed * (1 - open) + profile.opened * open + pose.elbowAngle;
-  // Stay on the painted elbow's bend side all the way to the resting pose.
-  // Scaling the forearm in depth can alter its projected line of action.
-  const elbow =
-    close?.elbow ??
-    (pose.armPose === "idle" ? 0 : Math.min(flex, -projectedBend - 4));
   const hanging = Math.max(0, 89 - (rig?.upperAngle ?? 75));
   const shoulder =
     close?.shoulder ??
@@ -156,6 +152,35 @@ function draw(
       : hanging * (1 - pose.armLift) +
         profile.shoulder * transit +
         pose.upperArmAngle);
+  let elbow = 0;
+  let forearmScale = 1;
+  if (close) {
+    elbow = close.elbow;
+    forearmScale = close.forearmScale;
+  } else if (rig && pose.armPose !== "idle") {
+    // Bend a fixed-length forearm in a plane that turns toward the viewer.
+    // The horizontal reach shortens most as the hand passes in front of the
+    // body; the vertical reach keeps its length on the way up and back down.
+    const native = Math.atan2(rig.forearmY, rig.forearmX) / radians;
+    const basis = signedBend(rig.upperAngle, native);
+    const flexion =
+      (-basis - 6) * (1 - open) + profile.opened * open + pose.elbowAngle;
+    const direction =
+      (native + Math.min(flexion, -basis - 4) + shoulder) * radians;
+    const plane = 1 - (1 - profile.planeCosine) * transit;
+    const length = Math.hypot(rig.forearmX, rig.forearmY);
+    const dx = length * Math.cos(direction) * plane;
+    const dy = length * Math.sin(direction);
+    forearmScale = Math.sqrt(
+      Math.max(
+        0.01,
+        (dx * dx + dy * dy - rig.forearmX ** 2) / rig.forearmY ** 2,
+      ),
+    );
+    const onPaint =
+      Math.atan2(rig.forearmY * forearmScale, rig.forearmX) / radians;
+    elbow = signedBend(onPaint + shoulder, Math.atan2(dy, dx) / radians);
+  }
   const wristGuide = close
     ? 10 * Math.sin(Math.PI * open)
     : Math.min(28, Math.max(0, elbow - profile.opened) * 0.28) * transit;
@@ -169,7 +194,7 @@ function draw(
   channel("--palm-scale-x", projectedScale(pose.palmYaw));
   channel(
     "--palm-scale-y",
-    1 - profile.hand * (close ? 1 - forearmScale : transit),
+    close ? 1 - 0.43 * (1 - forearmScale) : 1 - profile.hand * transit,
   );
   channel("--palm-skew-y", pose.palmYaw * 0.09, "deg");
   channel("--finger-curl", pose.fingerCurl);
@@ -197,7 +222,8 @@ export function useNarrationMotion(
   useLayoutEffect(() => {
     const svg = stage.current;
     if (!svg || !ready) return;
-    let model = createNarrationMotion(character);
+    const recordedBow = recordedBowFor(character);
+    let model = createNarrationMotion(character, 1, recordedBow);
     const neutral = model.advance(0, {
       level: 0,
       emotion: "neutral",
@@ -211,6 +237,15 @@ export function useNarrationMotion(
     let focus: { x: number; y: number } | undefined;
     const previous = new Map<string, string>();
     const rig = readArmRig(svg);
+    const pitchKey = svg.querySelector<SVGFEDisplacementMapElement>(
+      '[data-face-key="pitch"]',
+    );
+    const yawKey = svg.querySelector<SVGFEDisplacementMapElement>(
+      '[data-face-key="yaw"]',
+    );
+    const pivotY = (key: string) =>
+      parseFloat(svg.style.getPropertyValue(key).split(" ")[1]);
+    const lumbarLength = pivotY("--hip-pivot") - pivotY("--rib-pivot");
 
     function paint(dt: number) {
       if (!svg) return;
@@ -240,7 +275,7 @@ export function useNarrationMotion(
       } else {
         pose = model.advance(dt, { ...current, focus });
       }
-      draw(svg, previous, character, pose, rig);
+      draw(svg, previous, character, pose, rig, pitchKey, yawKey, lumbarLength);
       if (paintedArm !== pose.armPose) {
         paintedArm = pose.armPose;
         setArm(paintedArm === "idle" ? undefined : paintedArm);
@@ -264,7 +299,7 @@ export function useNarrationMotion(
       if (reduced !== (preference?.matches ?? false)) {
         reduced = !reduced;
         focus = undefined;
-        model = createNarrationMotion(character);
+        model = createNarrationMotion(character, 1, recordedBow);
       }
       paint(0);
       if (!preference?.matches && window.requestAnimationFrame)
