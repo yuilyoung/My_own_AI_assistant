@@ -246,7 +246,7 @@ export function createNarrationMotion(
   let gestureTime = 0;
   const targets = sampleGesture("idle", 0);
   let neckAttachment = 0;
-  let shoulderLean = 0;
+  let tiltSupport = 0;
   let release: {
     arm: Arm;
     lift: number;
@@ -513,9 +513,13 @@ export function createNarrationMotion(
     );
     pose.torsoX = torsoX.advance(pose.headYaw * 0.14 + armLean * 1.1);
     // The supporting shoulder takes weight after the head initiates a tilt.
-    shoulderLean = follow(shoulderLean, lean, 0.18 * tempo);
+    tiltSupport = follow(
+      tiltSupport,
+      gesture === "tilt" && !pose.gestureDone ? 1 : 0,
+      0.12 * tempo,
+    );
     pose.torsoAngle = torso.advance(
-      turn * 0.32 - shoulderLean * tilt * 0.48 + armLean * 0.18,
+      turn * (0.32 - tiltSupport * 0.68) + armLean * 0.18,
     );
     pose.torsoY =
       -pose.breath * 0.8 + pose.headY * 0.17 + pose.torsoPitch * 0.2;
