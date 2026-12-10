@@ -2,6 +2,38 @@
 
 현재 UI·API·음성 흐름은 구현되어 있지만 `UnavailableAvatar`가 실제 SDK를 대신하고 있다. 완성된 캐릭터 대화를 검증하려면 아래 자산이 필요하다.
 
+## nizima LIVE에서 선택한 동작 녹화하기
+
+nizima LIVE가 실행되는 **같은 PC**에서 선택한 모델의 최종 Cubism 파라미터를 녹화할 수 있다. 녹화 파일의 전체 파라미터는 해당 Live2D 모델과 앱의 로컬 Cubism 어댑터로 재생한다. 기본 하나·이솔·서린은 SVG/WebP 관절 리그를 사용한다. 이 원화에 머리·몸통을 적용하는 저작 절차는 아래에 있다. [nizima LIVE 공식 연결 절차](https://github.com/Live2D/nizimaLIVEPluginAPI/blob/444c0f96e97b0cb9de2e014649abacdf46156782/README.md) · [프레임별 파라미터 형식](https://github.com/Live2D/nizimaLIVEPluginAPI/blob/444c0f96e97b0cb9de2e014649abacdf46156782/methods.md#notifyframeupdated)
+
+1. 녹화할 모델을 nizima LIVE에서 선택하고 플러그인 기능을 켠다. 저장할 폴더 안에 기존 파일과 겹치지 않는 이름을 고른다. Windows에서 Node.js 22.4 이상을 사용해 프로젝트 루트에서 실행한다.
+
+   ```powershell
+   node scripts/record-nizima-motion.mjs --seconds 5 --out "$env:TEMP\bow-take01.motion3.json"
+   ```
+
+2. 처음 실행하면 nizima LIVE 플러그인 매니저에서 **My own AI assistant motion recorder**를 활성화한다. 기본 포트는 22022이며 포트가 다르면 `--port`에 매니저가 표시한 번호를 넣는다. 콘솔에 녹화할 모델 ID가 나타나면 동작을 시작한다. 녹화기는 해당 모델이 보내는 눈·머리·몸 등 Cubism 파라미터를 이벤트 시각에 맞춰 저장한다. 포즈가 같을 때는 정지 구간의 양 끝을 남긴다. 녹화 후 파일명, 모델 ID, 수신 표본 수, 시간과 실측 주파수가 표시된다.
+3. 모델을 바꾸거나 승인을 해제하면 해당 테이크는 중단된다. 재접속용 플러그인 토큰은 Windows 현재 사용자 폴더 `%LOCALAPPDATA%\.my-own-ai-assistant\nizima-plugin-token`에 저장된다. 도구는 같은 PC의 `ws://localhost`에만 연결한다.
+4. 해당 모델의 **개인용 export 사본**에서 결과를 `motions/bow-take01.motion3.json`에 놓는다. 사본의 `.model3.json`의 `FileReferences.Motions`에 `"NizimaBow": [{"File": "motions/bow-take01.motion3.json"}]` 그룹을 추가한다. 기존 모션 그룹을 유지한다.
+5. 앱에서 아래의 로컬 경로 설정 후 **모델 JSON 검사**, **참조 파일 접근 검사**을 진행한다. 의미 매핑에서 **허리 숙여 인사**에 `NizimaBow`를 지정하고 **로컬 Cubism 어댑터 연결** 후 모션 테스트 버튼으로 확인한다. 실제 표시에는 해당 모델의 `.moc3`, 텍스처, 호환되는 로컬 SDK 어댑터가 필요하다. 영상 비교용으로 전달할 것은 녹화한 `.motion3.json`과 동일한 모델에서 재생한 클립이다.
+
+검증에서는 공식 프로토콜 형식을 따르는 합성 이벤트를 로컬 WebSocket으로 전송해 최초 등록과 토큰 재접속을 각각 실행했다. 비균일 시각의 5개 표본으로 만든 0.12초 모션을 공식 Cubism Web Framework에서 읽어 두 개의 파라미터 곡선과 최대값을 확인했다. 2026년 12월 10일 Cloud Linux의 기본 포트 22022는 IPv4·IPv6 모두 연결을 거부했다. 같은 환경에서 기본 설정으로 녹화기를 실행하자 연결 종료로 끝났고 촬영 파일이 생기지 않았다. 실제 사용자 PC의 nizima LIVE 검증은 해당 PC에서 녹화할 때 가능하다. [녹화기](../scripts/record-nizima-motion.mjs) · [모델 선택·권한·표본 시계 테스트](../apps/web/src/NizimaMotionRecorder.test.mjs)
+
+## 녹화한 인사를 하나·이솔·서린 원화에 적용하기
+
+모델의 파라미터 창에서 고개를 끄덕일 때의 머리 축과 허리를 숙일 때의 몸통 축을 확인한다. 먼저 똑바로 섰을 때의 값과 목표 깊이에서의 값을 각각 기록한다. 예를 들어 머리 `ParamAngleY`가 5에서 −15로, 몸통 `ParamBodyAngleY`가 −2에서 6으로 변했으면 변화량은 각각 −20과 +8이다. 아래 명령은 이 예의 녹화에서 0.4초부터 3초까지를 이솔의 원화에 연결한다. 실제 모델에 해당하는 ID·부호·값과 동작 구간을 사용한다.
+
+```powershell
+node scripts/import-nizima-bow.mjs "$env:TEMP\bow-take01.motion3.json" --actor isol --head ParamAngleY=-20 --body ParamBodyAngleY=8 --from 0.4 --to 3
+```
+
+- `--actor`는 `hana`, `isol`, `seorin` 중 한 명이다. 시작 프레임이 기준 자세다. 두 축을 0–1 범위로 변환해 1/60초마다 평가한다. 마지막 프레임의 숙임이 목표 가동 범위의 2.5%를 넘으면 동작을 마저 복귀시킨 구간을 고르도록 안내한다.
+- 원래 녹화 시계에 맞춰 두 채널을 샘플링한다. 원본 카메라/추적기의 표본 사이에는 기록된 곡선을 보간한다. 끝 시각은 다음 60Hz 눈금까지 최대 한 프레임 유지한다. 원본이 30Hz이면 실제로 측정한 자세는 여전히 초당 30개다.
+- 결과는 `apps/web/src/recorded-bows/isol.json`에 저장된다. 기존 파일은 덮어쓰지 않는다. `--out-dir`로 임시 폴더에 후보를 여러 개 만들 수 있다. 사용할 파일만 해당 배우 파일명으로 넣고 `apps/web`에서 `npm run build`를 실행한다. 기본 아바타에서 배우를 선택해 **인사하기**를 누른다.
+- 네이티브 리그는 측정한 머리와 몸통 곡선을 배우별 두 관절의 각도에 적용한다. 시선과 무게 이동은 새 길이에 맞춘 기존 저작 곡선을 사용한다. 결과 파일에는 두 개의 정규화 곡선과 60Hz 표기만 들어간다. 배우 파일을 만들지 않은 원화에는 기본 인사가 재생된다.
+
+공식 Haru m26에서 머리와 몸통이 0으로 시작해 0으로 돌아오는 1.00–4.50초를 적용했다. 짧게 끄덕인 다음 깊게 숙이는 이 구간을 공식 Cubism Web Framework와 211프레임씩 대조했다. 두 곡선 422개 값의 최대 정규화 오차는 0.000000496 미만이었다. 가장 깊은 자세는 몸통이 146번, 머리가 150번 프레임에 도달했다. 이솔 파일만 넣은 임시 빌드의 실제 첫 방문 화면에서 Playwright로 세 배우의 인사 버튼을 눌렀다. 2.50초에 이솔은 머리가 41.17°, 몸통이 31.54° 숙여졌고, 3.75초에는 두 각도가 0°였다. 하나·서린은 기본 인사를 마쳐 2.50초에 이미 0°였다. 이 공식 샘플은 임시 검증에만 사용했다. [저작 변환기](../scripts/import-nizima-bow.mjs) · [회귀 시험](../apps/web/src/recorded-bow.test.mjs) · [Haru 원본 분석](design/isol-greeting-benchmark.md)
+
 ## 전달할 파일
 
 - 공식 **Cubism SDK for Web** 원본 압축파일: 버전/revision, Core, Framework, 포함된 라이선스·고지 파일을 유지한다.

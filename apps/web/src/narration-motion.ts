@@ -160,7 +160,11 @@ function randomSource(seed: number) {
 }
 
 /** Deterministic, fixed-step motion in 360-unit stage coordinates and degrees. */
-export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
+export function createNarrationMotion(
+  character: AvatarCharacter,
+  seed = 1,
+  recordedBow?: typeof authoredGestures.bow,
+) {
   const { strength, tempo, tilt, hinge, bow, seed: salt } = profiles[character];
   const random = randomSource((Number.isFinite(seed) ? seed : 1) + salt * 977);
   const pose: NarrationPose = {
@@ -242,6 +246,7 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
   let gestureTime = 0;
   const targets = sampleGesture("idle", 0);
   let neckAttachment = 0;
+  let shoulderLean = 0;
   let release: {
     arm: Arm;
     lift: number;
@@ -283,7 +288,6 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     if (changed || emotion !== input.emotion) {
       emotion = input.emotion;
       [gazeTargetX, gazeTargetY] = expressionGaze[emotion];
-      if (gesture === "point") gazeTargetX += 0.23;
       nextGlance = (1.1 + random() * 1.4) * tempo;
       lookAway = true;
     }
@@ -336,9 +340,13 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
         (lookAway ? 0.55 + random() * 0.95 : 1.8 + random() * 2.3) * tempo;
       lookAway = !lookAway;
     }
+    // All three painted index fingers address screen right. Acquire their
+    // target before the elbow rises, then look back as the hand releases.
+    const pointing = gesture === "point" && pose.gestureProgress < 0.85;
+    const actingX = pointing ? 0.69 + 0.08 * gazeTargetX : gazeTargetX;
     pose.gazeX = follow(
       pose.gazeX,
-      (focus ? clamp(focus.x, -1, 1) : gazeTargetX) * (1 - pose.bowGaze),
+      (focus ? clamp(focus.x, -1, 1) : actingX) * (1 - pose.bowGaze),
       0.04,
     );
     pose.gazeY = follow(
@@ -393,12 +401,14 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
     }
     const arm =
       gesture === "greeting" || gesture === "point" ? gesture : "idle";
-    const length =
-      ((authoredGestures[gesture].length - 1) / gestureFrameRate) * tempo;
+    const recorded = gesture === "bow" ? recordedBow : undefined;
+    const frames = recorded ?? authoredGestures[gesture];
+    const playbackTempo = recorded ? 1 : tempo;
+    const length = ((frames.length - 1) / gestureFrameRate) * playbackTempo;
     if (length && (arm === "idle" || armReady))
       gestureTime = Math.min(length, gestureTime + elapsed);
     const t = length ? gestureTime / length : 0;
-    sampleGesture(gesture, gestureTime / tempo, targets);
+    sampleGesture(gesture, gestureTime / playbackTempo, targets, frames);
     pose.gestureProgress = t;
     pose.gestureDone = gesture === "idle" || t >= 1;
     pose.armPose = armReady && t < 1 ? arm : "idle";
@@ -502,8 +512,10 @@ export function createNarrationMotion(character: AvatarCharacter, seed = 1) {
       pose.headPitch * 0.36 + targets.torsoFold * bow * 0.38,
     );
     pose.torsoX = torsoX.advance(pose.headYaw * 0.14 + armLean * 1.1);
+    // The supporting shoulder takes weight after the head initiates a tilt.
+    shoulderLean = follow(shoulderLean, lean, 0.18 * tempo);
     pose.torsoAngle = torso.advance(
-      turn * 0.32 - lean * tilt * 0.65 + armLean * 0.18,
+      turn * 0.32 - shoulderLean * tilt * 0.48 + armLean * 0.18,
     );
     pose.torsoY =
       -pose.breath * 0.8 + pose.headY * 0.17 + pose.torsoPitch * 0.2;

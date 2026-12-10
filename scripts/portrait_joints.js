@@ -123,9 +123,9 @@ async function measurePortraitJoints(svg, handRightOnly = false) {
     ? ".narration__raised-outfit"
     : ".narration__rest-outfit";
   const torso = await mask(outfit + " image", ".narration__upper-arm");
-  // The neutral, waving and pointing heads all use the source painting in
-  // the crown band. Its sibling bands reference that same painting on a bow.
-  const headPlate = '.narration__skull-crown [id$="-skull-paint"]';
+  // The first layer is the painted head/neck plate. The face keyform
+  // registers the eyes, mouth and hair to that plate as one composition.
+  const headPlate = ".narration__face-turn";
   const head = await mask(
     `${headPlate} > :first-child image, ${headPlate} > image:first-child`,
   );

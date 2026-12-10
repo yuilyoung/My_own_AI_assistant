@@ -15,7 +15,7 @@ WEB = Path(__file__).resolve().parents[1] / "apps/web/src"
 ACTORS = ("hana", "isol", "seorin", "doyun", "jihu", "hyeonu")
 ACTIONS = ("bow", "wave", "point", "tilt", "nod")
 # Keep the same wall-clock budget regardless of the shot’s native frame rate.
-MAX_RETURN_SECONDS = 22 / 30
+MAX_RETURN_SECONDS = 0.95
 
 
 def analyze(path):

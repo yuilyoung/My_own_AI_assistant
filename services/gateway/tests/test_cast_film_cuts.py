@@ -120,14 +120,14 @@ def test_return_indices_reference_the_encoded_clock_and_keep_the_time_budget():
         "sha256": "current",
         "fps": 60,
         "end": 59,
-        "match": [10] + [-1] * 59,
-        "stop": [54] + [-1] * 59,
+        "match": [1] + [-1] * 59,
+        "stop": [58] + [-1] * 59,
     }
     films.check_return_track(track, clip)
     for invalid in (
         {"fps": 30},
-        {"stop": [55] + [-1] * 59},
-        {"stop": [54.5] + [-1] * 59},
+        {"stop": [59] + [-1] * 59},
+        {"stop": [58.5] + [-1] * 59},
         {"match": [-1] * 60, "stop": [-1] * 60},
         {"sha256": "stale"},
     ):

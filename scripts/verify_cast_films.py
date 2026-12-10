@@ -344,7 +344,9 @@ def check_return_track(track, clip):
             or type(stop) is not int
             or (
                 (start, stop) != (-1, -1)
-                and not (i <= start < stop <= end and stop - start <= round(Fraction(22, 30) * fps))
+                and not (
+                    i <= start < stop <= end and stop - start <= round(Fraction(95, 100) * fps)
+                )
             )
             for i, (start, stop) in enumerate(zip(matches, stops))
         )

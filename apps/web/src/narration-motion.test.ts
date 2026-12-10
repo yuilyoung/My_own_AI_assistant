@@ -164,8 +164,12 @@ describe("narrator motion", () => {
     expect(Math.abs(sample(nod, 0.66, agree).headY)).toBeLessThan(0.1);
     const tilt = createNarrationMotion("hana");
     const lean: NarrationInput = { ...idle, gesture: "tilt" };
-    expect(sample(tilt, 0.7, lean).headAngle).toBeLessThan(-4);
-    expect(sample(tilt, 0.16, lean).headAngle).toBeLessThan(-4);
+    const lowered = sample(tilt, 0.61, lean);
+    expect(lowered.headAngle).toBeLessThan(-3);
+    expect(Math.abs(lowered.torsoAngle)).toBeLessThan(
+      Math.abs(lowered.headAngle) / 2,
+    );
+    expect(Math.abs(sample(tilt, 0.65, lean).headAngle)).toBeLessThan(1.5);
     const wrist = (gesture: "point" | "greeting") => {
       const model = createNarrationMotion("hana");
       const request = { ...idle, gesture, armReady: true };

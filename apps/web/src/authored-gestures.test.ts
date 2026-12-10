@@ -15,7 +15,7 @@ describe("60 fps gesture authoring", () => {
       nod: 52,
       bow: 126,
       greeting: 118,
-      point: 110,
+      point: 140,
       tilt: 94,
     } as const;
     for (const cue of Object.keys(endFrames) as (keyof typeof endFrames)[]) {
@@ -48,7 +48,10 @@ describe("60 fps gesture authoring", () => {
     const frames = authoredGestures.bow;
     expect(frames[18].pitch).toBeGreaterThan(0);
     expect(frames[18].torsoFold).toBe(0);
-    expect(frames[52].pitch).toBe(frames[64].pitch);
+    expect(frames[12].bowHead).toBeGreaterThan(frames[12].hipHinge * 2);
+    expect(frames.findIndex((f) => f.bowHead === 1)).toBe(54);
+    expect(frames.findIndex((f) => f.hipHinge === 1)).toBe(50);
+    expect(frames[65].bowHead).toBeGreaterThan(frames[65].hipHinge);
     expect(frames[64].torsoFold).toBeGreaterThan(0.5);
     expect(frames.every((frame) => frame.lift === 0)).toBe(true);
     const quietBow: NarrationInput = { ...quiet, gesture: "bow" };
@@ -65,7 +68,21 @@ describe("60 fps gesture authoring", () => {
     expect(frames[6].lift).toBe(0);
     expect(frames[28].lift).toBe(1);
     expect(frames[28].indexCurl).toBeGreaterThan(0.4);
-    expect(frames[38].indexCurl).toBe(0);
+    const held = frames.slice(38, 107);
+    expect(
+      held.every((f) => f.lift === 1 && f.elbow === 1 && f.indexCurl === 0),
+    ).toBe(true);
+    expect(held[0].wrist).not.toBe(held.at(-1)!.wrist);
+    const attention = createNarrationMotion("isol");
+    const pointing = {
+      ...quiet,
+      gesture: "point",
+      emotion: "thoughtful",
+    } as const;
+    const onset = attention.advance(0.09, pointing);
+    expect(onset.armLift).toBe(0);
+    expect(onset.gazeX).toBeGreaterThan(0.4);
+    expect(attention.advance(1.25, pointing).gazeX).toBeGreaterThan(0.55);
     const motion = createNarrationMotion("hana");
     const tilted = motion.advance(0.75, { ...quiet, gesture: "tilt" });
     expect(tilted.headAngle).toBeLessThan(0);
