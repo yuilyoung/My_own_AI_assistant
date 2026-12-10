@@ -1,6 +1,6 @@
 # 여섯 인물의 전신 모션 제작 원본
 
-이 브랜치는 하나·이솔·서린·도윤·지후·현우의 대기, 목례, 끄덕임, 갸웃하기, 손인사, 가리키기와 한국어 인사·자기소개·대화 영상의 입력 자료와 렌더러를 담는다. 스튜디오 사진의 피부·머리·옷을 관절과 얼굴 표면에 올려 384 × 640, 초당 30프레임으로 렌더링한다. 한국어 녹음, 음절별 시각, 눈을 감거나 입을 벌린 사진이 각 인물의 표정과 발화 시점을 결정한다. 하나와 서린의 자료에는 변경한 의상이 반영되어 있다.
+이 브랜치는 하나·이솔·서린·도윤·지후·현우의 대기, 목례, 끄덕임, 갸웃하기, 손인사, 가리키기와 한국어 인사·자기소개·대화 영상의 입력 자료와 렌더러를 담는다. 스튜디오 사진의 피부·머리·옷을 관절과 얼굴 표면에 올려 384 × 640, 초당 60프레임으로 렌더링한다. 각 프레임의 시각에 관절과 표정, 팔·손 위치를 새로 계산한다. 한국어 녹음, 음절별 시각, 눈을 감거나 입을 벌린 사진이 각 인물의 표정과 발화 시점을 결정한다. 하나와 서린의 자료에는 변경한 의상이 반영되어 있다.
 
 ## 파일 구성
 
@@ -99,17 +99,23 @@ python verification/compare_release.py "$WORK/video" --decode
 
 `cast-video`의 포스터는 전신 정면, `portrait.webp`는 선택 카드용 초상이다. `cast-live`에는 새 사진의 입 모양 모음과 18개 무음 영상의 얼굴 추적값을 담는다. 첫 방문 샘플의 음성과 입 모양은 각각의 MP4에 들어 있다.
 
-## 이전 배포와 비교하기
+`verification/motion60`에는 이번 배포의 디코딩 비교 도구가 있다. 표정·자세의 시간은 미디어 파일에 기록된 프레임 시각을 따른다.
 
-이전 54개 영상의 바이트는 Git으로 지정 커밋에서 가져올 수 있다. 아래 예시는 같은 저장소에 그 커밋 객체가 있을 때 사용한다. 얕은 복제본이면 먼저 `git fetch origin 1417669f923353b16de886cf1c7d673bf7226e77`로 가져온다.
+## 이전 30fps 배포의 검사 기록
+
+이 절의 두 배포판과 `verification/decoded/release/natural-motion-*` 파일은 30fps 시절의 기록이다. 60fps에서 확인한 손인사와 가리키기의 관절 측정치와 같은 시점의 전후 비교는 별도 파일에 있다. [60fps 손동작 측정](verification/decoded/release/native-60-arm-checks.json) · [팔 동작 시점 비교](verification/decoded/release/arm-time-comparison.webp)
+
+당시 54개 영상의 바이트는 Git으로 지정 커밋에서 가져올 수 있다. 아래 명령은 두 커밋을 포함한 같은 저장소에서 실행한다. 이전 영상을 둘 전용 폴더를 사용하므로 새 60fps 영상과 프레임 번호가 섞이지 않는다.
 
 ```sh
-cp -R verification/decoded/. "$WORK/qa/"
-mkdir -p "$WORK/qa/before/encoded"
-git archive 1417669f923353b16de886cf1c7d673bf7226e77:apps/web/src/cast-video | tar -x -C "$WORK/qa/before/encoded"
+HISTORY="$WORK/history30"
+mkdir -p "$HISTORY/qa/before/encoded" "$HISTORY/video"
+cp -R verification/decoded/. "$HISTORY/qa/"
+git archive 1417669f923353b16de886cf1c7d673bf7226e77:apps/web/src/cast-video | tar -x -C "$HISTORY/qa/before/encoded"
+git archive 3c81a18bd0ebd4734d2f465aee915373b4b9bf42:apps/web/src/cast-video | tar -x -C "$HISTORY/video"
 ```
 
-이제 `work/qa/README.md`의 명령을 실행해 디코딩된 목·손·표정과 구두·카메라 경계를 같은 프레임에서 비교한다. 재생 영상에 직접 관측한 좌표와 렌더러가 계산한 관절 기록은 별도의 출력으로 보존한다.
+`history30/qa/README.md`의 명령으로 두 30fps 배포판의 목·손·표정과 구두·카메라 경계를 같은 프레임에서 비교할 수 있다.
 
 실제 브라우저 비교에는 앱 전체 체크아웃과 해당 버전에서 빌드한 웹 화면이 필요하다. `verification/browser`의 Playwright 도구는 Chromium과 Pixel 7 에뮬레이션에서 같은 영상을 재생하고 캡처한다. `APP`에는 실제 저장소 루트를, 두 빌드 경로에는 각각 이전 버전과 새 버전의 Vite 출력을 지정한다.
 
@@ -128,16 +134,14 @@ python verification/check_registration.py "$WORK" hana isol seorin doyun jihu hy
 
 ## 독립 재생 검증과 재현 결과
 
-`verification/release-sha256.json`에는 배포 후보의 MP4 원본 및 각 파일에서 표시 순서대로 디코딩한 RGB24 프레임 전체의 SHA-256이 있다. `verification/reproduction.json`은 빈 폴더에 패키지를 복원해 재제작한 하나·서린의 84프레임 목례, 서린의 144프레임 대기와 도윤의 95프레임 가리키기를 기록한다. 이 네 파일의 압축 바이트와 디코딩된 화면, 서린 대기의 144프레임 얼굴 추적값이 기준본과 일치했다. `verification/reference-performance`에는 같은 파일 해시가 들어 있는 42개 몸 동작 측정과 12개 팔·손 관절 기록, 18개 원본 얼굴 추적값이 있다.
-
-한국어 발화 검사는 아래처럼 복원한 녹음과 실제 H.264/AAC 영상을 읽는다. 이 과정과 선택적 한국어 받아쓰기의 모델 설정은 `verification/speech/README.md`에 있다.
+60fps 영상 54개, 총 13,416프레임의 압축 MP4와 표시 순서대로 디코딩한 전체 RGB24 화면의 SHA-256을 파일별로 기록했다. 소스에서 계산한 프레임별 몸 동작 42개, 팔·손 동작 12개, 얼굴 추적 18개도 함께 보존한다. 다음 명령은 설치된 파일을 각각 다시 디코딩해 대조한다. [전체 영상 체크섬](verification/release-sha256.json) · [소스 측정값](verification/reference-performance)
 
 ```sh
-mkdir -p "$WORK/qa/speech"
-cp verification/speech/*.py "$WORK/qa/speech/"
-export CAST_QA_REPO="$WORK/app" CAST_QA_WORK="$WORK"
-python "$WORK/qa/speech/watch.py"
-python "$WORK/qa/speech/report.py"
+python verification/compare_release.py "$WORK/app/apps/web/src/cast-video" --decode
 ```
 
-같은 복원본의 여섯 전신 대기 사진과 여섯 입 모양 WebP도 다시 생성해 배포 후보의 12개 파일과 바이트 단위로 대조했다. 각 WebP의 SHA-256과 입 위치 레이아웃 비교는 `verification/reproduction.json`에 있다.
+빈 폴더에 도윤과 서린의 원본 ZIP을 풀고 C++ 표면 렌더러를 새로 빌드했다. 도윤의 가리키기와 서린의 대기·한국어 인사를 처음부터 렌더링해 압축 MP4, 전체 RGB24 픽셀과 동작별 원본 측정값을 대조했다. 대기의 288개 얼굴 추적 행렬도 확인했다. [독립 재현 기록](verification/reproduction.json)
+
+여섯 명의 사진·마스크를 포함한 원본 274개를 별도 폴더에 복원했다. 선택 카드 6개가 패키지 원본과 일치했고, 기준 전신·입 모양 WebP 12개와 입 위치 JSON도 재제작해 앱 파일과 바이트 단위로 대조했다. 여섯 입 모음의 144개 표정 칸을 디코딩하면 모든 테두리가 중립 얼굴과 정확히 맞으며, 입을 닫은 18개 칸은 내부 픽셀도 중립 얼굴과 일치한다. [60fps 복원 결과](verification/reproduction.json)
+
+이전 30fps 배포에서 수행한 18개 발화의 받아쓰기·입술 궤적과 12개 정적 이미지의 바이트 비교도 당시 자료에서 확인할 수 있다. [한국어 발화 검사 원본](https://github.com/yuilyoung/My_own_AI_assistant/tree/b2b8030d78a1f1a09184398e5763aa5b6679015e/verification/speech) · [당시 정적 이미지 비교](https://github.com/yuilyoung/My_own_AI_assistant/blob/b2b8030d78a1f1a09184398e5763aa5b6679015e/verification/reproduction.json)

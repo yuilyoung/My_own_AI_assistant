@@ -1,4 +1,4 @@
-"""Validate all staged 30 Hz portrait films, then install them in the browser app."""
+"""Validate all staged 60 Hz portrait films, then install them in the browser app."""
 
 import argparse
 import hashlib
@@ -16,6 +16,7 @@ from PIL import Image
 ACTORS = ("hana", "isol", "seorin", "doyun", "jihu", "hyeonu")
 SILENT = ("idle", "bow", "wave", "nod", "point", "tilt")
 SPEECH = ("greeting", "intro", "dialogue")
+FPS = 60
 
 
 def check_film(path, speaking):
@@ -34,9 +35,10 @@ def check_film(path, speaking):
     if (
         v["codec_name"] != "h264"
         or v["pix_fmt"] != "yuv420p"
-        or Fraction(v["avg_frame_rate"]) != 30
+        or Fraction(v["avg_frame_rate"]) != FPS
+        or Fraction(v["r_frame_rate"]) != FPS
         or dims != (384, 640)
-        or int(v["nb_frames"]) < 30
+        or int(v["nb_frames"]) < FPS
     ):
         raise ValueError(f"{path}: invalid video stream")
     if audio and (

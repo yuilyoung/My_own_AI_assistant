@@ -1,0 +1,134 @@
+{
+  "hana": {
+    "new2d": {
+      "bow-head": {
+        "peak": 39.0,
+        "down_50pct": 23,
+        "up_50pct": 93,
+        "max_step_deg": 1.3713,
+        "rms_third_difference": 0.02638
+      },
+      "bow-hinge": {
+        "peak": 30.9991,
+        "down_50pct": 27,
+        "up_50pct": 87,
+        "max_step_deg": 1.234,
+        "rms_third_difference": 0.0116
+      },
+      "attachment_error": 0.0,
+      "projected_chin_collar_range": [
+        26.112,
+        32.533
+      ]
+    },
+    "old2d": {
+      "bow-head": {
+        "peak": 39.0,
+        "down_50pct": 22,
+        "up_50pct": 91,
+        "max_step_deg": 1.7653,
+        "rms_third_difference": 0.07585
+      },
+      "bow-hinge": {
+        "peak": 30.9987,
+        "down_50pct": 26,
+        "up_50pct": 86,
+        "max_step_deg": 1.4925,
+        "rms_third_difference": 0.04897
+      },
+      "attachment_error": 0.0,
+      "projected_chin_collar_range": [
+        26.112,
+        32.533
+      ]
+    }
+  },
+  "isol": {
+    "new2d": {
+      "bow-head": {
+        "peak": 42.0,
+        "down_50pct": 29,
+        "up_50pct": 121,
+        "max_step_deg": 1.1441,
+        "rms_third_difference": 0.01936
+      },
+      "bow-hinge": {
+        "peak": 33.9999,
+        "down_50pct": 34,
+        "up_50pct": 112,
+        "max_step_deg": 1.0561,
+        "rms_third_difference": 0.00792
+      },
+      "attachment_error": 0.001,
+      "projected_chin_collar_range": [
+        28.587,
+        39.42
+      ]
+    },
+    "old2d": {
+      "bow-head": {
+        "peak": 42.0,
+        "down_50pct": 28,
+        "up_50pct": 118,
+        "max_step_deg": 1.5208,
+        "rms_third_difference": 0.06332
+      },
+      "bow-hinge": {
+        "peak": 33.9998,
+        "down_50pct": 33,
+        "up_50pct": 111,
+        "max_step_deg": 1.3071,
+        "rms_third_difference": 0.04164
+      },
+      "attachment_error": 0.001,
+      "projected_chin_collar_range": [
+        28.587,
+        39.418
+      ]
+    }
+  },
+  "seorin": {
+    "new2d": {
+      "bow-head": {
+        "peak": 41.0,
+        "down_50pct": 26,
+        "up_50pct": 108,
+        "max_step_deg": 1.2455,
+        "rms_third_difference": 0.02231
+      },
+      "bow-hinge": {
+        "peak": 32.9997,
+        "down_50pct": 31,
+        "up_50pct": 100,
+        "max_step_deg": 1.1402,
+        "rms_third_difference": 0.00941
+      },
+      "attachment_error": 0.001,
+      "projected_chin_collar_range": [
+        22.216,
+        28.827
+      ]
+    },
+    "old2d": {
+      "bow-head": {
+        "peak": 41.0,
+        "down_50pct": 25,
+        "up_50pct": 106,
+        "max_step_deg": 1.6303,
+        "rms_third_difference": 0.06722
+      },
+      "bow-hinge": {
+        "peak": 32.9996,
+        "down_50pct": 30,
+        "up_50pct": 99,
+        "max_step_deg": 1.3986,
+        "rms_third_difference": 0.04433
+      },
+      "attachment_error": 0.001,
+      "projected_chin_collar_range": [
+        22.216,
+        28.827
+      ]
+    }
+  }
+}

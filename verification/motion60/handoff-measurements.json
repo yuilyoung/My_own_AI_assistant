@@ -1,0 +1,74 @@
+{
+  "before": {
+    "desktop": {
+      "idleAtReply": [
+        1.366667,
+        0
+      ],
+      "idleAfterReply": [
+        2.866667,
+        0
+      ],
+      "mouthShapes": 14,
+      "trackedPoses": 137,
+      "msUntilSpeech": 413,
+      "maxStepMAD": 7.035,
+      "readyStepMAD": 7.035,
+      "returnFrames": 16,
+      "audioAdvancedBehindReturn": 0
+    },
+    "mobile": {
+      "idleAtReply": [
+        1.033333,
+        0.033333
+      ],
+      "idleAfterReply": [
+        2.4,
+        0
+      ],
+      "mouthShapes": 13,
+      "trackedPoses": 140,
+      "msUntilSpeech": 379,
+      "maxStepMAD": 7.413,
+      "readyStepMAD": 7.413,
+      "returnFrames": 15,
+      "audioAdvancedBehindReturn": 0
+    }
+  },
+  "after": {
+    "desktop": {
+      "idleAtReply": [
+        0.933333,
+        0.933333
+      ],
+      "idleAfterReply": [
+        2.45,
+        2.466667
+      ],
+      "mouthShapes": 14,
+      "trackedPoses": 276,
+      "msUntilSpeech": 564,
+      "maxStepMAD": 3.832,
+      "readyStepMAD": 3.832,
+      "returnFrames": 25,
+      "audioAdvancedBehindReturn": 0
+    },
+    "mobile": {
+      "idleAtReply": [
+        0.883333,
+        0.9
+      ],
+      "idleAfterReply": [
+        2.383333,
+        2.4
+      ],
+      "mouthShapes": 15,
+      "trackedPoses": 280,
+      "msUntilSpeech": 567,
+      "maxStepMAD": 3.738,
+      "readyStepMAD": 3.738,
+      "returnFrames": 24,
+      "audioAdvancedBehindReturn": 0
+    }
+  }
+}

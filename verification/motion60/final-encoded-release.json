@@ -1,0 +1,1052 @@
+{
+  "hana/idle": {
+    "sha256": "9cb3a4ba069a363d8adf7929bfaddbacb85c297c39ebb36faba894bb1b1bd208",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 288,
+    "changed_frames": 288,
+    "active_intermediate_fraction_by_parity": [
+      0.982,
+      0.991
+    ],
+    "neutral_cut_delta_8bit": [
+      0.0,
+      2.95
+    ]
+  },
+  "hana/bow": {
+    "sha256": "c3feccfb7107ee8351c5ec38ee2a78d8baf673b2065b2393120db31668a468bf",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 168,
+    "changed_frames": 168,
+    "active_intermediate_fraction_by_parity": [
+      0.988,
+      0.964
+    ],
+    "neutral_cut_delta_8bit": [
+      1.59,
+      2.87
+    ]
+  },
+  "hana/wave": {
+    "sha256": "1e989c6377295fb67e0f1a05f7a17e685452bb8900b0260aecdb69c71c9d6c4b",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 201,
+    "changed_frames": 200,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.43,
+      1.81
+    ],
+    "frames_checked_for_hand_clipping": 201,
+    "resting_hand_residue": 0.016
+  },
+  "hana/nod": {
+    "sha256": "63faa78388c67962b0004161cc48f251485ee5997228aa8d2a7ea455edc70d1c",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 138,
+    "changed_frames": 138,
+    "active_intermediate_fraction_by_parity": [
+      0.984,
+      0.985
+    ],
+    "neutral_cut_delta_8bit": [
+      1.4,
+      2.75
+    ]
+  },
+  "hana/point": {
+    "sha256": "40d634f475582f6f9b9a2fbade98da0f095d8a6c9a0d44290c719bb712b97abf",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 190,
+    "changed_frames": 189,
+    "active_intermediate_fraction_by_parity": [
+      0.988,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.43,
+      1.87
+    ],
+    "frames_checked_for_hand_clipping": 190,
+    "resting_hand_residue": 0.016
+  },
+  "hana/tilt": {
+    "sha256": "4a244ee47f59c4cf50748566e7faecdab245c3308e05e50a60184df47d5e36ca",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 159,
+    "changed_frames": 159,
+    "active_intermediate_fraction_by_parity": [
+      0.986,
+      0.973
+    ],
+    "neutral_cut_delta_8bit": [
+      1.41,
+      2.9
+    ]
+  },
+  "hana/greeting": {
+    "sha256": "4c45b7782e45d38b914109a6d81965f3263c72d816cfc82ccf686c7147b73cbb",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 426,
+    "changed_frames": 426,
+    "active_intermediate_fraction_by_parity": [
+      0.979,
+      0.98
+    ],
+    "neutral_cut_delta_8bit": [
+      1.61,
+      2.98
+    ],
+    "audio_video_end_delta_ms": 0.0,
+    "waveform_correlation": 0.9997,
+    "offset_ms": 0.0
+  },
+  "hana/intro": {
+    "sha256": "d546b73b54c3a4efde5bb0c69b4fe857f2045b42982bc55af2bd9b7f7db98cca",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 489,
+    "changed_frames": 489,
+    "active_intermediate_fraction_by_parity": [
+      0.996,
+      0.978
+    ],
+    "neutral_cut_delta_8bit": [
+      1.43,
+      2.9
+    ],
+    "audio_video_end_delta_ms": 10.0,
+    "waveform_correlation": 0.9991,
+    "offset_ms": 0.0
+  },
+  "hana/dialogue": {
+    "sha256": "059f345bed06204df5e1f07eaa563c3ed0c383f07601a8515f7d34f9da32c310",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 330,
+    "changed_frames": 330,
+    "active_intermediate_fraction_by_parity": [
+      0.994,
+      0.994
+    ],
+    "neutral_cut_delta_8bit": [
+      1.41,
+      2.9
+    ],
+    "audio_video_end_delta_ms": 0.0,
+    "waveform_correlation": 0.9996,
+    "offset_ms": 0.0
+  },
+  "isol/idle": {
+    "sha256": "406d0817803b42b3a136e31de55cd1bf26ffc9ded21629fd3749a03f4daa496e",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 288,
+    "changed_frames": 288,
+    "active_intermediate_fraction_by_parity": [
+      0.977,
+      0.992
+    ],
+    "neutral_cut_delta_8bit": [
+      0.0,
+      2.93
+    ]
+  },
+  "isol/bow": {
+    "sha256": "14f1ea64a4054900e48e163d4367adfb222411c84991ebf73cc7b6d76751dd7d",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 168,
+    "changed_frames": 168,
+    "active_intermediate_fraction_by_parity": [
+      0.988,
+      0.975
+    ],
+    "neutral_cut_delta_8bit": [
+      1.64,
+      2.76
+    ]
+  },
+  "isol/wave": {
+    "sha256": "e05a5825bf378195583ccd1b830bcba0907e83f5cb1db4b1a28894c371a5ea4a",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 205,
+    "changed_frames": 205,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.52,
+      1.82
+    ],
+    "frames_checked_for_hand_clipping": 205,
+    "resting_hand_residue": 0.0
+  },
+  "isol/nod": {
+    "sha256": "a7320fe715f11c57b5e0420260b772c3b8f85fb1d54441fc837d85ab72b6856a",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 138,
+    "changed_frames": 138,
+    "active_intermediate_fraction_by_parity": [
+      0.985,
+      0.985
+    ],
+    "neutral_cut_delta_8bit": [
+      1.56,
+      2.89
+    ]
+  },
+  "isol/point": {
+    "sha256": "c036ce036cf7a4cf87fc97801afea6cb81f4f3014c32ddd6b7d3bc5210869947",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 194,
+    "changed_frames": 193,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.53,
+      1.82
+    ],
+    "frames_checked_for_hand_clipping": 194,
+    "resting_hand_residue": 0.0
+  },
+  "isol/tilt": {
+    "sha256": "c4a85c873a875cf62b859b435447d804cdb045ced0d5e6014824f5393563cfad",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 159,
+    "changed_frames": 159,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      0.973
+    ],
+    "neutral_cut_delta_8bit": [
+      1.54,
+      2.86
+    ]
+  },
+  "isol/greeting": {
+    "sha256": "ff57a9cc86fac5e8d4e5126ffaf0e6029b5429e78cfca4eea39c179d5885fea2",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 430,
+    "changed_frames": 430,
+    "active_intermediate_fraction_by_parity": [
+      0.958,
+      0.948
+    ],
+    "neutral_cut_delta_8bit": [
+      1.61,
+      2.86
+    ],
+    "audio_video_end_delta_ms": 6.67,
+    "waveform_correlation": 0.9998,
+    "offset_ms": 0.0
+  },
+  "isol/intro": {
+    "sha256": "00baca8219acdfa8a5235c2f21dd0808f99b8cb9eef3656f524e67b730258b21",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 386,
+    "changed_frames": 386,
+    "active_intermediate_fraction_by_parity": [
+      0.983,
+      0.971
+    ],
+    "neutral_cut_delta_8bit": [
+      1.5,
+      2.91
+    ],
+    "audio_video_end_delta_ms": 3.33,
+    "waveform_correlation": 0.9983,
+    "offset_ms": 0.0
+  },
+  "isol/dialogue": {
+    "sha256": "90aad9a3c9be7e19db38eb36bee20fcd70577fb3931bdb95556ec3941335a89d",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 242,
+    "changed_frames": 242,
+    "active_intermediate_fraction_by_parity": [
+      0.966,
+      0.983
+    ],
+    "neutral_cut_delta_8bit": [
+      1.49,
+      2.84
+    ],
+    "audio_video_end_delta_ms": 13.33,
+    "waveform_correlation": 0.9998,
+    "offset_ms": 0.0
+  },
+  "seorin/idle": {
+    "sha256": "152f9fb79e3d02aa5015df0ae1f509c21dd3d37ddcaadea13bbaaaac3ac80dd6",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 288,
+    "changed_frames": 288,
+    "active_intermediate_fraction_by_parity": [
+      0.992,
+      0.992
+    ],
+    "neutral_cut_delta_8bit": [
+      0.0,
+      3.26
+    ]
+  },
+  "seorin/bow": {
+    "sha256": "f7cd391305f7b2de03b95335ed049633154b1d916c34a021712fa891fa8adeb8",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 168,
+    "changed_frames": 168,
+    "active_intermediate_fraction_by_parity": [
+      0.988,
+      0.988
+    ],
+    "neutral_cut_delta_8bit": [
+      1.64,
+      3.12
+    ]
+  },
+  "seorin/wave": {
+    "sha256": "edc506af4f0a9749386abc7605511a17fe03864e909fb81c373a5296677f9161",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 209,
+    "changed_frames": 209,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      0.99
+    ],
+    "neutral_cut_delta_8bit": [
+      1.51,
+      1.91
+    ],
+    "frames_checked_for_hand_clipping": 209,
+    "resting_hand_residue": 0.0
+  },
+  "seorin/nod": {
+    "sha256": "d6933cc673da3cef7cd33a1f8bfba3d09c75fa209c35b062c470b6507e196953",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 138,
+    "changed_frames": 138,
+    "active_intermediate_fraction_by_parity": [
+      0.985,
+      0.97
+    ],
+    "neutral_cut_delta_8bit": [
+      1.46,
+      3.12
+    ]
+  },
+  "seorin/point": {
+    "sha256": "164c884029b7997bf2d74a048df7e0e7b4711a58ceff8ca132435c9b0b99faa6",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 198,
+    "changed_frames": 198,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.51,
+      1.93
+    ],
+    "frames_checked_for_hand_clipping": 198,
+    "resting_hand_residue": 0.0
+  },
+  "seorin/tilt": {
+    "sha256": "6c884799a0045f66368d1c97bd72fa7861b94fab619721cefbb8af610e041f0b",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 159,
+    "changed_frames": 159,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      0.971
+    ],
+    "neutral_cut_delta_8bit": [
+      1.45,
+      2.95
+    ]
+  },
+  "seorin/greeting": {
+    "sha256": "8a34ec7258afb05f85063fe541218935126b57cab267ddae9772bcf6752f0e9e",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 477,
+    "changed_frames": 477,
+    "active_intermediate_fraction_by_parity": [
+      0.973,
+      0.983
+    ],
+    "neutral_cut_delta_8bit": [
+      1.59,
+      3.0
+    ],
+    "audio_video_end_delta_ms": 10.0,
+    "waveform_correlation": 0.9989,
+    "offset_ms": 0.0
+  },
+  "seorin/intro": {
+    "sha256": "28205e8ffce4eb5f2469daec9b328245f795d06e291fb1a1786fc2c5e09da7ad",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 472,
+    "changed_frames": 472,
+    "active_intermediate_fraction_by_parity": [
+      0.991,
+      0.982
+    ],
+    "neutral_cut_delta_8bit": [
+      1.48,
+      3.01
+    ],
+    "audio_video_end_delta_ms": 6.67,
+    "waveform_correlation": 0.9997,
+    "offset_ms": 0.0
+  },
+  "seorin/dialogue": {
+    "sha256": "62ff7b280dcafae65722af3d2609312d7851456120587c0d1725c219c46f96c9",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 380,
+    "changed_frames": 380,
+    "active_intermediate_fraction_by_parity": [
+      0.967,
+      0.967
+    ],
+    "neutral_cut_delta_8bit": [
+      1.39,
+      3.11
+    ],
+    "audio_video_end_delta_ms": 3.33,
+    "waveform_correlation": 0.9997,
+    "offset_ms": 0.0
+  },
+  "doyun/idle": {
+    "sha256": "53e529eaadd5a480e02f3266a707794c02301d721cb75f2783dc069157678a24",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 288,
+    "changed_frames": 288,
+    "active_intermediate_fraction_by_parity": [
+      0.968,
+      0.989
+    ],
+    "neutral_cut_delta_8bit": [
+      0.0,
+      3.19
+    ]
+  },
+  "doyun/bow": {
+    "sha256": "79686b73e9921545bed3765a57c0fe39621e87b9319f1fd768d73405b207cd73",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 168,
+    "changed_frames": 168,
+    "active_intermediate_fraction_by_parity": [
+      0.975,
+      0.988
+    ],
+    "neutral_cut_delta_8bit": [
+      1.64,
+      3.32
+    ]
+  },
+  "doyun/wave": {
+    "sha256": "a4082411ef7d0e8f16847ae02303c1c95022ea24517f6f375acf7cf372c77d8b",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 192,
+    "changed_frames": 191,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.54,
+      2.05
+    ],
+    "frames_checked_for_hand_clipping": 192,
+    "resting_hand_residue": 0.0
+  },
+  "doyun/nod": {
+    "sha256": "de2321c0a7680ed2fbe1fc1be10eb3f2127251779d431a72ad124e97d76f63b5",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 138,
+    "changed_frames": 138,
+    "active_intermediate_fraction_by_parity": [
+      0.979,
+      0.978
+    ],
+    "neutral_cut_delta_8bit": [
+      1.45,
+      3.02
+    ]
+  },
+  "doyun/point": {
+    "sha256": "1ee2dfc1a160bce4f6afc3d3217a5651f1db2f11132f759dbb80469309c7d7d9",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 182,
+    "changed_frames": 182,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.56,
+      2.07
+    ],
+    "frames_checked_for_hand_clipping": 182,
+    "resting_hand_residue": 0.0
+  },
+  "doyun/tilt": {
+    "sha256": "b0e2d02ae847779360781983e08e69585cef03b2d66667a579a23d1eb605343c",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 159,
+    "changed_frames": 159,
+    "active_intermediate_fraction_by_parity": [
+      0.971,
+      0.944
+    ],
+    "neutral_cut_delta_8bit": [
+      1.53,
+      3.22
+    ]
+  },
+  "doyun/greeting": {
+    "sha256": "1deb8aa219ec60f28b08286ba6ee0d13ae84cf69f1c2757f791685e577e4b7fc",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 219,
+    "changed_frames": 219,
+    "active_intermediate_fraction_by_parity": [
+      0.991,
+      0.963
+    ],
+    "neutral_cut_delta_8bit": [
+      1.64,
+      3.35
+    ],
+    "audio_video_end_delta_ms": 10.0,
+    "waveform_correlation": 0.9998,
+    "offset_ms": 0.0
+  },
+  "doyun/intro": {
+    "sha256": "ca9b6e3742378b731e2612bacd1dcabc2b89beff0ad665e91c5e8d9f686e1abd",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 345,
+    "changed_frames": 345,
+    "active_intermediate_fraction_by_parity": [
+      0.972,
+      0.986
+    ],
+    "neutral_cut_delta_8bit": [
+      1.54,
+      3.27
+    ],
+    "audio_video_end_delta_ms": 10.0,
+    "waveform_correlation": 0.9992,
+    "offset_ms": 0.0
+  },
+  "doyun/dialogue": {
+    "sha256": "905cd3c4d82897e2f74be830e39857b86e32396fc2d82b3c7d4c8f95066874c3",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 275,
+    "changed_frames": 275,
+    "active_intermediate_fraction_by_parity": [
+      0.977,
+      0.977
+    ],
+    "neutral_cut_delta_8bit": [
+      1.39,
+      3.26
+    ],
+    "audio_video_end_delta_ms": 13.33,
+    "waveform_correlation": 0.9996,
+    "offset_ms": 0.0
+  },
+  "jihu/idle": {
+    "sha256": "45584195c759098b8f8acea8f7c931d3b246d4ba636481888f87defd7ada24c2",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 288,
+    "changed_frames": 288,
+    "active_intermediate_fraction_by_parity": [
+      0.974,
+      0.972
+    ],
+    "neutral_cut_delta_8bit": [
+      0.0,
+      2.86
+    ]
+  },
+  "jihu/bow": {
+    "sha256": "f48289afb589bf3445ad4e6505dc6584227af19a1ea5189f46c216470d4acceb",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 168,
+    "changed_frames": 168,
+    "active_intermediate_fraction_by_parity": [
+      0.985,
+      0.985
+    ],
+    "neutral_cut_delta_8bit": [
+      1.49,
+      2.99
+    ]
+  },
+  "jihu/wave": {
+    "sha256": "13cbd30efc834de389ab2f89a1c9f9708c29387efdaf0a00f9682935eca8afbb",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 218,
+    "changed_frames": 218,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.45,
+      1.78
+    ],
+    "frames_checked_for_hand_clipping": 218,
+    "resting_hand_residue": 0.0
+  },
+  "jihu/nod": {
+    "sha256": "4fb2e717090d75ec9729d2e2b4a277b665db8cc5baf0a1ae24ed85aee929c757",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 138,
+    "changed_frames": 138,
+    "active_intermediate_fraction_by_parity": [
+      0.981,
+      0.981
+    ],
+    "neutral_cut_delta_8bit": [
+      1.39,
+      2.86
+    ]
+  },
+  "jihu/point": {
+    "sha256": "6f195ce66c83a056766a1b33958e208be256b0aaf8b423aff0722e8dfea62a37",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 207,
+    "changed_frames": 205,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.47,
+      1.88
+    ],
+    "frames_checked_for_hand_clipping": 207,
+    "resting_hand_residue": 0.0
+  },
+  "jihu/tilt": {
+    "sha256": "2fe0948f2f85de277687ff6a9d25b5a9b4aeac13625f88f899e62ed64d9eaa18",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 159,
+    "changed_frames": 159,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      0.967
+    ],
+    "neutral_cut_delta_8bit": [
+      1.42,
+      2.92
+    ]
+  },
+  "jihu/greeting": {
+    "sha256": "984263da8a5e49fb25aebe0caaa33699527d3c05bfbf3d64af59c9eeeaeb47b4",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 252,
+    "changed_frames": 252,
+    "active_intermediate_fraction_by_parity": [
+      0.957,
+      0.935
+    ],
+    "neutral_cut_delta_8bit": [
+      1.51,
+      2.83
+    ],
+    "audio_video_end_delta_ms": 0.0,
+    "waveform_correlation": 0.9995,
+    "offset_ms": 0.0
+  },
+  "jihu/intro": {
+    "sha256": "b3221e548acf288dff3fc8e242e4f8fd89ff06a3fbaeb8abfb4633f46ef07220",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 424,
+    "changed_frames": 424,
+    "active_intermediate_fraction_by_parity": [
+      0.987,
+      0.993
+    ],
+    "neutral_cut_delta_8bit": [
+      1.41,
+      2.99
+    ],
+    "audio_video_end_delta_ms": 6.67,
+    "waveform_correlation": 0.9994,
+    "offset_ms": 0.0
+  },
+  "jihu/dialogue": {
+    "sha256": "e203f63d47d706bc6b47b8e080dac61d7111b614cbdaa98e23fdc457e305d623",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 276,
+    "changed_frames": 276,
+    "active_intermediate_fraction_by_parity": [
+      0.956,
+      0.939
+    ],
+    "neutral_cut_delta_8bit": [
+      1.35,
+      2.78
+    ],
+    "audio_video_end_delta_ms": 10.0,
+    "waveform_correlation": 0.9975,
+    "offset_ms": 0.0
+  },
+  "hyeonu/idle": {
+    "sha256": "b22fab9228b2c43d7faaa9ade044d40aa5193757698c2eeac822598aefd2559a",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 288,
+    "changed_frames": 288,
+    "active_intermediate_fraction_by_parity": [
+      0.964,
+      0.988
+    ],
+    "neutral_cut_delta_8bit": [
+      0.0,
+      2.94
+    ]
+  },
+  "hyeonu/bow": {
+    "sha256": "607e9e184a4635d003d47e9aa288995685d3d9c9923915364b1f3410f0957701",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 168,
+    "changed_frames": 168,
+    "active_intermediate_fraction_by_parity": [
+      0.988,
+      0.976
+    ],
+    "neutral_cut_delta_8bit": [
+      1.62,
+      3.09
+    ]
+  },
+  "hyeonu/wave": {
+    "sha256": "a50175bb7ea31c60f6f4e3aa9856a56a837a496aef2ebe590bf4e196c7f1d103",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 213,
+    "changed_frames": 213,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.51,
+      1.81
+    ],
+    "frames_checked_for_hand_clipping": 213,
+    "resting_hand_residue": 0.0
+  },
+  "hyeonu/nod": {
+    "sha256": "a498974417cbf450593148176a5028386e5fb6ad72cadb766db01fca04c2e4eb",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 138,
+    "changed_frames": 138,
+    "active_intermediate_fraction_by_parity": [
+      0.982,
+      0.983
+    ],
+    "neutral_cut_delta_8bit": [
+      1.46,
+      3.01
+    ]
+  },
+  "hyeonu/point": {
+    "sha256": "72d0937ef3f87420f311a82bba86443572aee417de21316a6c001faa134f1061",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 203,
+    "changed_frames": 203,
+    "active_intermediate_fraction_by_parity": [
+      0.989,
+      1.0
+    ],
+    "neutral_cut_delta_8bit": [
+      1.49,
+      1.81
+    ],
+    "frames_checked_for_hand_clipping": 203,
+    "resting_hand_residue": 0.0
+  },
+  "hyeonu/tilt": {
+    "sha256": "d6f555d5c537d129ff4974d5b8e590e302848c7ec368779c2f780cee3502d5b9",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 159,
+    "changed_frames": 159,
+    "active_intermediate_fraction_by_parity": [
+      1.0,
+      0.97
+    ],
+    "neutral_cut_delta_8bit": [
+      1.46,
+      2.92
+    ]
+  },
+  "hyeonu/greeting": {
+    "sha256": "a1d64b6b901f36d96ebfd3fb78d81778805556d3f705f302fdc3efe3849e57b4",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 280,
+    "changed_frames": 280,
+    "active_intermediate_fraction_by_parity": [
+      0.984,
+      0.992
+    ],
+    "neutral_cut_delta_8bit": [
+      1.56,
+      2.95
+    ],
+    "audio_video_end_delta_ms": 15.67,
+    "waveform_correlation": 0.9999,
+    "offset_ms": 0.0
+  },
+  "hyeonu/intro": {
+    "sha256": "df24ce9c7199be46cdfffbe6262d20413717b6ce19be4025a121b69ae4a707ea",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 447,
+    "changed_frames": 447,
+    "active_intermediate_fraction_by_parity": [
+      0.982,
+      0.97
+    ],
+    "neutral_cut_delta_8bit": [
+      1.46,
+      3.0
+    ],
+    "audio_video_end_delta_ms": 10.0,
+    "waveform_correlation": 0.9994,
+    "offset_ms": 0.0
+  },
+  "hyeonu/dialogue": {
+    "sha256": "02affaad402f03c2f5475f86b41f0ac2bf1873c43e14f3d80991bdc916f5a801",
+    "dimensions": [
+      384,
+      640
+    ],
+    "fps": "60",
+    "frames": 336,
+    "changed_frames": 336,
+    "active_intermediate_fraction_by_parity": [
+      0.986,
+      0.972
+    ],
+    "neutral_cut_delta_8bit": [
+      1.42,
+      2.98
+    ],
+    "audio_video_end_delta_ms": 0.0,
+    "waveform_correlation": 0.9994,
+    "offset_ms": 0.0
+  }
+}

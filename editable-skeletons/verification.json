@@ -1,0 +1,89 @@
+{
+  "previous_app": "3c81a18bd0ebd4734d2f465aee915373b4b9bf42",
+  "actors": {
+    "doyun": {
+      "fps": 60,
+      "frames": {
+        "idle": 241,
+        "nod": 79,
+        "wave": 157,
+        "bow": 133,
+        "point": 157,
+        "tilt": 133,
+        "speak": 147
+      },
+      "geometry_skin_texture_bytes_sha256": "cfff1b96b0b8e0d72e837a4135deab958d9506101a79adb00875f7a0bd9df979",
+      "glb_sha256": "d73984da07c09584c4db027e67ff364e4f2da42cda5e99711c1f5134155f9047"
+    },
+    "hana": {
+      "fps": 60,
+      "frames": {
+        "idle": 241,
+        "nod": 79,
+        "wave": 157,
+        "bow": 133,
+        "point": 157,
+        "tilt": 133,
+        "speak": 143
+      },
+      "geometry_skin_texture_bytes_sha256": "4c8a7c914b1aab0beb715cb11e77616ac60bc1a87215cab30c6c5f5dac1935e5",
+      "glb_sha256": "12bf31723be95b35365576e0225a7485a01ad414a5772b7aafde71db5badd557"
+    },
+    "hyeonu": {
+      "fps": 60,
+      "frames": {
+        "idle": 241,
+        "nod": 79,
+        "wave": 157,
+        "bow": 133,
+        "point": 157,
+        "tilt": 133,
+        "speak": 183
+      },
+      "geometry_skin_texture_bytes_sha256": "864adf7452bc432f14af91899ab1f6c676d801531fe2808b00cc7869fe6cd5d2",
+      "glb_sha256": "03453cb6de1fabc5e7b7665271972e6faf952c74fa3fa4c16d0837a042ff3075"
+    },
+    "isol": {
+      "fps": 60,
+      "frames": {
+        "idle": 241,
+        "nod": 79,
+        "wave": 157,
+        "bow": 133,
+        "point": 157,
+        "tilt": 133,
+        "speak": 295
+      },
+      "geometry_skin_texture_bytes_sha256": "5b5ecb00c0ca55d13a003907b92a1277e582ae4b1a7ee8ede7afa1e927327594",
+      "glb_sha256": "d4e614cdf7202c8563f18fd64faebd988df2879cf581274ba1a756ebdb9bc445"
+    },
+    "jihu": {
+      "fps": 60,
+      "frames": {
+        "idle": 241,
+        "nod": 79,
+        "wave": 157,
+        "bow": 133,
+        "point": 157,
+        "tilt": 133,
+        "speak": 151
+      },
+      "geometry_skin_texture_bytes_sha256": "f162d4b61c0f50c12f90f3336570740c35356af72f8c96a0b4ea22e8778ca730",
+      "glb_sha256": "0b2b47cb62fee4e9bc7fe975421ac1d3bc7c4d457b582713aa3c555d16434fb1"
+    },
+    "seorin": {
+      "fps": 60,
+      "frames": {
+        "idle": 241,
+        "nod": 79,
+        "wave": 157,
+        "bow": 133,
+        "point": 157,
+        "tilt": 133,
+        "speak": 159
+      },
+      "geometry_skin_texture_bytes_sha256": "91f9f32437ade49f8bd316734585eb83784ad92f3cc66e2282bb88fd7f78fbc2",
+      "glb_sha256": "278f05dd2940f9ac2ec0858bf1574ae8f8916a8b14958ada4238fc356b0fe8f9"
+    }
+  }
+}

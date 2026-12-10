@@ -1,121 +1,178 @@
-"""Continuous neutral-to-neutral joint performances in the photographic camera frame."""
+"""Continuous, actor-specific performance in seconds, sampled by the output camera."""
 
 import math
+from dataclasses import dataclass
 
-import numpy as np
 
-ACTORS = ("hana", "isol", "seorin", "doyun", "jihu", "hyeonu")
+@dataclass(frozen=True)
+class Delivery:
+    # Phrase spacing, weight-transfer side, bow bottom/release, listening nod
+    # amplitude, second acknowledgment, breath period, and first idle blink.
+    tempo: float
+    side: int
+    bottom: float
+    hold: float
+    nod: float
+    echo: float
+    breath: float
+    blink: float
+
+
+CAST = {
+    "hana": Delivery(0.87, 1, 0.91, 0.13, 12.4, 0.37, 3.56, 1.17),
+    "isol": Delivery(0.96, 1, 1.01, 0.16, 11.2, 0.17, 3.91, 1.83),
+    "seorin": Delivery(1.12, -1, 1.13, 0.20, 9.8, 0.00, 4.72, 2.58),
+    "doyun": Delivery(0.91, -1, 0.95, 0.12, 12.0, 0.28, 3.72, 1.52),
+    "jihu": Delivery(1.04, 1, 1.08, 0.17, 10.6, 0.12, 4.28, 2.19),
+    "hyeonu": Delivery(1.16, -1, 1.18, 0.18, 9.5, 0.00, 4.59, 2.76),
+}
+ACTORS = tuple(CAST)
 
 
 def ramp(t, a, b):
-    x = np.clip((t - a) / (b - a), 0.0, 1.0)
+    x = max(0.0, min(1.0, (t - a) / (b - a)))
     return x * x * x * (x * (6 * x - 15) + 10)
 
 
 def arc(t, a, b, c, d):
-    return float(ramp(t, a, b) * (1 - ramp(t, c, d)))
+    return ramp(t, a, b) * (1 - ramp(t, c, d))
 
 
-def controls(actor, action, t, duration, mouth=0.0):
-    i = ACTORS.index(actor)
-    phi = [0.3, 1.65, 1.04, 0.72, 2.1, 2.62][i]
-    e = arc(t, 0.005, 0.26, max(0.28, duration - 0.32), duration - 0.012)
-    if action == "idle":
-        cyc = t / max(0.1, (duration - 1 / 30)) * 2 * math.pi
-        weight = math.sin(cyc + phi) - math.sin(phi)
-        breath = math.sin(cyc + phi * 0.3) - math.sin(phi * 0.3)
-        sway = e * weight
-        inhale = e * breath
-    else:
-        sway = e * (math.sin(1.47 * t + phi) - math.sin(phi)) * 0.7
-        inhale = e * (math.sin(t * 1.71 + phi) - math.sin(phi)) * 0.75
-    speaking = action in ("intro", "dialogue", "greeting")
+def blink_at(t, centers, tempo):
+    # Lid closure is faster than reopening. Centers are the instant of contact.
+    return max(
+        (arc(t, b - 0.064 * tempo, b, b + 0.013, b + 0.134 * tempo) for b in centers), default=0.0
+    )
+
+
+def controls(actor, action, t, duration, mouth=0.0, accents=()):
+    p = CAST[actor]
+    side = p.side
+    tempo = p.tempo
+    e = arc(t, 0, 0.27 * tempo, duration - 0.33 * tempo, duration)
     bow = action in ("bow", "greeting")
-    nod = 0.0
-    tilt = 0.0
-    gaze = 0.0
-    point = 0.0
-    if action == "nod":
-        nod = arc(t, 0.12, 0.51, 0.66, 1.01) + 0.55 * arc(t, 1.12, 1.52, 1.58, 2.03)
-    if action == "tilt":
-        tilt = arc(t, 0.13, 0.76, 1.33, 2.12)
-        gaze = 0.9 * tilt
-    if speaking:
-        nod = 0.34 * arc(
-            t,
-            2.25 if bow else 0.2,
-            2.62 if bow else 0.59,
-            2.70 if bow else 0.68,
-            3.14 if bow else 1.12,
-        ) + 0.28 * arc(t, duration * 0.53, duration * 0.61, duration * 0.66, duration * 0.75)
-        tilt = (0.34 if action == "dialogue" else 0.21) * arc(
-            t, duration * 0.25, duration * 0.38, duration * 0.56, duration * 0.74
+    speaking = action in ("greeting", "intro", "dialogue")
+    i = ACTORS.index(actor)
+
+    # Inspiratory rise is slightly faster than expiratory settling. Breath,
+    # weight and eye fixation have distinct clocks, anchored at the neutral seam.
+    phase = 0.68 * i + 0.31
+    angle = t * 2 * math.pi / p.breath
+    breath = e * (math.sin(angle + phase) - 0.16 * math.cos(2 * angle + phase))
+    delayed_breath = e * math.sin(angle - 0.17 + phase)
+    settle = e * (
+        0.74 * math.sin(t * 1.21 / tempo + phase) + 0.26 * math.sin(t * 2.03 / tempo - phase)
+    )
+    listen = arc(t, 0.19 * tempo, 1.14 * tempo, 1.92 * tempo, 3.15 * tempo)
+    weight = side * (0.82 * settle + e * listen * 0.50)
+
+    def listening_nod(s):
+        lead = arc(s, 0.10, 0.51, 0.53, 1.13)
+        release = arc(s, 0.73, 1.04, 1.10, 1.45)
+        echo = arc(s, 1.10, 1.43, 1.45, 1.91)
+        return lead - 0.11 * release + p.echo * echo
+
+    def inflection(s):
+        # Beat tops land on sustained, voiced Korean syllables selected from
+        # this recording. Do not key the body to the chattering syllable rate.
+        return sum(
+            strength * arc(s, at - 0.26 * tempo, at, at + 0.014, at + 0.43 * tempo)
+            for at, strength in accents
         )
-        gaze = (0.7 if action == "intro" else 1.3) * tilt
-        point = arc(t, duration * 0.30, duration * 0.43, duration * 0.53, duration * 0.69)
-    head_b = arc(t, 0.10, 0.96, 1.15, 2.15) if bow else 0.0
-    body_b = arc(t, 0.17, 1.04, 1.12, 2.05) if bow else 0.0
-    arm_b = arc(t, 0.22, 1.12, 1.21, 2.10) if bow else 0.0
-    # Casual greetings hinge from the hips. The back of the neck and crown
-    # rotate as a connected chain. No bone has a scale channel.
-    bend = [34.0, 34.1, 32.8, 34.2, 31.8, 33.6][i]
-    headpitch = bend * body_b + 17.3 * head_b + 8.5 * nod
-    bodypitch = bend * body_b + 1.9 * nod + 0.55 * inhale
-    neckpitch = bodypitch + 14.3 * head_b + 3.0 * nod
-    tiltdir = 1 if i in (0, 1, 4) else -1
-    eye = arc(t, 0.13, 0.32, min(0.76, duration * 0.27), min(1.28, duration * 0.46))
-    eye2 = arc(t, duration * 0.46, duration * 0.48, duration * 0.63, duration * 0.69)
-    smile = 0.0
-    if actor in ("hana", "seorin"):
-        # Hana meets the visitor's eyes early, then tilts slightly while speaking.
-        # Seorin sustains eye contact longer and releases the inclination slowly.
+
+    def accent(s):
+        if action == "nod":
+            return listening_nod(s / tempo)
         if speaking:
-            warmth = arc(
-                t,
-                0.32 if actor == "hana" else 0.46,
-                0.60 if actor == "hana" else 0.94,
-                duration * 0.72,
-                duration * 0.92,
+            return (0.46 if action == "dialogue" else 0.36) * inflection(s)
+        return 0.0
+
+    def incline(s):
+        if action == "tilt":
+            return arc(s / tempo, 0.15, 0.91, 1.00, 2.04)
+        if speaking:
+            return (0.29 if action == "dialogue" else 0.16) * arc(
+                s, duration * 0.28, duration * 0.43, duration * 0.55, duration * 0.77
             )
-            smile = warmth * (0.25 if actor == "hana" else 0.21) * (1.0 - min(1.0, mouth * 3.0))
-            gaze *= 0.73 if actor == "hana" else 0.46
-        if bow:
-            smile += 0.15 * arc(t, 1.99, 2.22, 2.42, min(duration, 2.70))
+        return 0.0
+
+    def hinge(s):
+        if not bow:
+            return 0.0
+        # Separate acceleration into the hinge and deceleration into contact.
+        # Small continued travel through the bottom avoids a held photograph.
+        b = p.bottom
+        return 0.94 * arc(s, 0.13, b, b + p.hold, b + p.hold + 0.96) + 0.06 * arc(
+            s, 0.19, b + 0.14, b + p.hold + 0.025, b + p.hold + 1.04
+        )
+
+    torso = hinge(t)
+    head = hinge(t + 0.085)
+    arm = hinge(t - 0.068)
+    arm_late = hinge(t - 0.11)
+    # Lead with the eyes and skull, then the ribcage. On rising, re-establish
+    # the eyes after the chest has started to lift. Feet stay planted.
+    if bow:
+        recovery = arc(
+            t,
+            p.bottom + p.hold,
+            p.bottom + p.hold + 0.30,
+            p.bottom + p.hold + 0.48,
+            p.bottom + p.hold + 0.93,
+        )
+        head += 0.20 * recovery
+    bend = (34.0, 34.1, 32.8, 34.2, 31.8, 33.6)[i]
+    nod = accent(t)
+    chest_nod = accent(t - 0.095)
+    tilt = incline(t)
+    body_tilt = incline(t - 0.14)
+    attention = e * arc(t, 0.11 * tempo, 0.21 * tempo, 0.61 * tempo, 0.83 * tempo)
+    glance = e * arc(
+        t, duration * 0.47, duration * 0.47 + 0.10, duration * 0.53 + 0.06, duration * 0.53 + 0.23
+    )
+    eye = side * (0.57 * attention - 0.44 * glance + 0.20 * incline(t + 0.12))
+    head_turn = side * (0.91 * e * listen + 3.45 * tilt) + 1.07 * settle
+    body_pitch = bend * torso + 3.0 * chest_nod + 0.84 * breath
+    head_pitch = bend * torso + 17.3 * head + p.nod * nod + 0.25 * delayed_breath
+    point = e * (0.58 * inflection(t - 0.14) if speaking else 0.49 * body_tilt)
+    warmth = e * (0.15 + 0.10 * listen + (0.11 if speaking else 0.0) * inflection(t))
+    smile = warmth * (1.0 - min(1.0, mouth * 1.7)) * (1.0 - head)
+    body_roll = -1.83 * side * body_tilt + 0.81 * weight
+    elbow = 2.6 * point + 0.60 * delayed_breath
     return dict(
         smile=smile,
-        follow_sleeve=min(1.0, 2 * body_b),
-        gaze_x=e * (eye * (0.45 + gaze * 0.2) * tiltdir - eye2 * 0.38),
-        gaze_y=e * (-0.12 * eye + 0.42 * head_b + 0.12 * eye2),
-        cloth_dx=e * (1.22 * math.sin(1.38 * (t - 0.115) + phi) - 1.22 * math.sin(phi))
-        + 0.28 * tilt * tiltdir,
-        body_pitch=bodypitch,
-        body_yaw=1.3 * sway + 0.9 * point,
-        body_roll=-1.65 * tilt * tiltdir + 0.42 * sway,
-        neck_pitch=neckpitch,
-        neck_yaw=1.6 * sway + gaze,
-        neck_roll=tilt * tiltdir * 2.2 + 0.4 * sway,
-        head_pitch=headpitch + 0.52 * inhale + 0.22 * mouth,
-        head_yaw=1.6 * sway + gaze * 2.9,
-        head_roll=10.2 * tilt * tiltdir + 0.62 * sway,
-        pelvis_x=1.7 * sway + 0.85 * tilt * tiltdir,
-        pelvis_y=2.7 * body_b + 0.3 * inhale,
-        pelvis_z=-10.0 * body_b,
-        arm_pitch=[
-            bodypitch - 31.2 * arm_b + 2 * point,
-            bodypitch - 31 * arm_b - 1 * point,
+        follow_sleeve=min(1.0, 2 * torso),
+        gaze_x=eye,
+        gaze_y=e * (0.50 * head - 0.26 * attention + 0.13 * nod),
+        cloth_dx=e * 1.05 * math.sin(1.32 * (t - 0.14) + phase) + 0.58 * body_tilt * side,
+        body_pitch=body_pitch,
+        body_yaw=1.57 * weight + 1.08 * point,
+        body_roll=body_roll,
+        neck_pitch=body_pitch + 14.3 * head + 3.35 * accent(t - 0.038),
+        neck_yaw=1.32 * weight + 0.46 * head_turn,
+        neck_roll=2.84 * side * tilt + 0.58 * weight,
+        head_pitch=head_pitch,
+        head_yaw=head_turn,
+        head_roll=10.2 * tilt * side + 0.63 * weight,
+        pelvis_x=2.13 * weight + 1.05 * body_tilt * side,
+        pelvis_y=2.7 * torso + 0.45 * breath,
+        pelvis_z=-10.0 * torso,
+        # Each clavicle rotates from the sternum. The arm length below it
+        # remains fixed as shoulders respond to breathing and a weight transfer.
+        clavicle=[
+            -0.85 * breath + 0.63 * weight + 0.80 * point,
+            0.82 * breath + 0.58 * weight - 0.38 * point,
         ],
-        arm_yaw=[1.2 * sway + 1.7 * point, 1.2 * sway - 0.9 * point],
-        arm_roll=[
-            0.65 * sway + 5.5 * arm_b + 0.76 * point,
-            0.65 * sway - 5.3 * arm_b - 0.65 * point,
-        ],
+        arm_pitch=[body_pitch - 31.2 * arm + elbow, body_pitch - 31 * arm - 0.68 * elbow],
+        arm_yaw=[1.24 * weight + 1.75 * point, 1.17 * weight - 0.92 * point],
+        arm_roll=[0.69 * weight + 5.50 * arm + point, 0.57 * weight - 5.30 * arm - 0.69 * point],
         fore_pitch=[
-            bodypitch - 33.2 * arm_b - 1.8 * point,
-            bodypitch - 33 * arm_b + 2.8 * point,
+            body_pitch - 33.2 * arm_late - 1.85 * point,
+            body_pitch - 33 * arm_late + 2.9 * point,
         ],
-        fore_yaw=[1.3 * sway + 1.5 * point, 1.3 * sway - 0.9 * point],
+        fore_yaw=[1.34 * weight + 1.54 * point, 1.21 * weight - 0.93 * point],
         fore_roll=[
-            0.8 * sway + 5.8 * arm_b + 1.65 * point,
-            0.8 * sway - 5.7 * arm_b - 2.0 * point,
+            0.84 * weight + 5.80 * arm_late + 1.68 * point,
+            0.76 * weight - 5.70 * arm_late - 2.05 * point,
         ],
     )

@@ -65,6 +65,7 @@ class ExpressionRig:
         self.image = reg_image
         self.lips = None
         self.eyes = []
+        self.lids = []
         self.irises = []
         self.smile = None
         self.cache = {}
@@ -96,7 +97,7 @@ class ExpressionRig:
                     reg_image, reg_face, donor, points, (61, 291), 0, (0.8, 0.58), 0.23
                 )
             else:
-                for left, right in [(33, 133), (362, 263)]:
+                for left, right, upper, lower in [(33, 133, 159, 145), (362, 263, 386, 374)]:
                     # Anchor the centre between the canthi. The eyelid itself moves.
                     dst = np.vstack([reg_face, (reg_face[left] + reg_face[right]) * 0.5])
                     src = np.vstack([points, (points[left] + points[right]) * 0.5])
@@ -113,22 +114,35 @@ class ExpressionRig:
                         )
                     )
 
+                    # Both corners stay attached; the upper lid covers the iris.
+                    # Keep the crease at the moving leading edge of the lid.
+                    eye = self.eyes[-1]
+                    x, y, x2, y2 = eye.box
+                    yy, xx = np.mgrid[y:y2, x:x2].astype(np.float32)
+                    cx = (reg_face[left, 0] + reg_face[right, 0]) * 0.5
+                    halfwidth = max(1.0, abs(reg_face[right, 0] - reg_face[left, 0]) * 0.5)
+                    unit = np.clip((xx - cx) / halfwidth, -1.0, 1.0)
+                    aperture = np.sqrt(1.0 - unit * unit)
+                    slope = (reg_face[right, 1] - reg_face[left, 1]) / (
+                        reg_face[right, 0] - reg_face[left, 0] or 1
+                    )
+                    mid = (reg_face[left, 1] + reg_face[right, 1]) * 0.5
+                    top = mid + slope * (xx - cx) + (reg_face[upper, 1] - mid) * aperture
+                    travel = max(0.8, reg_face[lower, 1] - reg_face[upper, 1]) * aperture
+                    self.lids.append((xx - x, yy - y, top - y, travel))
+
     def mouth_patch(self, aperture, roundness):
-        step = int(np.clip(np.rint(aperture * 12), 0, 12))
-        rounded = int(np.clip(np.rint(roundness * 4), 0, 4))
-        key = (step, rounded)
-        if key not in self.cache:
-            opening, rounding = step / 12, rounded / 4
-            self.cache[key] = self.lips.register(
-                1.02 - 0.19 * rounding, 0.46 + 0.54 * opening, min(1.0, opening * 2.2)
-            )
-        return self.cache[key]
+        # Evaluate lips at the continuous audio aperture. Snapping to a finite
+        # mouth atlas causes the lips to pop on alternate high-rate frames.
+        return self.lips.register(
+            1.02 - 0.19 * roundness, 0.46 + 0.54 * aperture, min(1.0, aperture * 2.2)
+        )
 
     def render(self, aperture, roundness, blink, gaze_x=0.0, gaze_y=0.0, smile=0.0):
         result = self.image.copy()
         if self.lips is None:
             return result
-        if aperture > 0.034:
+        if aperture > 0.001:
             x, y, x2, y2 = self.lips.box
             result[y:y2, x:x2] = self.mouth_patch(aperture, roundness)
         if self.smile is not None and smile > 0.01:
@@ -159,10 +173,28 @@ class ExpressionRig:
                 key = ("eye", i)
                 if key not in self.cache:
                     self.cache[key] = eye.register(1.0, 1.0, 1.0)
-                # The square capture may overlap its neighbour, blend only changed pixels.
-                eye_delta = self.cache[key].astype(np.float32) - self.image[y:y2, x:x2]
-                roi = result[y:y2, x:x2].astype(np.float32)
-                result[y:y2, x:x2] = np.clip(
-                    np.rint(roi + np.clip(blink, 0, 1) * eye_delta), 0, 255
-                ).astype(np.uint8)
+                xx, yy, top, travel = self.lids[i]
+                closed = self.cache[key]
+                # The closed exposure supplies the occluding lid, with the
+                # photographed lash line riding the leading edge. The visible
+                # iris below that edge stays sharp instead of dissolving away.
+                lid = cv2.remap(
+                    closed,
+                    xx,
+                    yy + (1.0 - blink) * travel,
+                    cv2.INTER_LINEAR,
+                    borderMode=cv2.BORDER_REPLICATE,
+                )
+                edge = top + blink * travel
+                coverage = np.clip(edge - yy + 0.65, 0, 1) * np.clip(blink * 5.0, 0, 1)
+                # Localize the replacement to the eye so surrounding skin and
+                # an adjacent overlapping patch hold their original position.
+                radius = np.hypot(
+                    (xx - (eye.center[0] - x)) / eye.radii[0],
+                    (yy - (eye.center[1] - y)) / eye.radii[1],
+                )
+                feather = np.clip((1.0 - radius) / 0.27, 0, 1)
+                mix = (coverage * feather)[..., None]
+                roi = result[y:y2, x:x2]
+                roi[:] = np.rint(roi * (1 - mix) + lid * mix).astype(np.uint8)
         return result

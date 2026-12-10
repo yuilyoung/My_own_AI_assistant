@@ -41,12 +41,27 @@ def verify(root, actor, action):
 
     with np.load(root / "registration" / actor / "body-front.npz") as registered:
         neutral = registered["image"]
+        background = registered["background"].astype(np.int16)
+    wrist = joints[:, 2, :2]
+    acceleration = np.linalg.norm(np.diff(wrist, n=2, axis=0), axis=1)
+    if acceleration.max() > 1.1:
+        raise ValueError(f"Sudden wrist reversal at camera edge in {film}")
+    if report["fps"] != 60 or any(
+        abs(row["seconds"] * 60 - index) > 0.00001 for index, row in enumerate(frames)
+    ):
+        raise ValueError(f"Expected independent 60 Hz poses in {film}")
+    finger_speed = np.max(np.linalg.norm(np.diff(hands, axis=0), axis=2), axis=1)
+    active_pixel_counts = [[], []]
+    bridge_coverage = []
+    offsets = np.array([(x, y) for x in (-1, 0, 1) for y in (-1, 0, 1)])
+
     cap = cv2.VideoCapture(str(film))
     try:
-        if abs(cap.get(cv2.CAP_PROP_FPS) - 30) > 0.001:
+        if abs(cap.get(cv2.CAP_PROP_FPS) - 60) > 0.001:
             raise ValueError(f"Unexpected native frame rate for {film}")
         count = 0
         errors = []
+        previous = None
         while True:
             ok, image = cap.read()
             if not ok:
@@ -55,6 +70,31 @@ def verify(root, actor, action):
                 raise ValueError(f"Unexpected decoded size in {film}")
             if count in (0, len(frames) - 1):
                 errors.append(float(np.mean(cv2.absdiff(image, neutral))))
+            if count >= len(frames):
+                raise ValueError(f"Unexpected surplus decoded frame in {film}")
+            # Sample the actual sleeve, seam and heel of the palm. A gap
+            # exposes the neutral gray stage across a run of these samples.
+            elbow_ray = joints[count, 1, :2] - wrist[count]
+            palm_ray = hands[count, 9] - wrist[count]
+            ray = np.vstack(
+                [
+                    np.arange(7)[:, None] * elbow_ray / np.linalg.norm(elbow_ray),
+                    np.arange(1, 8)[:, None] * palm_ray / np.linalg.norm(palm_ray),
+                ]
+            )
+            xy = np.rint(wrist[count] + ray).astype(int)[:, None] + offsets
+            y, x = xy[:, :, 1], xy[:, :, 0]
+            contrast = np.max(np.abs(image[y, x] - background[y, x]), axis=(1, 2))
+            bridge_coverage.append(float(np.mean(contrast > 8)))
+
+            if previous is not None and finger_speed[count - 1] > 0.5:
+                pair = hands[count - 1 : count + 1].reshape(-1, 2)
+                left, top = np.floor(pair.min(0)).astype(int) - 3
+                right, bottom = np.ceil(pair.max(0)).astype(int) + 4
+                crop = np.s_[max(top, 0) : bottom, max(left, 0) : right]
+                difference = cv2.absdiff(previous[crop], image[crop])
+                active_pixel_counts[count % 2].append(int((difference.max(axis=2) > 6).sum()))
+            previous = image
             count += 1
     finally:
         cap.release()
@@ -62,12 +102,20 @@ def verify(root, actor, action):
         raise ValueError(
             f"Neutral cut or complete frame sequence failed: {film}, {count}, {errors}"
         )
+    if any(len(counts) < 20 or min(counts) < 24 for counts in active_pixel_counts):
+        raise ValueError(f"Missing visible native in-between hand poses in {film}")
+    if min(bridge_coverage) < 0.70:
+        raise ValueError(f"Decoded cuff-to-palm bridge opens in {film}")
     return {
         "actor": actor,
         "action": action,
         "sha256": report["video_sha256"],
         "decoded_frames": count,
-        "fps": 30,
+        "fps": 60,
+        "maximum_projected_wrist_acceleration_px_per_frame2": round(float(acceleration.max()), 3),
+        "native_moving_intervals_checked_even_odd": [len(v) for v in active_pixel_counts],
+        "fewest_changed_hand_pixels_even_odd": [min(v) for v in active_pixel_counts],
+        "minimum_decoded_cuff_to_palm_foreground_fraction": round(min(bridge_coverage), 3),
         "upper_arm_3d_length_span_px": round(float(variation[0]), 8),
         "forearm_3d_length_span_px": round(float(variation[1]), 8),
         "smallest_measured_hand_joint_horizontal_margin_px": round(margin, 2),

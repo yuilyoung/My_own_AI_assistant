@@ -319,6 +319,16 @@ class PhotoRig:
             bowarms=np.asarray(bowarms, np.float32),
             bowfore=np.asarray(bowfore, np.float32),
             bones=fore_base,
+            # Sleeve caps and outer collar respond together to the clavicle.
+            clavicle=np.asarray(
+                [
+                    ease((x - sh[0]) / (j[11 + side, 0] - sh[0]))
+                    * (1.0 - ease(np.abs(y - sh[1]) / (46 * mass)))
+                    * (1.0 - headmask)
+                    for side in (0, 1)
+                ],
+                np.float32,
+            ),
         )
 
     def pose_points(self, surf, c):
@@ -337,6 +347,11 @@ class PhotoRig:
             sh = np.float32([*shoulder, 0])
             el = np.float32([*elbow, 0])
             pivot = local(sh, self.hip, body, pelvis)
+            if "clavicle" in c:
+                sternum = local(self.neck, self.hip, body, pelvis)
+                lifted = local(pivot, sternum, rot(roll=c["clavicle"][side]), sternum)
+                out += (lifted - pivot) * surf["clavicle"][side, :, None]
+                pivot = lifted
             ar = rot(c["arm_pitch"][side], c["arm_yaw"][side], c["arm_roll"][side])
             fore = rot(c["fore_pitch"][side], c["fore_yaw"][side], c["fore_roll"][side])
             end = local(el, sh, ar, pivot)
@@ -374,6 +389,9 @@ class PhotoRig:
 
     def texture_coordinates(self, c):
         screen, z, inv = self.pose_points(self.base, c)
+        return self.uv_map(screen, z, inv)
+
+    def uv_map(self, screen, z, inv):
         mesh = np.ascontiguousarray(np.column_stack([screen, z, self.uv0, inv]), dtype="float32")
         uv = np.full((H, W, 2), -1000, np.float32)
         depth = np.full((H, W), -1e20, np.float32)
@@ -431,4 +449,33 @@ class PhotoRig:
             cv2.INTER_LINEAR,
             borderMode=cv2.BORDER_CONSTANT,
         )[:, :, None]
-        return np.clip(np.rint(color * amount + self.bg * (1 - amount)), 0, 255).astype("uint8")
+        composite = color * amount + self.bg * (1 - amount)
+        stage = c.get("follow_sleeve", 0.0)
+        if self.cloth_region is not None and self.hem < self.knee and stage > 0:
+            # A hanging hand can pass in front of a flared short skirt. A single
+            # UV per pixel binds its outer hem to the fingers at that overlap.
+            # Project the complete skirt behind the separately masked hand.
+            pts = self.base["world"]
+            offset = np.float32([c["pelvis_x"], c["pelvis_y"], c["pelvis_z"]])
+            waist = local(
+                pts, self.hip, rot(0, c["body_yaw"] * 0.6, c["body_roll"] * 0.24), self.hip + offset
+            )
+            free = pts + np.float32([c["cloth_dx"], offset[1] * 0.45, offset[2] * 0.45])
+            h = self.base["hemprogress"][:, None]
+            cloth = waist * (1 - h) + free * h
+            inv = F / (F - cloth[:, 2])
+            garment_uv = self.uv_map(CAM + (cloth[:, :2] - CAM) * inv[:, None], cloth[:, 2], inv)
+            fabric = cv2.remap(tex, garment_uv, None, cv2.INTER_LINEAR)
+            fabric_alpha = cv2.remap(
+                self.alpha * self.cloth_region, garment_uv, None, cv2.INTER_LINEAR
+            )[:, :, None]
+            other_alpha = cv2.remap(
+                self.alpha * (1.0 - self.cloth_region), uv, None, cv2.INTER_LINEAR
+            )[:, :, None]
+            underneath = fabric * fabric_alpha + self.bg * (1.0 - fabric_alpha)
+            with_hand = color * other_alpha + underneath * (1.0 - other_alpha)
+            # Preserve the original tucked waistband. This transition is inside
+            # a continuous, opaque panel, well above the passing fingertips.
+            mix = stage * ease((np.arange(H) - self.waist - 14) / 36)[:, None, None]
+            composite += (with_hand - composite) * mix
+        return np.clip(np.rint(composite), 0, 255).astype("uint8")

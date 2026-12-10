@@ -1,0 +1,260 @@
+{
+  "nativeFps": 60,
+  "shots": 42,
+  "frames": 11004,
+  "maxAudioEndDifferenceMs": 15.792,
+  "files": {
+    "doyun/bow": {
+      "frames": 168,
+      "sha256": "79686b73e9921545bed3765a57c0fe39621e87b9319f1fd768d73405b207cd73",
+      "audioEndDifferenceMs": null,
+      "source": "rife-v4.6"
+    },
+    "doyun/dialogue": {
+      "frames": 275,
+      "sha256": "905cd3c4d82897e2f74be830e39857b86e32396fc2d82b3c7d4c8f95066874c3",
+      "audioEndDifferenceMs": 13.333,
+      "source": "depth-projection"
+    },
+    "doyun/greeting": {
+      "frames": 219,
+      "sha256": "1deb8aa219ec60f28b08286ba6ee0d13ae84cf69f1c2757f791685e577e4b7fc",
+      "audioEndDifferenceMs": 10.0,
+      "source": "rife-v4.6"
+    },
+    "doyun/idle": {
+      "frames": 288,
+      "sha256": "53e529eaadd5a480e02f3266a707794c02301d721cb75f2783dc069157678a24",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "doyun/intro": {
+      "frames": 345,
+      "sha256": "ca9b6e3742378b731e2612bacd1dcabc2b89beff0ad665e91c5e8d9f686e1abd",
+      "audioEndDifferenceMs": 10.0,
+      "source": "depth-projection"
+    },
+    "doyun/nod": {
+      "frames": 138,
+      "sha256": "de2321c0a7680ed2fbe1fc1be10eb3f2127251779d431a72ad124e97d76f63b5",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "doyun/tilt": {
+      "frames": 159,
+      "sha256": "b0e2d02ae847779360781983e08e69585cef03b2d66667a579a23d1eb605343c",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "hana/bow": {
+      "frames": 168,
+      "sha256": "c3feccfb7107ee8351c5ec38ee2a78d8baf673b2065b2393120db31668a468bf",
+      "audioEndDifferenceMs": null,
+      "source": "rife-v4.6"
+    },
+    "hana/dialogue": {
+      "frames": 330,
+      "sha256": "059f345bed06204df5e1f07eaa563c3ed0c383f07601a8515f7d34f9da32c310",
+      "audioEndDifferenceMs": 0.0,
+      "source": "depth-projection"
+    },
+    "hana/greeting": {
+      "frames": 426,
+      "sha256": "4c45b7782e45d38b914109a6d81965f3263c72d816cfc82ccf686c7147b73cbb",
+      "audioEndDifferenceMs": 0.0,
+      "source": "rife-v4.6"
+    },
+    "hana/idle": {
+      "frames": 288,
+      "sha256": "9cb3a4ba069a363d8adf7929bfaddbacb85c297c39ebb36faba894bb1b1bd208",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "hana/intro": {
+      "frames": 489,
+      "sha256": "d546b73b54c3a4efde5bb0c69b4fe857f2045b42982bc55af2bd9b7f7db98cca",
+      "audioEndDifferenceMs": 10.0,
+      "source": "depth-projection"
+    },
+    "hana/nod": {
+      "frames": 138,
+      "sha256": "63faa78388c67962b0004161cc48f251485ee5997228aa8d2a7ea455edc70d1c",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "hana/tilt": {
+      "frames": 159,
+      "sha256": "4a244ee47f59c4cf50748566e7faecdab245c3308e05e50a60184df47d5e36ca",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "hyeonu/bow": {
+      "frames": 168,
+      "sha256": "607e9e184a4635d003d47e9aa288995685d3d9c9923915364b1f3410f0957701",
+      "audioEndDifferenceMs": null,
+      "source": "rife-v4.6"
+    },
+    "hyeonu/dialogue": {
+      "frames": 336,
+      "sha256": "02affaad402f03c2f5475f86b41f0ac2bf1873c43e14f3d80991bdc916f5a801",
+      "audioEndDifferenceMs": 0.0,
+      "source": "depth-projection"
+    },
+    "hyeonu/greeting": {
+      "frames": 280,
+      "sha256": "a1d64b6b901f36d96ebfd3fb78d81778805556d3f705f302fdc3efe3849e57b4",
+      "audioEndDifferenceMs": 15.792,
+      "source": "rife-v4.6"
+    },
+    "hyeonu/idle": {
+      "frames": 288,
+      "sha256": "b22fab9228b2c43d7faaa9ade044d40aa5193757698c2eeac822598aefd2559a",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "hyeonu/intro": {
+      "frames": 447,
+      "sha256": "df24ce9c7199be46cdfffbe6262d20413717b6ce19be4025a121b69ae4a707ea",
+      "audioEndDifferenceMs": 10.0,
+      "source": "depth-projection"
+    },
+    "hyeonu/nod": {
+      "frames": 138,
+      "sha256": "a498974417cbf450593148176a5028386e5fb6ad72cadb766db01fca04c2e4eb",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "hyeonu/tilt": {
+      "frames": 159,
+      "sha256": "d6f555d5c537d129ff4974d5b8e590e302848c7ec368779c2f780cee3502d5b9",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "isol/bow": {
+      "frames": 168,
+      "sha256": "14f1ea64a4054900e48e163d4367adfb222411c84991ebf73cc7b6d76751dd7d",
+      "audioEndDifferenceMs": null,
+      "source": "rife-v4.6"
+    },
+    "isol/dialogue": {
+      "frames": 242,
+      "sha256": "90aad9a3c9be7e19db38eb36bee20fcd70577fb3931bdb95556ec3941335a89d",
+      "audioEndDifferenceMs": 13.333,
+      "source": "depth-projection"
+    },
+    "isol/greeting": {
+      "frames": 430,
+      "sha256": "ff57a9cc86fac5e8d4e5126ffaf0e6029b5429e78cfca4eea39c179d5885fea2",
+      "audioEndDifferenceMs": 6.667,
+      "source": "rife-v4.6"
+    },
+    "isol/idle": {
+      "frames": 288,
+      "sha256": "406d0817803b42b3a136e31de55cd1bf26ffc9ded21629fd3749a03f4daa496e",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "isol/intro": {
+      "frames": 386,
+      "sha256": "00baca8219acdfa8a5235c2f21dd0808f99b8cb9eef3656f524e67b730258b21",
+      "audioEndDifferenceMs": 3.333,
+      "source": "depth-projection"
+    },
+    "isol/nod": {
+      "frames": 138,
+      "sha256": "a7320fe715f11c57b5e0420260b772c3b8f85fb1d54441fc837d85ab72b6856a",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "isol/tilt": {
+      "frames": 159,
+      "sha256": "c4a85c873a875cf62b859b435447d804cdb045ced0d5e6014824f5393563cfad",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "jihu/bow": {
+      "frames": 168,
+      "sha256": "f48289afb589bf3445ad4e6505dc6584227af19a1ea5189f46c216470d4acceb",
+      "audioEndDifferenceMs": null,
+      "source": "rife-v4.6"
+    },
+    "jihu/dialogue": {
+      "frames": 276,
+      "sha256": "e203f63d47d706bc6b47b8e080dac61d7111b614cbdaa98e23fdc457e305d623",
+      "audioEndDifferenceMs": 10.0,
+      "source": "depth-projection"
+    },
+    "jihu/greeting": {
+      "frames": 252,
+      "sha256": "984263da8a5e49fb25aebe0caaa33699527d3c05bfbf3d64af59c9eeeaeb47b4",
+      "audioEndDifferenceMs": 0.0,
+      "source": "rife-v4.6"
+    },
+    "jihu/idle": {
+      "frames": 288,
+      "sha256": "45584195c759098b8f8acea8f7c931d3b246d4ba636481888f87defd7ada24c2",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "jihu/intro": {
+      "frames": 424,
+      "sha256": "b3221e548acf288dff3fc8e242e4f8fd89ff06a3fbaeb8abfb4633f46ef07220",
+      "audioEndDifferenceMs": 6.667,
+      "source": "depth-projection"
+    },
+    "jihu/nod": {
+      "frames": 138,
+      "sha256": "4fb2e717090d75ec9729d2e2b4a277b665db8cc5baf0a1ae24ed85aee929c757",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "jihu/tilt": {
+      "frames": 159,
+      "sha256": "2fe0948f2f85de277687ff6a9d25b5a9b4aeac13625f88f899e62ed64d9eaa18",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "seorin/bow": {
+      "frames": 168,
+      "sha256": "f7cd391305f7b2de03b95335ed049633154b1d916c34a021712fa891fa8adeb8",
+      "audioEndDifferenceMs": null,
+      "source": "rife-v4.6"
+    },
+    "seorin/dialogue": {
+      "frames": 380,
+      "sha256": "62ff7b280dcafae65722af3d2609312d7851456120587c0d1725c219c46f96c9",
+      "audioEndDifferenceMs": 3.333,
+      "source": "depth-projection"
+    },
+    "seorin/greeting": {
+      "frames": 477,
+      "sha256": "8a34ec7258afb05f85063fe541218935126b57cab267ddae9772bcf6752f0e9e",
+      "audioEndDifferenceMs": 10.0,
+      "source": "rife-v4.6"
+    },
+    "seorin/idle": {
+      "frames": 288,
+      "sha256": "152f9fb79e3d02aa5015df0ae1f509c21dd3d37ddcaadea13bbaaaac3ac80dd6",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "seorin/intro": {
+      "frames": 472,
+      "sha256": "28205e8ffce4eb5f2469daec9b328245f795d06e291fb1a1786fc2c5e09da7ad",
+      "audioEndDifferenceMs": 6.667,
+      "source": "depth-projection"
+    },
+    "seorin/nod": {
+      "frames": 138,
+      "sha256": "d6933cc673da3cef7cd33a1f8bfba3d09c75fa209c35b062c470b6507e196953",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    },
+    "seorin/tilt": {
+      "frames": 159,
+      "sha256": "6c884799a0045f66368d1c97bd72fa7861b94fab619721cefbb8af610e041f0b",
+      "audioEndDifferenceMs": null,
+      "source": "depth-projection"
+    }
+  }
+}

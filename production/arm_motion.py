@@ -1,4 +1,4 @@
-"""Render a full photographic arm on a fixed-length skeleton at each 30 Hz shutter.
+"""Render a full photographic arm on a fixed-length skeleton at each 60 Hz shutter.
 
 The arm and hand use spatial opacity mattes. A frame never crossfades two
 exposures or resamples a neighbouring video frame.
@@ -11,10 +11,12 @@ import math
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import NamedTuple
 
 import cv2
 import numpy as np
-from scipy.ndimage import distance_transform_edt
+from scipy.interpolate import PchipInterpolator
+from scipy.ndimage import distance_transform_edt, gaussian_filter1d, maximum_filter1d
 from scipy.spatial import Delaunay
 
 cv2.setNumThreads(1)
@@ -23,6 +25,28 @@ YY, XX = np.mgrid[:H, :W].astype("float32")
 GRID = np.stack([XX, YY], axis=-1)
 ACTORS = ["hana", "isol", "seorin", "doyun", "jihu", "hyeonu"]
 DEG = np.pi / 180
+FPS = 60
+
+
+class GestureTiming(NamedTuple):
+    reach: float
+    linger: float
+    lower: float
+    swing: float
+    wrist_degrees: float
+    lean_degrees: float
+
+
+# Measured seconds for preparing, greeting/indicating and landing. The swing
+# period is independent of the reach: changing the hand never speeds up the eyes.
+DIRECTION = {
+    "hana": GestureTiming(1.16, 0.92, 1.25, 0.55, 13.5, 1.10),
+    "isol": GestureTiming(1.27, 0.85, 1.28, 0.62, 11.8, 1.25),
+    "seorin": GestureTiming(1.40, 0.73, 1.33, 0.68, 8.0, 0.95),
+    "doyun": GestureTiming(1.19, 0.79, 1.21, 0.57, 12.2, 1.42),
+    "jihu": GestureTiming(1.33, 0.93, 1.35, 0.65, 10.4, 1.29),
+    "hyeonu": GestureTiming(1.38, 0.78, 1.38, 0.72, 7.7, 1.06),
+}
 
 
 def unit(v):
@@ -208,10 +232,13 @@ class Hand:
 
 
 def distance_field(matte):
-    binary = np.uint8(matte > 0.45)
-    return cv2.distanceTransform(binary, cv2.DIST_L2, 5) - cv2.distanceTransform(
-        1 - binary, cv2.DIST_L2, 5
-    )
+    binary = np.uint8(matte >= 0.50)
+    inside = cv2.distanceTransform(binary, cv2.DIST_L2, 5)
+    outside = cv2.distanceTransform(1 - binary, cv2.DIST_L2, 5)
+    signed = np.where(binary, inside - 0.5, 0.5 - outside)
+    edge = (matte > 0.0) & (matte < 1.0) & (np.abs(signed) <= 0.5)
+    signed[edge] = matte[edge] - 0.5
+    return signed
 
 
 def hand_surface(joints, elbow, radius, grid):
@@ -272,7 +299,6 @@ class Take:
         self.root = root
         self.actor = actor
         self.gesture = gesture
-        self.order = ACTORS.index(actor)
         reg = root / "registration" / actor
         src = root / "arm-sources" / actor
         self.base = read_npz(reg / "body-front.npz")
@@ -300,14 +326,6 @@ class Take:
             cv2.imread(str(src / "body-front-hand-matte.png"), 0),
             self.neutral_hand,
         )
-        self.scale = float(
-            np.clip(
-                np.linalg.norm(self.neutral_hand[9] - self.neutral_hand[0])
-                / np.linalg.norm(self.target_hand[9] - self.target_hand[0]),
-                0.84,
-                1.16,
-            )
-        )
         # The actual intermediate camera views reveal the palm and curled
         # fingers which neither the resting nor final exposure can describe.
         # Keep all available same-identity exposures in camera roll order.
@@ -334,8 +352,11 @@ class Take:
             cv2.imread(str(src / "arm-matte.png"), 0),
             cv2.imread(str(src / "body-front-hand-matte.png"), 0),
         )
-        ranged = (101 if gesture == "wave" else 95) + 2 * (self.order % 3)
-        self.frames = ranged
+        timing = DIRECTION[actor]
+        self.peak = timing.reach - (0.12 if gesture == "point" else 0)
+        self.release = self.peak + timing.linger - (0.06 if gesture == "point" else 0)
+        self.frames = round((self.release + timing.lower) * FPS) + 1
+        self.neutral_detail = None
         self.face = self.base["face"]
         self.pelvis = self.joints[[23, 24]].mean(0)
         self.collar = self.joints[[11, 12]].mean(0)
@@ -371,6 +392,64 @@ class Take:
             )
             * 1.5
         )
+
+        # Fit angles and lengths in individual phalanges' local planes.
+        # Re-easing every source interval made the fingers stop at each photo.
+        finger_parent = np.arange(20).reshape(5, 4)
+        finger_parent[:, 0] = 0
+        angles = []
+        lengths = []
+        for _, hand, _ in self.plates:
+            scale = np.clip(
+                np.linalg.norm(self.neutral_hand[9] - self.neutral_hand[0])
+                / np.linalg.norm(hand.joints[9] - hand.joints[0]),
+                0.84,
+                1.16,
+            )
+            bones = (hand.joints[1:] - hand.joints[finger_parent.ravel()]) @ rot(-hand.src_axis).T
+            angles.append(np.arctan2(bones[:, 1], bones[:, 0]))
+            lengths.append(scale * np.linalg.norm(bones, axis=1))
+        self.rays = PchipInterpolator(
+            [key for key, _, _ in self.plates],
+            np.stack([np.unwrap(angles, axis=0), lengths], axis=2),
+        )
+        # The index finishes pointing after the other fingers close.
+        delay = (
+            [0.02, 0.08, 0.04, 0.09, 0.13] if gesture == "wave" else [0.09, 0.29, 0.06, 0.04, 0.03]
+        )
+        self.finger_delay = np.repeat(delay, 4) + np.tile([0, 0.015, 0.03, 0.045], 5)
+        self.poses = self.plan_take()
+
+    def plan_take(self):
+        # Plan the whole arc before filming. A reactive per-frame edge clamp
+        # inverted the wrist's horizontal velocity the instant a finger met
+        # the camera margin. The shoulder can instead start tucking in early.
+        poses = []
+        needed = []
+        for frame in range(self.frames):
+            t = frame / FPS
+            pose = self.kinematics(t)
+            s, e, w, _, _, theta, opening, *_ = pose
+            fingers = self.finger_pose(w, theta, opening, t)
+            poses.append((pose, fingers))
+            needed.append(max(0.0, 16.6 - fingers[:, 0].min()))
+        # Each term contributing to the smoothed correction contains the
+        # current required inset. The physical safety margin is preserved.
+        lead = round(0.17 * FPS)
+        envelope = maximum_filter1d(needed, 2 * lead + 1, mode="nearest")
+        blocking = gaussian_filter1d(envelope, lead / 2.5, radius=lead, mode="nearest")
+        for (pose, fingers), inset in zip(poses, blocking):
+            if inset <= 0:
+                continue
+            s, e, w = pose[:3]
+            shoulder_to_elbow = e - s
+            dx = min(shoulder_to_elbow[0] + inset, self.upper * 0.15)
+            elbow = s + [dx, np.sqrt(max(1.0, shoulder_to_elbow @ shoulder_to_elbow - dx * dx))]
+            shift = elbow - e
+            e[:] = elbow
+            w += shift
+            fingers += shift
+        return poses
 
     def mattes(self, raw, neutralhand):
         s, e, w = self.s, self.e, self.w
@@ -494,39 +573,63 @@ class Take:
         )
 
     def kinematics(self, t):
-        end = (self.frames - 1) / 30
+        end = (self.frames - 1) / FPS
         wave = self.gesture == "wave"
-        peak = 1.27 if wave else 1.12
-        hold = 1.97 if wave else 1.77
-        shoulder = phase(t, 0.09, peak - 0.15, hold + 0.12, end - 0.22)
-        elbow = phase(t, 0.14, peak - 0.05, hold + 0.06, end - 0.19)
-        fore = phase(t, 0.20, peak + 0.06, hold - 0.01, end - 0.14)
-        fingers = phase(t, 0.49, peak + 0.17, hold - 0.02, end - 0.24)
-        gaze = phase(t, 0.035, 0.58, hold + 0.1, end - 0.37)
-        step = phase(t, 0.02, 1.0, end - 0.88, end - 0.05)
-        # The actor shifts slightly into the opposite leg before the hand peaks.
-        body = DEG * (1.24 + 0.16 * (self.order % 3)) * shoulder
-        head = DEG * (-3.8 if wave else -6.3) * gaze
-        breath = np.sin(2 * np.pi * t / end) * 1.05 * step
+        timing = DIRECTION[self.actor]
+        peak, release = self.peak, self.release
+        gaze = phase(t, 0.0, 0.33, release + 0.16, end - 0.21)
+        head_turn = phase(t, 0.07, 0.68, release + 0.21, end - 0.09)
+        shoulder = phase(t, 0.09, peak - 0.22, release + 0.13, end - 0.05)
+        elbow = phase(t, 0.13, peak - 0.07, release + 0.12, end - 0.12)
+        fore = phase(t, 0.20, peak + 0.06, release + 0.02, end - 0.10)
+        wrist_turn = phase(t, 0.24, peak + 0.12, release - 0.02, end - 0.08)
+        fingers = phase(t, 0.34 if wave else 0.43, peak + 0.20, release - 0.01, end - 0.18)
+        support = phase(t, 0.02, peak - 0.27, release + 0.03, end - 0.03)
+        gather = phase(t, 0.04, 0.32, 0.33, 0.74)
+        land = phase(t, release + 0.05, release + 0.46, release + 0.47, end - 0.06)
+        # Loading the opposite leg, then transferring the rib cage over it,
+        # allows the hand to return on a lower arc than the outbound path.
+        body = DEG * timing.lean_degrees * (support - 0.24 * gather - 0.32 * land)
+        head = DEG * (-2.9 if wave else -4.7) * head_turn
+        breath = 1.15 * math.sin(2 * np.pi * t / end) * support
 
         def trans(pt):
             return self.pelvis + rot(body) @ (pt - self.pelvis) + np.array([0, -breath])
 
         s = trans(self.s) + [-1.0 * shoulder, -3.4 * shoulder]
         js = self.target["joints"]
-        ta = angle(js[14] - js[12])
-        ta = np.clip(ta, DEG * 101, DEG * (132 if wave else 139))
+        ta = np.clip(angle(js[14] - js[12]), DEG * 101, DEG * (132 if wave else 139))
         fa = angle(self.target_hand[0] - js[14])
         while fa < self.fore_angle:
             fa += 2 * np.pi
         fa = np.clip(fa, DEG * (246 if wave else 174), DEG * (284 if wave else 212))
+        resolve = phase(t, peak - 0.10, peak + 0.19, peak + 0.20, release + 0.18)
         ua = self.upper_angle + wrap(ta - self.upper_angle) * elbow + body
+        ua += DEG * (-1.1 * gather + 1.2 * resolve - 4.2 * land)
         foreangle = self.fore_angle + (fa - self.fore_angle) * fore + body
-        sway = 0.0
+        foreangle += DEG * (2.3 * resolve - 1.7 * land)
+        palm_sweep = 0.0
         if wave:
-            weight = phase(t, peak - 0.04, peak + 0.18, hold + 0.13, hold + 0.51)
-            sway = np.sin((t - peak + 0.03) * 2 * np.pi * 1.65) * weight
-            foreangle += DEG * 2.5 * sway
+            # The larger first presentation is followed by a softer rebound.
+            # A delayed palm rolls farther than the supporting forearm.
+            def flourish(delay):
+                beat = (t - peak + 0.08 - delay) / timing.swing
+                envelope = phase(beat, 0, 0.26, 1.12, 1.85)
+                return (
+                    math.sin(2 * np.pi * (beat - 0.09))
+                    * envelope
+                    * (1 - 0.40 * ease((beat - 0.40) / 1.0))
+                )
+
+            foreangle += DEG * 2.9 * flourish(0)
+            palm_sweep = DEG * timing.wrist_degrees * flourish(0.058)
+        else:
+            # Present the index, settle from its first extension and withdraw
+            # from the target before the elbow begins its return.
+            aim = phase(t, peak - 0.13, peak + 0.21, peak + 0.22, release + 0.20)
+            settle = phase(t, peak + 0.13, peak + 0.39, release + 0.03, release + 0.43)
+            foreangle += DEG * (1.6 * aim - 1.2 * settle)
+            palm_sweep = DEG * (1.3 * aim - 0.9 * settle)
         # True 3D lengths remain fixed; depth excursion supplies modest,
         # bounded photographic foreshortening on the camera plane.
         uf = 1 - 0.038 * elbow
@@ -542,8 +645,8 @@ class Take:
             targetangle -= 2 * np.pi
         theta = (
             self.rest_hand_angle
-            + (targetangle - self.rest_hand_angle) * fore
-            + DEG * (12.5 if wave else 0) * sway
+            + (targetangle - self.rest_hand_angle) * wrist_turn
+            + palm_sweep
             + body
         )
         # The distal hand settles roughly two shutters after the elbow.
@@ -571,7 +674,9 @@ class Take:
             self.neck[0]
             + ca * dx
             - sa * dy
-            + gaze * self.head_parallax * (0.8 if self.gesture == "wave" else 1.12)
+            + (head / (DEG * (-2.9 if self.gesture == "wave" else -4.7)))
+            * self.head_parallax
+            * (0.8 if self.gesture == "wave" else 1.12)
         )
         y = self.neck[1] + sa * dx + ca * dy
         active_should = np.exp(-(((XX - self.s[0]) / 30) ** 2 + ((YY - self.s[1]) / 33) ** 2))
@@ -601,65 +706,26 @@ class Take:
         return self.plates[-2][1], self.plates[-1][1], 1.0
 
     def finger_pose(self, wrist, theta, opening, t):
-        # Within a measured palm-roll interval, ray rotations need only bridge
-        # neighboring real photographed poses. Preserve reaching finger order.
-        side, front, amount = self.adjacent_hands(opening)
-
-        def local(hand):
-            scale = np.clip(
-                np.linalg.norm(self.neutral_hand[9] - self.neutral_hand[0])
-                / np.linalg.norm(hand.joints[9] - hand.joints[0]),
-                0.84,
-                1.16,
-            )
-            return (hand.joints - hand.joints[0]) @ rot(-hand.src_axis).T * scale
-
-        neutral = local(side)
-        goal = local(front)
-        travel = amount
-        joints = np.zeros_like(neutral, dtype="float64")
-        for n, start in enumerate((1, 5, 9, 13, 17)):
-            delay = (
-                [0.018, 0.048, 0.025, 0.044, 0.058]
-                if self.gesture == "wave"
-                else [0.055, 0.19, 0.035, 0.026, 0.018]
-            )[n]
-            amount = smooth((travel - delay) / (1 - delay))
-            for seg in range(4):
-                i = start + seg
-                parent = 0 if seg == 0 else i - 1
-                v0 = neutral[i] - neutral[parent]
-                v1 = goal[i] - goal[parent]
-                a0, a1 = angle(v0), angle(v1)
-                # Tiny independent knuckle arrivals and a delayed extension at
-                # the index DIP keep fingers from opening as a flat billboard.
-                u = smooth((amount - 0.013 * seg) / (1 - 0.013 * seg))
-                ang = a0 + wrap(a1 - a0) * u
-                length = (1 - u) * np.linalg.norm(v0) + u * np.linalg.norm(v1)
-                if self.gesture == "wave" and seg and 0.1 < u < 1:
-                    ang += DEG * (0.7 + seg * 0.33) * np.sin(5 * t - n * 0.41) * np.sin(np.pi * u)
-                joints[i] = joints[parent] + length * direction(ang)
+        # Continuous angular velocities through each measured camera pose.
+        # Tendons delay distal joints slightly; all still meet at either rest.
+        times = opening - self.finger_delay * opening * (1 - opening)
+        rays = self.rays(times)[np.arange(20), np.arange(20)]
+        angles = rays[:, 0]
+        if self.gesture == "wave":
+            beat = (t - self.peak) / DIRECTION[self.actor].swing
+            settle = phase(beat, -0.04, 0.30, 1.18, 1.85)
+            digit = np.repeat(np.arange(5), 4)
+            distal = np.tile(np.arange(4), 5)
+            angles += DEG * settle * distal * 0.58 * np.sin(2 * np.pi * beat - 0.27 * digit)
+        vectors = rays[:, 1:] * np.column_stack([np.cos(angles), np.sin(angles)])
+        joints = np.zeros((21, 2))
+        joints[1:] = np.cumsum(vectors.reshape(5, 4, 2), axis=1).reshape(20, 2)
         return joints @ rot(theta).T + wrist
 
     def render(self, frame):
-        t = frame / 30
-        s, e, w, uz, fz, handangle, opening, body, head, breath, gaze, shoulder = self.kinematics(t)
-        digits = self.finger_pose(w, handangle, opening, t)
-        # Tuck the proximal arm toward the chest to keep the entire moving hand
-        # within the fixed camera gate. The forearm and fingers are transported
-        # with that elbow; neither bone is shortened to force the hand on screen.
-        clearance = 14.0
-        short = max(0.0, clearance - (digits[:, 0].min() - 2.6))
-        if short:
-            direction0 = e - s
-            delta = 1.1 * short
-            dx = min(direction0[0] + delta, self.upper * 0.15)
-            elen = np.linalg.norm(direction0)
-            newe = s + np.array([dx, np.sqrt(max(1.0, elen**2 - dx**2))])
-            move = newe - e
-            e = newe
-            w += move
-            digits += move
+        t = frame / FPS
+        pose, digits = self.poses[frame]
+        s, e, w, uz, fz, handangle, opening, body, head, breath, gaze, shoulder = pose
         out = self.body_frame(body, head, breath, gaze, shoulder)
         # Skin the sleeve cap to the shoulder before the upper arm starts to
         # rotate. Its photographed top edge stays against the blazer neckline.
@@ -728,10 +794,26 @@ class Take:
         out = blend(out, fore_color, fore_alpha)
         alpha = np.clip(silhouette + 0.5, 0, 1).astype("float32")
         out[crop] = blend(out[crop], tex, alpha)
-        if t <= 0.075 or (self.frames - 1 - frame) / 30 <= 0.075:
-            out = self.image.copy()
+        # Restore subpixel detail lost by resampling the neutral matte. Apply
+        # the zero-pose residual only while hand and sleeve still coincide
+        # with that source, so a stationary hand cannot ghost over the moving one.
+        if self.neutral_detail is None:
+            if frame != 0:
+                self.render(0)
+            else:
+                self.neutral_detail = self.image.astype("int16") - out
+        excursion = max(np.linalg.norm(w - self.w), np.linalg.norm(e - self.e))
+        if excursion < 1.5:
+            neutral_weight = 1.0 - smooth(excursion / 1.5)
+            out = np.uint8(np.rint(out + self.neutral_detail * neutral_weight).clip(0, 255))
         return out, {
             "frame": frame,
+            "seconds": round(t, 7),
+            "gaze": round(gaze, 7),
+            "skull_roll_rad": round(head, 7),
+            "thorax_roll_rad": round(body, 7),
+            "hand_roll_rad": round(handangle, 7),
+            "finger_extension": round(opening, 7),
             "shoulder": [float(s[0]), float(s[1]), 0.0],
             "elbow": [float(e[0]), float(e[1]), float(uz)],
             "wrist": [float(w[0]), float(w[1]), float(uz + fz)],
@@ -761,7 +843,7 @@ def encode(root, actor, gesture):
         "-s",
         f"{W}x{H}",
         "-r",
-        "30",
+        str(FPS),
         "-i",
         "-",
         "-an",
@@ -801,10 +883,10 @@ def encode(root, actor, gesture):
         "actor": actor,
         "action": gesture,
         "frames": take.frames,
-        "fps": 30,
+        "fps": FPS,
         "width": W,
         "height": H,
-        "engine": "30 Hz articulated photographic surfaces, one exposure sampled per visible surface",
+        "engine": "60 Hz articulated photographic surfaces, one exposure sampled per visible surface",
         "source_photos": {
             name + ".png": hashlib.sha256(
                 (root / "refs" / actor / (name + ".png")).read_bytes()

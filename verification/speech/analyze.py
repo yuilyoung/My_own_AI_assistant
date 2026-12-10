@@ -7,6 +7,7 @@ import math
 import os
 import sys
 import tempfile
+from fractions import Fraction
 from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "cast-qa-matplotlib"))
@@ -86,7 +87,8 @@ def analyse(path, dest):
     video = next(x for x in metadata["streams"] if x["codec_type"] == "video")
     fps = eval_rate(video["avg_frame_rate"])
     audio = pcm(path)
-    verify = check_speech(path, canonical_ref(actor, action))
+    stream = next(x for x in metadata["streams"] if x["codec_type"] == "audio")
+    verify = check_speech(path, canonical_ref(actor, action), Fraction(stream["duration"]))
     with mp.solutions.face_mesh.FaceMesh(
         max_num_faces=1,
         static_image_mode=False,

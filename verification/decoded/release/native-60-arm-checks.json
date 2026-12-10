@@ -1,0 +1,290 @@
+[
+  {
+    "actor": "hana",
+    "action": "wave",
+    "sha256": "1e989c6377295fb67e0f1a05f7a17e685452bb8900b0260aecdb69c71c9d6c4b",
+    "decoded_frames": 201,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.76,
+    "native_moving_intervals_checked_even_odd": [
+      79,
+      79
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      187,
+      204
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      2.244,
+      2.288
+    ]
+  },
+  {
+    "actor": "hana",
+    "action": "point",
+    "sha256": "40d634f475582f6f9b9a2fbade98da0f095d8a6c9a0d44290c719bb712b97abf",
+    "decoded_frames": 190,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.387,
+    "native_moving_intervals_checked_even_odd": [
+      63,
+      62
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      143,
+      139
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      2.244,
+      2.285
+    ]
+  },
+  {
+    "actor": "isol",
+    "action": "wave",
+    "sha256": "e05a5825bf378195583ccd1b830bcba0907e83f5cb1db4b1a28894c371a5ea4a",
+    "decoded_frames": 205,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.442,
+    "native_moving_intervals_checked_even_odd": [
+      82,
+      84
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      292,
+      331
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.815,
+      1.842
+    ]
+  },
+  {
+    "actor": "isol",
+    "action": "point",
+    "sha256": "c036ce036cf7a4cf87fc97801afea6cb81f4f3014c32ddd6b7d3bc5210869947",
+    "decoded_frames": 194,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.229,
+    "native_moving_intervals_checked_even_odd": [
+      58,
+      58
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      260,
+      278
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.814,
+      1.837
+    ]
+  },
+  {
+    "actor": "seorin",
+    "action": "wave",
+    "sha256": "edc506af4f0a9749386abc7605511a17fe03864e909fb81c373a5296677f9161",
+    "decoded_frames": 209,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.479,
+    "native_moving_intervals_checked_even_odd": [
+      83,
+      85
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      519,
+      326
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.885,
+      1.92
+    ]
+  },
+  {
+    "actor": "seorin",
+    "action": "point",
+    "sha256": "164c884029b7997bf2d74a048df7e0e7b4711a58ceff8ca132435c9b0b99faa6",
+    "decoded_frames": 198,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.213,
+    "native_moving_intervals_checked_even_odd": [
+      63,
+      64
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      423,
+      298
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 21.19,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.887,
+      1.924
+    ]
+  },
+  {
+    "actor": "doyun",
+    "action": "wave",
+    "sha256": "a4082411ef7d0e8f16847ae02303c1c95022ea24517f6f375acf7cf372c77d8b",
+    "decoded_frames": 192,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.777,
+    "native_moving_intervals_checked_even_odd": [
+      81,
+      78
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      295,
+      552
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.699,
+      1.725
+    ]
+  },
+  {
+    "actor": "doyun",
+    "action": "point",
+    "sha256": "1ee2dfc1a160bce4f6afc3d3217a5651f1db2f11132f759dbb80469309c7d7d9",
+    "decoded_frames": 182,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.329,
+    "native_moving_intervals_checked_even_odd": [
+      56,
+      57
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      246,
+      252
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.703,
+      1.729
+    ]
+  },
+  {
+    "actor": "jihu",
+    "action": "wave",
+    "sha256": "13cbd30efc834de389ab2f89a1c9f9708c29387efdaf0a00f9682935eca8afbb",
+    "decoded_frames": 218,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.553,
+    "native_moving_intervals_checked_even_odd": [
+      89,
+      90
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      287,
+      325
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.99,
+      2.052
+    ]
+  },
+  {
+    "actor": "jihu",
+    "action": "point",
+    "sha256": "6f195ce66c83a056766a1b33958e208be256b0aaf8b423aff0722e8dfea62a37",
+    "decoded_frames": 207,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.247,
+    "native_moving_intervals_checked_even_odd": [
+      64,
+      63
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      349,
+      293
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 22.04,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.989,
+      2.055
+    ]
+  },
+  {
+    "actor": "hyeonu",
+    "action": "wave",
+    "sha256": "a50175bb7ea31c60f6f4e3aa9856a56a837a496aef2ebe590bf4e196c7f1d103",
+    "decoded_frames": 213,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.53,
+    "native_moving_intervals_checked_even_odd": [
+      87,
+      86
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      306,
+      191
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 16.6,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.712,
+      1.751
+    ]
+  },
+  {
+    "actor": "hyeonu",
+    "action": "point",
+    "sha256": "72d0937ef3f87420f311a82bba86443572aee417de21316a6c001faa134f1061",
+    "decoded_frames": 203,
+    "fps": 60,
+    "maximum_projected_wrist_acceleration_px_per_frame2": 0.233,
+    "native_moving_intervals_checked_even_odd": [
+      66,
+      65
+    ],
+    "fewest_changed_hand_pixels_even_odd": [
+      349,
+      300
+    ],
+    "minimum_decoded_cuff_to_palm_foreground_fraction": 1.0,
+    "upper_arm_3d_length_span_px": 0.0,
+    "forearm_3d_length_span_px": 0.0,
+    "smallest_measured_hand_joint_horizontal_margin_px": 25.91,
+    "neutral_join_mean_absolute_rgb_error": [
+      1.714,
+      1.751
+    ]
+  }
+]

@@ -16,11 +16,11 @@ import numpy as np
 from bow_bust import BowBust
 from bow_rife import BowRife
 from native_rig import H, PhotoRig, W
-from performance import ACTORS, arc, controls
+from performance import ACTORS, CAST, blink_at, controls
 from photo_head import RegisteredHead
 from scipy.interpolate import LinearNDInterpolator
 
-FPS = 30
+FPS = 60
 SILENT = {"idle": 4.8, "bow": 2.8, "nod": 2.3, "tilt": 2.65}
 SPEECH = ("greeting", "intro", "dialogue")
 
@@ -61,6 +61,45 @@ class Line:
         # The body and voice share the decoded audio clock. Coarticulation changes
         # by onset/coda, not one generic open-mouth image at every syllable peak.
         self.max_energy = max(0.023, float(np.percentile(np.abs(self.samples), 86)) * 0.86)
+
+    def accents(self, actor, action):
+        # Pick the stressed vowel of a voiced group. Discard syllable taps too
+        # close to another stronger accent; the head cannot follow phonemes.
+        style = CAST[actor]
+        choices = []
+        first = style.bottom + style.hold + 1.05 if action == "greeting" else 0.35
+        for start, end in zip(self.cues["start"], self.cues["end"], strict=True):
+            center = (0.45 * start + 0.55 * end) / 1000
+            if not first <= center <= self.duration - 0.42:
+                continue
+            i, j = int(start * 16), int(end * 16)
+            span = self.samples[i:j]
+            if len(span):
+                rms = math.sqrt(float(np.mean(span * span)))
+                strength = rms * math.sqrt(min(280, end - start) / 100)
+                choices.append((strength, center))
+        picked = []
+        for strength, center in sorted(choices, reverse=True):
+            if all(abs(center - prev) >= 1.10 * style.tempo for prev, _ in picked):
+                picked.append((center, min(1.0, strength / self.max_energy)))
+        return sorted(picked)
+
+    def blink_centers(self, actor):
+        style = CAST[actor]
+        # Favor a release after a phrase rather than closing on its accent.
+        gaps = [
+            (end + min(150, (start - end) * 0.44)) / 1000
+            for end, start in zip(self.cues["end"][:-1], self.cues["start"][1:], strict=True)
+            if start - end > 105
+        ]
+        marks = []
+        target = style.blink
+        while target < self.duration - 0.25:
+            near = [at for at in gaps if abs(at - target) < 0.58]
+            at = min(near, key=lambda g: abs(g - target)) if near else target
+            marks.append(at)
+            target = at + style.breath * 0.92
+        return marks
 
     def at(self, t):
         c = self.cues
@@ -135,7 +174,9 @@ class Take:
         r.calibrated_head = True
         r.base = r.geometry(r.xy)
         r.facial = r.geometry(r.face)
-        r.register_hanging_fingertips(controls(actor, "bow", 1.10, 2.76667))
+        r.register_hanging_fingertips(
+            controls(actor, "bow", CAST[actor].bottom + 0.08, SILENT["bow"] - 1 / FPS)
+        )
         self.self_expression = self.head.expressions[0]
         self.bust = BowBust(work, actor, r, self.head)
 
@@ -147,22 +188,25 @@ class Take:
             round(self.duration * FPS) if self.line is None else math.ceil(self.duration * FPS)
         )
         self.duration_frames = (self.frames - 1) / FPS
+        delivery = CAST[self.actor]
+        self.accents = self.line.accents(self.actor, act) if self.line else ()
+        if self.line:
+            self.blinks = self.line.blink_centers(self.actor)
+        elif act == "bow":
+            self.blinks = [delivery.bottom - 0.36]
+        elif act == "nod":
+            self.blinks = [0.49 * delivery.tempo]
+        elif act == "tilt":
+            self.blinks = [1.75 * delivery.tempo]
+        else:
+            self.blinks = [delivery.blink]
 
     def frame(self, n):
         t = n / FPS
         aperture, roundness = self.line.at(t) if self.line else (0.0, 0.1)
-        c = controls(self.actor, self.action, t, self.duration_frames, aperture)
+        c = controls(self.actor, self.action, t, self.duration_frames, aperture, self.accents)
         c["jaw_open"] = aperture
-        blink = max(
-            arc(t, ctr - 0.077, ctr, ctr + 0.012, ctr + 0.125)
-            for ctr in [
-                1.23 if self.action == "idle" else 0.87,
-                3.36 + ACTORS.index(self.actor) * 0.054,
-                6.22 + ACTORS.index(self.actor) * 0.083,
-                9.18,
-            ]
-        )
-        blink = 0.0 if n in (0, self.frames - 1) else blink
+        blink = blink_at(t, self.blinks, CAST[self.actor].tempo)
         if self.action not in ("greeting", "bow"):
             xy, _, _ = self.rig.pose_points(self.rig.facial, c)
             # The single photographed surface transports skin, ears, hair, neck,
