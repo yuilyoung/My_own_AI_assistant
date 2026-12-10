@@ -24,6 +24,8 @@ from relaxed_hand_clearance import apply_relaxed_clearance  # noqa: E402
 
 # Original everyday bow amplitude in degrees, before a small follow-through of the spine.
 HINGE = {"hana": 24.5, "isol": 26.0, "seorin": 25.5, "doyun": 24.0, "jihu": 26.5, "hyeonu": 25.5}
+FPS = 60
+BOW_SAMPLES = 133  # 2.2 seconds, including both endpoints
 X = Vector((1, 0, 0))  # glTF +Y up, +Z forward
 
 
@@ -52,6 +54,68 @@ class Document:
             offset=self.offset + v.get("byteOffset", 0) + a.get("byteOffset", 0),
         )
 
+    def sample_actions_at_60hz(self):
+        """Upgrade editable 30 Hz libraries while retaining the fitted joint path and duration."""
+        replacements = {}
+        for clip in self.header["animations"]:
+            for sampler in clip["samplers"]:
+                times = self.array(sampler["input"]).ravel()
+                if np.allclose(times, np.arange(len(times)) / FPS, atol=1e-6):
+                    continue
+                if not np.allclose(times, np.arange(len(times)) / 30, atol=1e-6):
+                    raise ValueError(f"Unsupported action timing in {clip['name']}")
+                replacements[sampler["input"]] = np.arange(2 * len(times) - 1) / FPS
+                index = sampler["output"]
+                if index in replacements:
+                    continue
+                values = self.array(index).astype(np.float64)
+                is_rotation = values.shape[1] == 4
+                if is_rotation:
+                    # Equivalent antipodal quaternions must not send an in-between
+                    # through a half turn. Unwrap the whole sequence before fitting.
+                    flips = np.sum(values[:-1] * values[1:], axis=1) < 0
+                    values[1:] *= np.cumprod(np.where(flips, -1, 1))[:, None]
+                delta = np.diff(values, axis=0)
+                slopes = np.zeros_like(values)
+                a, b = delta[:-1], delta[1:]
+                np.divide(2 * a * b, a + b, out=slopes[1:-1], where=a * b > 0)
+                mid = (values[:-1] + values[1:]) / 2 + (slopes[:-1] - slopes[1:]) / 8
+                if is_rotation:
+                    mid /= np.linalg.norm(mid, axis=1, keepdims=True)
+                expanded = np.empty((2 * len(times) - 1, values.shape[1]), dtype="<f4")
+                expanded[::2], expanded[1::2] = values, mid
+                replacements[index] = expanded
+
+        if not replacements:
+            return
+        views = self.header["bufferViews"]
+        payload = memoryview(self.bytes)[self.offset :]
+        changed = {}
+        for index, values in replacements.items():
+            accessor = self.header["accessors"][index]
+            view_id = accessor["bufferView"]
+            if accessor.get("byteOffset", 0) or view_id in changed:
+                raise ValueError("Expected one dense action track per buffer view")
+            changed[view_id] = np.asarray(values, dtype="<f4").tobytes()
+            accessor["count"] = len(values)
+        # Preserve unrelated data, including overlapping geometry views. Keep
+        # original accessors and put all upgraded channels in a compact tail.
+        first = min(views[v].get("byteOffset", 0) for v in changed)
+        if any(
+            v.get("byteOffset", 0) + v["byteLength"] > first
+            for i, v in enumerate(views)
+            if i not in changed
+        ):
+            first = len(payload)
+        binary = bytearray(payload[:first])
+        for view_id, block in sorted(changed.items()):
+            binary.extend(b"\0" * (-len(binary) % 4))
+            views[view_id].update(byteOffset=len(binary), byteLength=len(block))
+            binary.extend(block)
+        self.header["buffers"][0]["byteLength"] = len(binary)
+        self.bytes = binary
+        self.offset = 0
+
     def bow(self):
         (clip,) = (c for c in self.header["animations"] if c["name"] == "bow")
         outputs = {}
@@ -65,8 +129,10 @@ class Document:
                 "translation",
             ):
                 raise ValueError("Expected a linear, skeleton-only bow")
-            if not np.allclose(self.array(s["input"]).ravel(), np.arange(67) / 30, atol=1e-6):
-                raise ValueError("Expected the original 2.2 s, 67-sample bow")
+            if not np.allclose(
+                self.array(s["input"]).ravel(), np.arange(BOW_SAMPLES) / FPS, atol=1e-6
+            ):
+                raise ValueError("Expected the 2.2 s, 133-sample bow")
             if s["output"] in data:
                 raise ValueError("Shared bow output")
             data.add(s["output"])
@@ -220,6 +286,7 @@ def author(source, output, actor, library=None):
     if old.get("version") == BOW_REVISION and old.get("body") == signature:
         output.write_bytes(dest.bytes)
         return
+    dest.sample_actions_at_60hz()
     tracks = dest.bow()
     # Start a refit from the original resting forearm, even if this library
     # was previously adjusted against the trousers of a different body.
@@ -237,8 +304,8 @@ def author(source, output, actor, library=None):
     for (n, kind), values in tracks.items():
         if kind == "rotation":
             previous[n] = Quaternion((values[0, 3], *values[0, :3]))
-    for frame in range(1, 66):
-        model.sample(frame / 30, HINGE[actor])
+    for frame in range(1, BOW_SAMPLES - 1):
+        model.sample(frame / FPS, HINGE[actor])
         for (n, kind), values in tracks.items():
             mat = model.local[model.ids[n]]
             if kind == "translation":

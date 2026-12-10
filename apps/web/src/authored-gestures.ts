@@ -1,7 +1,7 @@
 import type { MotionCue } from "./avatar-motion";
 
-/** Frame zero is the rest pose. Frame numbers in the authored tracks are at 30 fps. */
-export const gestureFrameRate = 30;
+/** Frame zero is the rest pose. Frame numbers in the authored tracks are at 60 fps. */
+export const gestureFrameRate = 60;
 
 const rest = {
   pitch: 0,
@@ -32,13 +32,29 @@ function author(lastFrame: number, tracks: Partial<Record<Channel, Keys>>) {
   for (const channel of channels) {
     const keys = tracks[channel];
     if (!keys) continue;
+    // A crossing key carries velocity. Holds and reversals come to rest.
+    const slopes = keys.slice(1).map(([frame, value], i) => {
+      const [previous, start] = keys[i];
+      return (value - start) / (frame - previous);
+    });
+    const tangent = (index: number) => {
+      const left = slopes[index - 1] ?? 0;
+      const right = slopes[index] ?? 0;
+      return left * right > 0 ? (2 * left * right) / (left + right) : 0;
+    };
     for (let i = 1; i < keys.length; i++) {
       const [fromFrame, from] = keys[i - 1];
       const [toFrame, to] = keys[i];
+      const span = toFrame - fromFrame;
+      const startVelocity = tangent(i - 1) * span;
+      const endVelocity = tangent(i) * span;
       for (let frame = fromFrame; frame <= toFrame; frame++) {
-        const t = (frame - fromFrame) / (toFrame - fromFrame);
-        const eased = t * t * (3 - 2 * t);
-        samples[frame][channel] = from + (to - from) * eased;
+        const t = (frame - fromFrame) / span;
+        const remaining = 1 - t;
+        samples[frame][channel] =
+          from +
+          (to - from) * t * t * (3 - 2 * t) +
+          t * remaining * (remaining * startVelocity - t * endVelocity);
       }
     }
   }
@@ -49,221 +65,221 @@ function author(lastFrame: number, tracks: Partial<Record<Channel, Keys>>) {
 // onto each character's own head, torso and arm geometry by the shared solver.
 export const authoredGestures = {
   idle: [rest],
-  nod: author(26, {
+  nod: author(52, {
     pitch: [
       [0, 0],
-      [3, -0.26],
-      [4, -0.26],
-      [7, 0],
-      [11, 1],
-      [12, 1],
-      [19, 0],
-      [21, -0.16],
-      [26, 0],
+      [6, -0.26],
+      [8, -0.26],
+      [14, 0],
+      [22, 1],
+      [24, 1],
+      [38, 0],
+      [42, -0.16],
+      [52, 0],
     ],
   }),
-  bow: author(63, {
+  bow: author(126, {
     // Frontal painted rigs use the projected hip and skull separately. The eyes
     // lower first, the pelvis loads, the chest rests low, then the spine unfolds.
     hipHinge: [
       [0, 0],
-      [3, 0],
-      [8, 0.12],
-      [15, 0.56],
-      [21, 0.9],
-      [25, 1],
-      [32, 1],
-      [42, 0.79],
-      [52, 0.34],
-      [59, 0.055],
-      [63, 0],
+      [6, 0],
+      [16, 0.12],
+      [30, 0.56],
+      [42, 0.9],
+      [50, 1],
+      [64, 1],
+      [84, 0.79],
+      [104, 0.34],
+      [118, 0.055],
+      [126, 0],
     ],
     bowHead: [
       [0, 0],
-      [2, 0.03],
-      [7, 0.22],
-      [13, 0.57],
-      [20, 0.94],
-      [24, 1],
+      [4, 0.03],
+      [14, 0.22],
+      [26, 0.57],
+      [40, 0.94],
+      [48, 1],
       // Keep looking down for a few frames while the shoulders begin to rise.
-      [35, 1],
-      [44, 0.84],
-      [55, 0.39],
-      [62, 0.035],
-      [63, 0],
+      [70, 1],
+      [88, 0.84],
+      [110, 0.39],
+      [124, 0.035],
+      [126, 0],
     ],
     bowWeight: [
       [0, 0],
-      [5, 0.41],
-      [13, 0.77],
-      [23, 1],
-      [35, 1],
-      [44, 0.85],
-      [55, 0.31],
-      [63, 0],
+      [10, 0.41],
+      [26, 0.77],
+      [46, 1],
+      [70, 1],
+      [88, 0.85],
+      [110, 0.31],
+      [126, 0],
     ],
     bowGaze: [
       [0, 0],
-      [4, 0.83],
-      [8, 1],
-      [34, 1],
-      [45, 0.74],
-      [54, 0.14],
-      [59, 0],
-      [63, 0],
+      [8, 0.83],
+      [16, 1],
+      [68, 1],
+      [90, 0.74],
+      [108, 0.14],
+      [118, 0],
+      [126, 0],
     ],
     pitch: [
       [0, 0],
-      [3, -0.1],
-      [5, -0.1],
-      [7, 0],
-      [24, 1.22],
-      [35, 1.22],
-      [53, 0.08],
-      [59, -0.04],
-      [63, 0],
+      [6, -0.1],
+      [10, -0.1],
+      [14, 0],
+      [48, 1.22],
+      [70, 1.22],
+      [106, 0.08],
+      [118, -0.04],
+      [126, 0],
     ],
     torsoFold: [
       [0, 0],
-      [9, 0],
-      [28, 1],
-      [38, 1],
-      [58, 0.03],
-      [63, 0],
+      [18, 0],
+      [56, 1],
+      [76, 1],
+      [116, 0.03],
+      [126, 0],
     ],
   }),
-  tilt: author(47, {
+  tilt: author(94, {
     lean: [
       [0, 0],
-      [5, -0.1],
-      [6, -0.1],
-      [10, 0],
-      [18, 1],
-      [29, 1],
-      [47, 0],
+      [10, -0.1],
+      [12, -0.1],
+      [20, 0],
+      [36, 1],
+      [58, 1],
+      [94, 0],
     ],
   }),
-  greeting: author(59, {
+  greeting: author(118, {
     pitch: [
       [0, 0],
-      [1, 0],
-      [8, -0.12],
-      [10, -0.12],
-      [16, 0],
-      [25, 0.65],
-      [31, 0.65],
-      [49, 0],
+      [2, 0],
+      [16, -0.12],
+      [20, -0.12],
+      [32, 0],
+      [50, 0.65],
+      [62, 0.65],
+      [98, 0],
     ],
     lift: [
       [0, 0],
-      [1, 0],
-      [14, 1],
-      [42, 1],
-      [59, 0],
+      [2, 0],
+      [28, 1],
+      [84, 1],
+      [118, 0],
     ],
     shoulder: [
       [0, 0],
-      [11, 1],
-      [16, 1],
-      [32, 0],
+      [22, 1],
+      [32, 1],
+      [64, 0],
     ],
     elbow: [
       [0, 0],
-      [2, 0],
-      [16, 1],
-      [42, 1],
-      [58, 0],
+      [4, 0],
+      [32, 1],
+      [84, 1],
+      [116, 0],
     ],
     closeElbow: [
       [0, 0],
-      [20, 1],
-      [41, 1],
-      [58, 0],
+      [40, 1],
+      [82, 1],
+      [116, 0],
     ],
     elbowTurn: [
       [0, 0],
-      [11, -2.4],
-      [12, -2.4],
-      [22, 2],
-      [23, 2],
-      [33, -1.4],
-      [34, -1.4],
-      [42, 0.6],
-      [51, 0],
+      [22, -2.4],
+      [24, -2.4],
+      [44, 2],
+      [46, 2],
+      [66, -1.4],
+      [68, -1.4],
+      [84, 0.6],
+      [102, 0],
     ],
     wrist: [
       [0, 0],
-      [5, 0],
-      [13, -12],
-      [14, -12],
-      [25, 10],
-      [26, 10],
-      [35, -7],
-      [36, -7],
-      [45, 3],
-      [46, 3],
-      [54, 0],
+      [10, 0],
+      [26, -12],
+      [28, -12],
+      [50, 10],
+      [52, 10],
+      [70, -7],
+      [72, -7],
+      [90, 3],
+      [92, 3],
+      [108, 0],
     ],
     palmOpen: [
       [0, 0],
-      [11, 0],
-      [17, 1],
-      [37, 1],
-      [48, 0],
+      [22, 0],
+      [34, 1],
+      [74, 1],
+      [96, 0],
     ],
     closePalmOpen: [
       [0, 0],
-      [12, 0],
-      [21, 1],
-      [37, 1],
-      [48, 0],
+      [24, 0],
+      [42, 1],
+      [74, 1],
+      [96, 0],
     ],
   }),
-  point: author(55, {
+  point: author(110, {
     // The eyes move on the cue. The hand arrives with the index still flexed.
     lift: [
       [0, 0],
-      [3, 0],
-      [14, 1],
-      [40, 1],
-      [55, 0],
+      [6, 0],
+      [28, 1],
+      [80, 1],
+      [110, 0],
     ],
     shoulder: [
       [0, 0],
-      [10, 1],
-      [15, 1],
-      [30, 0],
+      [20, 1],
+      [30, 1],
+      [60, 0],
     ],
     elbow: [
       [0, 0],
-      [3, 0],
-      [15, 1],
-      [40, 1],
-      [54, 0],
+      [6, 0],
+      [30, 1],
+      [80, 1],
+      [108, 0],
     ],
     elbowTurn: [
       [0, 0],
-      [10, 0],
-      [20, -2.8],
-      [32, -2.8],
-      [47, 0],
+      [20, 0],
+      [40, -2.8],
+      [64, -2.8],
+      [94, 0],
     ],
     wrist: [
       [0, 0],
-      [6, 3],
-      [7, 3],
-      [17, -8],
-      [30, -8],
-      [52, 0],
+      [12, 3],
+      [14, 3],
+      [34, -8],
+      [60, -8],
+      [104, 0],
     ],
     indexCurl: [
       [0, 0],
-      [6, 0.65],
-      [13, 0.65],
-      [19, 0],
+      [12, 0.65],
+      [26, 0.65],
       [38, 0],
-      [45, 0.42],
-      [55, 0],
+      [76, 0],
+      [90, 0.42],
+      [110, 0],
     ],
   }),
 } satisfies Record<MotionCue, GestureFrame[]>;
