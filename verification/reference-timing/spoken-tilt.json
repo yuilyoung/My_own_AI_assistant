@@ -1,0 +1,134 @@
+[
+  {
+    "viewport": "desktop",
+    "session": 1,
+    "turn": 1,
+    "half_excursion_ms": {
+      "gaze": 33,
+      "neck": 317,
+      "torso": 567,
+      "rear": 333
+    }
+  },
+  {
+    "viewport": "desktop",
+    "session": 1,
+    "turn": 2,
+    "half_excursion_ms": {
+      "gaze": 73,
+      "neck": 390,
+      "torso": 623,
+      "rear": 373
+    }
+  },
+  {
+    "viewport": "desktop",
+    "session": 1,
+    "turn": 3,
+    "half_excursion_ms": {
+      "gaze": 89,
+      "neck": 456,
+      "torso": 706,
+      "rear": 423
+    }
+  },
+  {
+    "viewport": "mobile",
+    "session": 2,
+    "turn": 1,
+    "half_excursion_ms": {
+      "gaze": 33,
+      "neck": 317,
+      "torso": 550,
+      "rear": 333
+    }
+  },
+  {
+    "viewport": "mobile",
+    "session": 2,
+    "turn": 2,
+    "half_excursion_ms": {
+      "gaze": 16,
+      "neck": 416,
+      "torso": 633,
+      "rear": 416
+    }
+  },
+  {
+    "viewport": "mobile",
+    "session": 2,
+    "turn": 3,
+    "half_excursion_ms": {
+      "gaze": 17,
+      "neck": 216,
+      "torso": 616,
+      "rear": 383
+    }
+  },
+  {
+    "viewport": "desktop",
+    "session": 3,
+    "turn": 1,
+    "half_excursion_ms": {
+      "gaze": 33,
+      "neck": 333,
+      "torso": 567,
+      "rear": 333
+    }
+  },
+  {
+    "viewport": "desktop",
+    "session": 3,
+    "turn": 2,
+    "half_excursion_ms": {
+      "gaze": 70,
+      "neck": 403,
+      "torso": 636,
+      "rear": 370
+    }
+  },
+  {
+    "viewport": "desktop",
+    "session": 3,
+    "turn": 3,
+    "half_excursion_ms": {
+      "gaze": 0,
+      "neck": 383,
+      "torso": 617,
+      "rear": 367
+    }
+  },
+  {
+    "viewport": "mobile",
+    "session": 4,
+    "turn": 1,
+    "half_excursion_ms": {
+      "gaze": 33,
+      "neck": 317,
+      "torso": 550,
+      "rear": 333
+    }
+  },
+  {
+    "viewport": "mobile",
+    "session": 4,
+    "turn": 2,
+    "half_excursion_ms": {
+      "gaze": 19,
+      "neck": 219,
+      "torso": 619,
+      "rear": 402
+    }
+  },
+  {
+    "viewport": "mobile",
+    "session": 4,
+    "turn": 3,
+    "half_excursion_ms": {
+      "gaze": 25,
+      "neck": 375,
+      "torso": 608,
+      "rear": 375
+    }
+  }
+]

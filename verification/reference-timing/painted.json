@@ -87,23 +87,23 @@
       },
       "21": {
         "head-angle": -2.7288,
-        "torso-angle": 0.5593
+        "torso-angle": 0.2246
       },
       "39": {
         "head-angle": -3.16,
-        "torso-angle": 1.1228
+        "torso-angle": 1.025
       },
       "54": {
         "head-angle": 1.5534,
-        "torso-angle": 1.2553
+        "torso-angle": 0.9841
       },
       "78": {
         "head-angle": 1.56,
-        "torso-angle": 0.8857
+        "torso-angle": -0.408
       },
       "94": {
         "head-angle": 1.5243,
-        "torso-angle": 0.5957
+        "torso-angle": -0.5574
       }
     },
     "isol": {
@@ -113,23 +113,23 @@
       },
       "21": {
         "head-angle": 3.5147,
-        "torso-angle": 0.3087
+        "torso-angle": 0.097
       },
       "39": {
         "head-angle": 5.4812,
-        "torso-angle": 0.4345
+        "torso-angle": -0.7477
       },
       "54": {
         "head-angle": 4.5869,
-        "torso-angle": 0.3889
+        "torso-angle": -1.5234
       },
       "78": {
         "head-angle": 1.1857,
-        "torso-angle": 0.3285
+        "torso-angle": -1.5007
       },
       "94": {
         "head-angle": 1.3967,
-        "torso-angle": 0.3585
+        "torso-angle": -1.0795
       }
     },
     "seorin": {
@@ -139,23 +139,23 @@
       },
       "21": {
         "head-angle": -0.7137,
-        "torso-angle": 0.4207
+        "torso-angle": 0.1341
       },
       "39": {
         "head-angle": -2.0165,
-        "torso-angle": 0.9045
+        "torso-angle": 0.4831
       },
       "54": {
         "head-angle": 0.052,
-        "torso-angle": 1.1466
+        "torso-angle": 0.7575
       },
       "78": {
         "head-angle": 1.6843,
-        "torso-angle": 1.0815
+        "torso-angle": 0.0066
       },
       "94": {
         "head-angle": 1.5261,
-        "torso-angle": 0.8742
+        "torso-angle": -0.4558
       }
     }
   }
