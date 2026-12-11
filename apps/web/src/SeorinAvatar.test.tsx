@@ -72,15 +72,22 @@ it.each(["hana", "isol", "seorin"] as const)(
     expect(svg.hasAttribute("data-standing-bow")).toBe(true);
     expect(stageValue(svg, "--bow-hinge")).toBeGreaterThan(26);
     expect(stageValue(svg, "--hip-drop")).toBeLessThan(2);
-    const apparentSkullHeight =
-      stageValue(svg, "--torso-scale-y") * stageValue(svg, "--head-scale-y");
-    expect(apparentSkullHeight).toBeGreaterThan(0.9);
-    expect(stageValue(svg, "--skull-depth")).toBeGreaterThan(0.5);
+    const chest = stageValue(svg, "--torso-scale-y");
+    expect(chest * stageValue(svg, "--counter-height")).toBeCloseTo(1, 3);
+    expect(
+      stageValue(svg, "--chest-shear") +
+        stageValue(svg, "--counter-shear") * chest,
+    ).toBeCloseTo(0, 3);
+    expect(Math.abs(stageValue(svg, "--rib-x"))).toBeGreaterThan(3);
+    expect(stageValue(svg, "--lumbar-scale")).toBeGreaterThan(chest);
+    expect(svg.querySelectorAll("feDisplacementMap")).toHaveLength(2);
+    expect(
+      Number(
+        svg.querySelector('[data-face-key="pitch"]')?.getAttribute("scale"),
+      ),
+    ).toBeGreaterThan(40);
     expect(stageValue(svg, "--blink")).toBeGreaterThan(0.5);
     expect(stageValue(svg, "--gaze-y")).toBeGreaterThan(0.85);
-    expect([stageValue(svg, "--head-x"), stageValue(svg, "--head-y")]).toEqual([
-      0, 0,
-    ]);
     expect(svg.querySelector(".narration__raised-outfit")).toBeNull();
     clock.step(2300);
     expect(svg.hasAttribute("data-standing-bow")).toBe(false);
@@ -195,6 +202,7 @@ it.each(["hana", "isol"] as const)(
         stageValue(stage, "--upper-arm-angle"),
         stageValue(stage, "--forearm-scale-y"),
         stageValue(stage, "--palm-scale-x"),
+        stageValue(stage, "--elbow-open"),
       ]);
     }
     const visible = frames.filter(([opacity]) => opacity > 0.6);
@@ -205,14 +213,23 @@ it.each(["hana", "isol"] as const)(
     expect(
       Math.max(...visible.map((frame) => Math.abs(frame[2]))),
     ).toBeLessThan(29);
-    expect(Math.min(...visible.map((frame) => frame[3]))).toBeLessThan(0.8);
+    // Perspective is deepest while the arm passes across the camera;
+    // a raised, upright forearm recovers its full painted length.
+    const fullReach = frames
+      .slice(46, 126)
+      .filter((f) => f[0] > 0.6 && f[5] >= 0.997);
+    expect(fullReach.length).toBeGreaterThan(12);
+    expect(Math.min(...fullReach.map((f) => f[3]))).toBeGreaterThanOrEqual(
+      0.98,
+    );
+    expect(Math.min(...visible.map((f) => f[3]))).toBeLessThan(0.87);
     expect(Math.min(...visible.map((frame) => frame[4]))).toBeLessThan(0.96);
     for (let i = 1; i < frames.length; i++) {
       if (Math.min(frames[i - 1][0], frames[i][0]) > 0.6) {
         expect(Math.abs(frames[i][1] - frames[i - 1][1])).toBeLessThan(11);
       }
     }
-    expect(frames.at(-1)).toEqual([0, 0, 0, 1, 1]);
+    expect(frames.at(-1)).toEqual([0, 0, 0, 1, 1, 0]);
   },
 );
 

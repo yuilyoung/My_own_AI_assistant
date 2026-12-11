@@ -14,59 +14,61 @@
 
 /* Torso, neck and trailing hair have independent joints in the 360-unit stage. */
 .narration__torso {
-  transform-origin: 176px 349px;
+  transform-origin: var(--hip-pivot);
   transform: translate(var(--torso-x, 0px), var(--torso-y, 0px))
-    rotate(var(--torso-angle, 0deg)) scaleY(var(--torso-scale-y, 1));
+    rotate(var(--torso-angle, 0deg));
 }
 
-/* Keep the pelvis and lower costume planted while the upper painting hinges.
-   Both halves meet at the identical hip line; the sleeve has its own shoulder. */
-.narration__lower-costume {
+/* The lumbar and rib cage meet at the rib line. A small shoulder roll
+   follows load onto the supporting hip; the lower costume stays planted. */
+.narration__lower-costume,
+.narration__lumbar {
   display: none;
 }
 [data-standing-bow] .narration__pelvis {
-  transform: translate(var(--hip-shift), var(--hip-drop));
+  transform-origin: var(--hip-pivot);
+  transform: translate(var(--hip-shift), var(--hip-drop))
+    rotate(var(--body-bank));
 }
 [data-standing-bow] .narration__lower-costume {
+  transform-origin: var(--hip-pivot);
+  transform: rotate(calc(-1 * var(--body-bank)));
+}
+[data-standing-bow] :is(.narration__lower-costume, .narration__lumbar) {
   display: inline;
 }
 [data-standing-bow] .narration__upper-costume {
   clip-path: var(--upper-body-clip);
 }
-[data-standing-bow] .narration__torso {
+[data-standing-bow] .narration__lumbar {
   transform-origin: var(--hip-pivot);
-  transform: scaleY(var(--torso-scale-y));
+  transform: matrix(1, 0, var(--lumbar-shear), var(--lumbar-scale), 0, 0);
+}
+[data-standing-bow] .narration__torso {
+  transform-origin: var(--rib-pivot);
+  transform: translate(var(--rib-x), var(--rib-y))
+    matrix(1, 0, var(--chest-shear), var(--torso-scale-y), 0, 0);
+}
+.narration__neck {
+  transform-origin: var(--neck-pivot);
+  transform: rotate(var(--neck-angle, 0deg));
+}
+[data-standing-bow] .narration__neck {
+  transform: matrix(1, 0, var(--counter-shear), var(--counter-height), 0, 0)
+    rotate(var(--neck-angle));
 }
 [data-standing-bow] .narration__relaxed-arm {
   transform-origin: var(--shoulder-pivot);
-  transform: rotate(var(--hang-angle)) scaleY(var(--hang-stretch));
+  transform: matrix(1, 0, var(--counter-shear), var(--counter-height), 0, 0)
+    rotate(var(--hang-angle));
 }
-
-.narration__skull-band {
-  display: none;
-}
-[data-standing-bow] .narration__skull-band {
-  display: inline;
-}
-[data-standing-bow] :is(.narration__skull-band, .narration__skull-crown) {
-  transform: translateY(calc(var(--skull-depth) * var(--band-depth)))
-    scaleY(calc(1 + var(--skull-depth) * var(--band-slope)));
-}
-[data-standing-bow] .narration__skull-window {
-  clip-path: var(--band-clip);
-}
-
-.narration__neck {
-  transform-origin: var(--neck-pivot, 166px 212px);
-  transform: rotate(var(--neck-angle, 0deg));
-}
-
 .seorin .avatar-panel__head,
 .narration__hair-anchor {
-  transform-origin: var(--neck-pivot, 166px 212px);
-  transform: translate(var(--head-x, 0px), var(--head-y, 0px))
-    rotate(var(--head-angle, 0deg)) skewY(var(--head-yaw-skew, 0deg))
-    scale(var(--head-scale-x, 1), var(--head-scale-y, 1));
+  transform-origin: var(--skull-pivot);
+  transform: rotate(var(--head-angle, 0deg));
+}
+[data-face-turn] .narration__face-turn {
+  filter: var(--face-turn);
 }
 
 .narration__rear-hair {
