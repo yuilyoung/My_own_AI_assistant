@@ -282,7 +282,9 @@ async def test_shutdown_does_not_interrupt_stt_provider_cleanup(tmp_path, cancel
 
 
 @pytest.mark.asyncio
-async def test_stt_timing_is_monotonic_session_scoped_and_discarded_on_cancel(tmp_path, monkeypatch):
+async def test_stt_timing_is_monotonic_session_scoped_and_discarded_on_cancel(
+    tmp_path, monkeypatch
+):
     from gateway.transcription import Transcriptions
 
     entered = asyncio.Event()
