@@ -288,9 +288,7 @@ async def test_stt_timing_is_monotonic_session_scoped_and_discarded_on_cancel(tm
     entered = asyncio.Event()
     release = asyncio.Event()
     clock = [100.0]
-    monkeypatch.setattr(
-        "gateway.transcription.time", SimpleNamespace(monotonic=lambda: clock[0])
-    )
+    monkeypatch.setattr("gateway.transcription.time", SimpleNamespace(monotonic=lambda: clock[0]))
 
     class ControlledSTT:
         async def transcribe(self, data):
