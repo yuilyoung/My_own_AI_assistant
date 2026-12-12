@@ -76,6 +76,7 @@ async def test_cancel_discards_late_transcription_and_limits_queue(tmp_path):
     await asyncio.sleep(0.01)
     result = manager.snapshot(sessions[0], jobs[0]["id"])
     assert result["status"] == "cancelled" and result["text"] is None
+    assert result["timing_ms"] is None
     await manager.close()
     store.close()
 
@@ -94,6 +95,7 @@ async def test_failure_and_new_job_invalidate_old_result(tmp_path):
     first = manager.start(sid, wav_bytes())
     failed = await finish(manager, sid, first["id"])
     assert failed["error"] == "STT_UNAVAILABLE_OR_INVALID_OUTPUT"
+    assert failed["timing_ms"] is None
     assert "SECRET" not in str(failed)
     manager.provider = ImmediateSTT()
     second = manager.start(sid, wav_bytes())
@@ -198,6 +200,8 @@ def test_api_recognition_contract_and_same_session_only(tmp_path):
             if result["status"] == "completed":
                 break
         assert result["text"] == "오늘 일정 알려 줘."
+        assert set(result["timing_ms"]) == {"queue", "inference"}
+        assert all(value >= 0 for value in result["timing_ms"].values())
         assert client.get(f"/api/sessions/{a}/history").json() == []
         assert (
             client.post(f"/api/sessions/{a}/turns", json={"text": "새 메시지"}).status_code == 202
@@ -273,5 +277,55 @@ async def test_shutdown_does_not_interrupt_stt_provider_cleanup(tmp_path, cancel
     finally:
         release.set()
         await asyncio.gather(*closes, return_exceptions=True)
+        await manager.close()
+        store.close()
+
+
+@pytest.mark.asyncio
+async def test_stt_timing_is_monotonic_session_scoped_and_discarded_on_cancel(tmp_path, monkeypatch):
+    from gateway.transcription import Transcriptions
+
+    entered = asyncio.Event()
+    release = asyncio.Event()
+    clock = [100.0]
+    monkeypatch.setattr(
+        "gateway.transcription.time", SimpleNamespace(monotonic=lambda: clock[0])
+    )
+
+    class ControlledSTT:
+        async def transcribe(self, data):
+            entered.set()
+            await release.wait()
+            return "안녕하세요."
+
+    store = Store(tmp_path / "db.sqlite3")
+    manager = Transcriptions(store, ControlledSTT())
+    sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+    other = store.create_session(SessionCreate(mode="companion"))["id"]
+    try:
+        job = manager.start(sid, wav_bytes())
+        tid = job["id"]
+        # The dataclass captures the real clock factory at import time.
+        manager.jobs[tid].created = clock[0]
+        assert job["timing_ms"] is None
+        clock[0] = 100.125
+        await asyncio.wait_for(entered.wait(), 2)
+        running = manager.snapshot(sid, tid)
+        assert running["status"] == "transcribing"
+        assert running["timing_ms"] is None
+        clock[0] = 100.375
+        release.set()
+        done = await finish(manager, sid, tid)
+        assert done["status"] == "completed"
+        assert done["timing_ms"] == {"queue": 125, "inference": 250}
+        with pytest.raises(KeyError):
+            manager.snapshot(other, tid)
+        done["timing_ms"]["queue"] = 999
+        assert manager.snapshot(sid, tid)["timing_ms"]["queue"] == 125
+        manager.cancel(sid, tid)
+        assert manager.snapshot(sid, tid)["timing_ms"] is None
+        assert store.history(sid) == []
+    finally:
+        release.set()
         await manager.close()
         store.close()
