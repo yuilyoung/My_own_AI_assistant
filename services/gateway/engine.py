@@ -24,6 +24,7 @@ class Turn:
     error: str | None = None
     created: float = field(default_factory=time.monotonic)
     task: asyncio.Task | None = None
+    timing_ms: dict[str, int | None] | None = None
 
     def view(self) -> dict:
         return {
@@ -34,6 +35,7 @@ class Turn:
             "segments": list(self.segments),
             "warning": self.warning,
             "error": self.error,
+            "timing_ms": dict(self.timing_ms) if self.timing_ms is not None else None,
         }
 
 
@@ -159,15 +161,27 @@ class Engine:
             async with self.inference:
                 if not self._active(t):
                     return
+                inference_started = time.monotonic()
+                timing: dict[str, int | None] = {
+                    "queue": round((inference_started - t.created) * 1000),
+                    "first_segment": None,
+                    "first_audio_ready": None,
+                    "first_audio_synthesis": None,
+                }
                 segments: list[Segment] = []
                 async with aclosing(self._buffered_reply_segments(prompt)) as stream:
                     async for segment in stream:
                         if not self._active(t):
                             return
+                        if timing["first_segment"] is None:
+                            timing["first_segment"] = round(
+                                (time.monotonic() - inference_started) * 1000
+                            )
                         t.status = "synthesizing"
                         segments.append(segment)
                         audio_id = None
                         try:
+                            synthesis_started = time.monotonic()
                             # Older single-voice workers accept only the segment text.
                             speak = getattr(self.tts, "synthesize_voice", None)
                             audio = (
@@ -188,7 +202,15 @@ class Engine:
                                     > 32_000_000
                                 ):
                                     self.audio.pop(next(iter(self.audio)))
-                                self.audio[audio_id] = (t.session_id, t.id, time.monotonic(), wav)
+                                ready = time.monotonic()
+                                self.audio[audio_id] = (t.session_id, t.id, ready, wav)
+                                if timing["first_audio_ready"] is None:
+                                    timing["first_audio_ready"] = round(
+                                        (ready - inference_started) * 1000
+                                    )
+                                    timing["first_audio_synthesis"] = round(
+                                        (ready - synthesis_started) * 1000
+                                    )
                         except asyncio.CancelledError:
                             raise
                         except Exception:
@@ -199,6 +221,7 @@ class Engine:
                 if self._active(t):
                     reply = Reply(segments=segments)
                     self.store.save_exchange(t.session_id, t.id, t.text, reply.model_dump())
+                    t.timing_ms = timing
                     t.status = "completed"
         except asyncio.CancelledError:
             t.status = "cancelled"
@@ -217,6 +240,7 @@ class Engine:
         self.snapshot(sid, tid)
         t = self.turns[tid]
         t.status = "cancelled"
+        t.timing_ms = None
         # Repeated DELETEs must not interrupt the first cancellation's provider cleanup.
         if t.task and not t.task.done() and not t.task.cancelling():
             t.task.cancel()

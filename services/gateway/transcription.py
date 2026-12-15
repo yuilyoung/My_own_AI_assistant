@@ -19,6 +19,7 @@ class Transcription:
     error: str | None = None
     created: float = field(default_factory=time.monotonic)
     task: asyncio.Task | None = None
+    timing_ms: dict[str, int] | None = None
 
     def view(self):
         return {
@@ -27,6 +28,7 @@ class Transcription:
             "status": self.status,
             "text": self.text,
             "error": self.error,
+            "timing_ms": dict(self.timing_ms) if self.timing_ms is not None else None,
         }
 
 
@@ -80,9 +82,15 @@ class Transcriptions:
                 if not self._active(job):
                     return
                 job.status = "transcribing"
+                inference_started = time.monotonic()
                 text = await self.provider.transcribe(data)
                 if self._active(job):
                     job.text = TurnInput(text=text).text
+                    finished = time.monotonic()
+                    job.timing_ms = {
+                        "queue": round((inference_started - job.created) * 1000),
+                        "inference": round((finished - inference_started) * 1000),
+                    }
                     job.status = "completed"
         except asyncio.CancelledError:
             job.status = "cancelled"
@@ -108,6 +116,7 @@ class Transcriptions:
     def _cancel(self, job: Transcription):
         already_cancelled = job.status == "cancelled"
         job.status, job.text, job.error = "cancelled", None, None
+        job.timing_ms = None
         if job.task and not job.task.done() and not already_cancelled:
             job.task.cancel()
         if self.current.get(job.session_id) == job.id:
@@ -123,6 +132,7 @@ class Transcriptions:
         tasks = list(self.tasks)
         for job in list(self.jobs.values()):
             job.status, job.text = "cancelled", None
+            job.timing_ms = None
         for task in tasks:
             # Do not interrupt provider cleanup already started by cancellation.
             if not task.done() and not task.cancelling():
