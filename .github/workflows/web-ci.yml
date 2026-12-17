@@ -92,8 +92,26 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compare the Windows web bundle with the production build
+        id: windows_bundle_check
         working-directory: .
         run: python scripts/package_windows_web.py --check
+      # Retain a repair candidate without turning a stale checked-in ZIP into a passing check.
+      - name: Generate a Windows web bundle repair candidate
+        id: windows_bundle_candidate
+        if: failure() && steps.windows_bundle_check.outcome == 'failure'
+        working-directory: .
+        run: |
+          python scripts/package_windows_web.py
+          python scripts/package_windows_web.py --check
+          cp windows/web-dist.zip "${{ runner.temp }}/web-dist.zip"
+      - name: Upload Windows web bundle repair candidate
+        if: failure() && steps.windows_bundle_candidate.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-web-bundle-repair-candidate
+          path: ${{ runner.temp }}/web-dist.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Install browser test dependencies
         working-directory: .
         run: |
