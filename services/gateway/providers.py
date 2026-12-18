@@ -270,6 +270,9 @@ class WorkerTTS:
     async def _request_when_idle(self, url: str, token: str, payload: dict) -> bytes:
         # Cancelling the HTTP turn does not interrupt native CPU inference.
         # Both local workers return 429 before starting a new synthesis.
+        # Check quickly after barge-in, then back off under sustained contention.
+        # The overall deadline still includes every request and retry delay.
+        delay = 0.1
         async with asyncio.timeout(self.s.timeout):
             while True:
                 try:
@@ -277,7 +280,8 @@ class WorkerTTS:
                 except httpx.HTTPStatusError as exc:
                     if exc.response.status_code != 429:
                         raise
-                    await asyncio.sleep(0.5)
+                    await asyncio.sleep(delay)
+                    delay = min(delay * 2, 0.5)
 
 
 class MeloTTS(WorkerTTS):
