@@ -184,3 +184,31 @@ async def test_melo_busy_wait_is_bounded_and_cancellable():
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
+
+
+@pytest.mark.parametrize("provider", ["melo", "supertonic"])
+async def test_local_tts_busy_backoff_resets_and_is_capped(provider, monkeypatch):
+    from gateway.providers import SupertonicTTS
+
+    delays = []
+    requests = []
+    responses = iter([429] * 5 + [200, 429, 200])
+
+    async def record_delay(delay):
+        delays.append(delay)
+
+    def handler(request):
+        requests.append(json.loads(request.content))
+        status = next(responses)
+        return httpx.Response(status, content=wav_bytes() if status == 200 else b"")
+
+    monkeypatch.setattr("gateway.providers.asyncio.sleep", record_delay)
+    token = "worker-token-with-at-least-thirty-two-characters"
+    settings = Settings(tts=provider, melo_token=token, supertonic_token=token, timeout=2)
+    worker = (MeloTTS if provider == "melo" else SupertonicTTS)(
+        settings, httpx.MockTransport(handler)
+    )
+    assert await worker.synthesize("첫 응답") == wav_bytes()
+    assert await worker.synthesize("다음 응답") == wav_bytes()
+    assert delays == pytest.approx([0.1, 0.2, 0.4, 0.5, 0.5, 0.1])
+    assert [request["text"] for request in requests] == ["첫 응답"] * 6 + ["다음 응답"] * 2
