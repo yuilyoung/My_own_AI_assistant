@@ -330,6 +330,7 @@ async def test_stt_timing_is_monotonic_session_scoped_and_discarded_on_cancel(
         await manager.close()
         store.close()
 
+
 @pytest.mark.parametrize("before_start", [True, False])
 async def test_direct_stt_cancellation_releases_queue_and_session(tmp_path, before_start):
     from gateway.transcription import Transcriptions
