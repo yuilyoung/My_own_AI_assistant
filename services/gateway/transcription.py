@@ -67,8 +67,14 @@ class Transcriptions:
         self.current[sid] = job.id
         job.task = asyncio.create_task(self._run(job, data))
         self.tasks.add(job.task)
-        job.task.add_done_callback(self.tasks.discard)
+        job.task.add_done_callback(lambda task: self._task_done(job, task))
         return job.view()
+
+    def _task_done(self, job: Transcription, task: asyncio.Task):
+        self.tasks.discard(task)
+        # A task cancelled before its coroutine starts never enters _run.
+        if task.cancelled():
+            self._discard_cancelled(job)
 
     def _active(self, job):
         return self.current.get(job.session_id) == job.id and job.status in {
@@ -93,8 +99,7 @@ class Transcriptions:
                     }
                     job.status = "completed"
         except asyncio.CancelledError:
-            job.status = "cancelled"
-            job.text = None
+            self._discard_cancelled(job)
         except Exception:
             if self._active(job):
                 job.status = "error"
@@ -113,14 +118,17 @@ class Transcriptions:
         self.snapshot(sid, tid)
         self._cancel(self.jobs[tid])
 
-    def _cancel(self, job: Transcription):
-        already_cancelled = job.status == "cancelled"
+    def _discard_cancelled(self, job: Transcription):
         job.status, job.text, job.error = "cancelled", None, None
         job.timing_ms = None
-        if job.task and not job.task.done() and not already_cancelled:
-            job.task.cancel()
         if self.current.get(job.session_id) == job.id:
             self.current.pop(job.session_id)
+
+    def _cancel(self, job: Transcription):
+        already_cancelled = job.status == "cancelled"
+        self._discard_cancelled(job)
+        if job.task and not job.task.done() and not already_cancelled:
+            job.task.cancel()
 
     def cancel_session(self, sid: str):
         self._prune()

@@ -329,3 +329,65 @@ async def test_stt_timing_is_monotonic_session_scoped_and_discarded_on_cancel(
         release.set()
         await manager.close()
         store.close()
+
+@pytest.mark.parametrize("before_start", [True, False])
+async def test_direct_stt_cancellation_releases_queue_and_session(tmp_path, before_start):
+    from gateway.transcription import Transcriptions
+
+    entered = asyncio.Event()
+
+    class CancelledSTT:
+        async def transcribe(self, data):
+            entered.set()
+            raise asyncio.CancelledError
+
+    store = Store(tmp_path / "db.sqlite3")
+    manager = Transcriptions(store, CancelledSTT())
+    sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+    other = store.create_session(SessionCreate(mode="companion"))["id"]
+    try:
+        job = manager.start(sid, wav_bytes())
+        task = manager.jobs[job["id"]].task
+        if before_start:
+            task.cancel()
+        await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), 2)
+        assert entered.is_set() is not before_start
+        assert job["id"] in manager.jobs
+        cancelled = manager.snapshot(sid, job["id"])
+        assert cancelled["status"] == "cancelled"
+        assert cancelled["text"] is None
+        assert cancelled["error"] is None
+        assert cancelled["timing_ms"] is None
+        assert sid not in manager.current
+        assert task not in manager.tasks
+        assert not manager.inference.locked()
+        with pytest.raises(KeyError):
+            manager.snapshot(other, job["id"])
+
+        manager.provider = ImmediateSTT()
+        next_job = manager.start(sid, wav_bytes())
+        assert (await finish(manager, sid, next_job["id"]))["status"] == "completed"
+        assert store.history(sid) == []
+    finally:
+        await manager.close()
+        store.close()
+
+
+async def test_prestart_cancel_callback_cannot_clear_replacement_job(tmp_path):
+    from gateway.transcription import Transcriptions
+
+    store = Store(tmp_path / "db.sqlite3")
+    manager = Transcriptions(store, ImmediateSTT())
+    sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+    try:
+        first = manager.start(sid, wav_bytes())
+        old_task = manager.jobs[first["id"]].task
+        old_task.cancel()
+        second = manager.start(sid, wav_bytes())
+        await asyncio.wait_for(asyncio.gather(old_task, return_exceptions=True), 2)
+        assert manager.snapshot(sid, first["id"])["status"] == "cancelled"
+        assert manager.current[sid] == second["id"]
+        assert (await finish(manager, sid, second["id"]))["status"] == "completed"
+    finally:
+        await manager.close()
+        store.close()
