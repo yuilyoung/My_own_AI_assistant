@@ -343,3 +343,48 @@ async def test_cancelled_stream_revokes_previously_ready_audio(tmp_path, cancel_
     finally:
         await engine.close()
         store.close()
+
+
+@pytest.mark.parametrize("replace_before_callback", [False, True])
+async def test_prestart_turn_cancellation_releases_queue_and_preserves_replacement(
+    tmp_path, replace_before_callback
+):
+    from gateway.providers import DemoLLM
+
+    store = Store(tmp_path / "prestart.sqlite")
+    tts = RecordingTTS()
+    engine = Engine(store, DemoLLM(), tts, timeout=5)
+    try:
+        sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+        other = store.create_session(SessionCreate(mode="companion"))["id"]
+        tid = engine.start(sid, "취소할 질문")["id"]
+        task = engine.turns[tid].task
+        task.cancel()
+        replacement = None
+        if replace_before_callback:
+            replacement = engine.start(sid, "새 질문")["id"]
+
+        await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), 2)
+        cancelled = engine.snapshot(sid, tid)
+        assert cancelled["status"] == "cancelled"
+        assert cancelled["segments"] == []
+        assert cancelled["timing_ms"] is None
+        assert task not in engine.tasks
+        with pytest.raises(KeyError):
+            engine.snapshot(other, tid)
+
+        if replacement is None:
+            assert sid not in engine.current
+            assert not engine.inference.locked()
+            assert tts.texts == []
+            assert store.history(sid) == []
+            replacement = engine.start(sid, "새 질문")["id"]
+        assert engine.current[sid] == replacement
+        await asyncio.wait_for(engine.turns[replacement].task, 2)
+        assert engine.snapshot(sid, replacement)["status"] == "completed"
+        assert len(store.history(sid)) == 2
+        assert store.history(other) == []
+        assert not engine.inference.locked()
+    finally:
+        await engine.close()
+        store.close()
