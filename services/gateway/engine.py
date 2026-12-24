@@ -83,8 +83,14 @@ class Engine:
         self.current[sid] = t.id
         t.task = asyncio.create_task(self._run(t))
         self.tasks.add(t.task)
-        t.task.add_done_callback(self.tasks.discard)
+        t.task.add_done_callback(lambda task: self._task_done(t, task))
         return t.view()
+
+    def _task_done(self, t: Turn, task: asyncio.Task):
+        self.tasks.discard(task)
+        # A task cancelled before its coroutine starts never enters _run.
+        if task.cancelled():
+            self._discard_cancelled_turn(t)
 
     def _active(self, t: Turn):
         return self.current.get(t.session_id) == t.id and t.status not in {"cancelled", "error"}
