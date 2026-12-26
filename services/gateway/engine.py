@@ -83,8 +83,14 @@ class Engine:
         self.current[sid] = t.id
         t.task = asyncio.create_task(self._run(t))
         self.tasks.add(t.task)
-        t.task.add_done_callback(self.tasks.discard)
+        t.task.add_done_callback(lambda task: self._task_done(t, task))
         return t.view()
+
+    def _task_done(self, t: Turn, task: asyncio.Task):
+        self.tasks.discard(task)
+        # A task cancelled before its coroutine starts never enters _run.
+        if task.cancelled():
+            self._discard_cancelled_turn(t)
 
     def _active(self, t: Turn):
         return self.current.get(t.session_id) == t.id and t.status not in {"cancelled", "error"}
@@ -224,7 +230,7 @@ class Engine:
                     t.timing_ms = timing
                     t.status = "completed"
         except asyncio.CancelledError:
-            t.status = "cancelled"
+            self._discard_cancelled_turn(t)
         except Exception:
             if self._active(t):
                 t.status = "error"
@@ -236,20 +242,23 @@ class Engine:
             raise KeyError(tid)
         return t.view()
 
+    def _discard_cancelled_turn(self, t: Turn):
+        t.status = "cancelled"
+        t.timing_ms = None
+        t.segments.clear()
+        for aid, (owner, turn, _, _) in list(self.audio.items()):
+            if owner == t.session_id and turn == t.id:
+                del self.audio[aid]
+        if self.current.get(t.session_id) == t.id:
+            self.current.pop(t.session_id)
+
     def cancel(self, sid: str, tid: str):
         self.snapshot(sid, tid)
         t = self.turns[tid]
-        t.status = "cancelled"
-        t.timing_ms = None
+        self._discard_cancelled_turn(t)
         # Repeated DELETEs must not interrupt the first cancellation's provider cleanup.
         if t.task and not t.task.done() and not t.task.cancelling():
             t.task.cancel()
-        t.segments.clear()
-        for aid, (owner, turn, _, _) in list(self.audio.items()):
-            if owner == sid and turn == tid:
-                del self.audio[aid]
-        if self.current.get(sid) == tid:
-            self.current.pop(sid)
 
     def get_audio(self, sid: str, aid: str) -> bytes:
         self._prune()

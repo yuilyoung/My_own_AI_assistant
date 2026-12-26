@@ -290,3 +290,101 @@ async def test_engine_reads_llm_while_first_tts_is_pending(tmp_path, cancel):
     finally:
         await engine.close()
         store.close()
+
+
+@pytest.mark.parametrize("cancel_source", ["task", "provider"])
+async def test_cancelled_stream_revokes_previously_ready_audio(tmp_path, cancel_source):
+    body_stream = GatedStream()
+
+    class CancellingTTS(RecordingTTS):
+        async def synthesize(self, text):
+            if text == "반가워요" and cancel_source == "provider":
+                raise asyncio.CancelledError
+            return await super().synthesize(text)
+
+    def handler(request):
+        if request.url.path == "/api/show":
+            return httpx.Response(200, json={})
+        return httpx.Response(200, stream=body_stream)
+
+    store = Store(tmp_path / "cancelled.sqlite")
+    engine = Engine(
+        store, OllamaLLM(Settings(), httpx.MockTransport(handler)), CancellingTTS(), timeout=5
+    )
+    try:
+        sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+        tid = engine.start(sid, "안녕하세요")["id"]
+        task = engine.turns[tid].task
+        await asyncio.wait_for(body_stream.waiting.wait(), 2)
+
+        async def first_audio():
+            while not engine.snapshot(sid, tid)["segments"]:
+                await asyncio.sleep(0)
+            return engine.snapshot(sid, tid)["segments"][0]["audio_id"]
+
+        aid = await asyncio.wait_for(first_audio(), 2)
+        assert engine.get_audio(sid, aid).startswith(b"RIFF")
+        if cancel_source == "task":
+            task.cancel()
+        else:
+            body_stream.release.set()
+        await asyncio.wait_for(task, 2)
+
+        final = engine.snapshot(sid, tid)
+        assert final["status"] == "cancelled"
+        assert final["segments"] == []
+        assert final["timing_ms"] is None
+        with pytest.raises(KeyError):
+            engine.get_audio(sid, aid)
+        assert sid not in engine.current
+        assert not engine.inference.locked()
+        assert body_stream.closed
+        assert store.history(sid) == []
+    finally:
+        await engine.close()
+        store.close()
+
+
+@pytest.mark.parametrize("replace_before_callback", [False, True])
+async def test_prestart_turn_cancellation_releases_queue_and_preserves_replacement(
+    tmp_path, replace_before_callback
+):
+    from gateway.providers import DemoLLM
+
+    store = Store(tmp_path / "prestart.sqlite")
+    tts = RecordingTTS()
+    engine = Engine(store, DemoLLM(), tts, timeout=5)
+    try:
+        sid = store.create_session(SessionCreate(mode="assistant"))["id"]
+        other = store.create_session(SessionCreate(mode="companion"))["id"]
+        tid = engine.start(sid, "취소할 질문")["id"]
+        task = engine.turns[tid].task
+        task.cancel()
+        replacement = None
+        if replace_before_callback:
+            replacement = engine.start(sid, "새 질문")["id"]
+
+        await asyncio.wait_for(asyncio.gather(task, return_exceptions=True), 2)
+        cancelled = engine.snapshot(sid, tid)
+        assert cancelled["status"] == "cancelled"
+        assert cancelled["segments"] == []
+        assert cancelled["timing_ms"] is None
+        assert task not in engine.tasks
+        with pytest.raises(KeyError):
+            engine.snapshot(other, tid)
+
+        if replacement is None:
+            assert sid not in engine.current
+            assert not engine.inference.locked()
+            assert tts.texts == []
+            assert store.history(sid) == []
+            replacement = engine.start(sid, "새 질문")["id"]
+        assert engine.current[sid] == replacement
+        await asyncio.wait_for(engine.turns[replacement].task, 2)
+        assert engine.snapshot(sid, replacement)["status"] == "completed"
+        assert len(store.history(sid)) == 2
+        assert store.history(other) == []
+        assert not engine.inference.locked()
+    finally:
+        await engine.close()
+        store.close()
