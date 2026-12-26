@@ -148,3 +148,42 @@ test('VoiceInput submits a session-scoped WAV after VAD ends, only returning tra
     ['/sessions/assistant-session/transcriptions/job', 'DELETE'],
   ]);
 });
+
+test('speech onset is forwarded once to the current session without releasing its microphone', async () => {
+  const f = fixture();
+  const onsets = [];
+  const voice = new VoiceInput({
+    recorder: f.recorder,
+    request: async () => assert.fail('no STT before completion'),
+    onSpeechStart: sid => {
+      assert.ok(!f.events.includes('track-stop'));
+      onsets.push(sid);
+    },
+    onError: error => assert.fail(error),
+  });
+  await voice.start('assistant-session');
+  const old = f.node.port.onmessage;
+  f.onset();
+  assert.deepEqual(onsets, ['assistant-session']);
+  assert.equal(voice.kind, 'recording');
+  voice.cancel();
+  await voice.start('companion-session');
+  old({data: {type: 'speech-start'}});
+  assert.deepEqual(onsets, ['assistant-session']);
+  // A fresh capture must not receive the previous session's event.
+  f.events.length = 0;
+  f.onset();
+  assert.deepEqual(onsets, ['assistant-session', 'companion-session']);
+  voice.cancel();
+});
+
+test('speech onset callback failure releases the capture rather than leaving the microphone open', async () => {
+  const f = fixture();
+  const errors = [];
+  await f.recorder.start(() => assert.fail('must not complete'), error => errors.push(error),
+    () => { throw new Error('callback failed'); });
+  f.onset();
+  assert.equal(errors.length, 1);
+  assert.ok(f.events.includes('track-stop'));
+  assert.equal(f.recorder.capture, null);
+});
