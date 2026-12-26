@@ -380,3 +380,29 @@ def test_default_command_runs_offline_and_always_stops_its_container(monkeypatch
     else:
         d.boot_command(["docker", "run", "--network=none"], image)
     assert [cmd[1] for cmd in commands] == ["run", "exec", "stop"]
+
+
+@pytest.mark.parametrize("detached", [True, False])
+def test_timeout_cleans_up_only_the_new_qa_container(monkeypatch, detached):
+    calls = []
+
+    def slow_run(cmd, **kwargs):
+        calls.append(cmd)
+        raise d.subprocess.TimeoutExpired(cmd, 1)
+
+    def cleanup(cmd, **kwargs):
+        calls.append(cmd)
+        assert kwargs["timeout"] and kwargs["stdout"] == d.subprocess.DEVNULL
+
+    monkeypatch.setattr(d.subprocess, "check_output", slow_run)
+    monkeypatch.setattr(d.subprocess, "run", cleanup)
+    cmd = ["docker", "run", "--rm", "--network=none"]
+    with pytest.raises(d.subprocess.TimeoutExpired):
+        if detached:
+            d.boot_command(cmd, "image")
+        else:
+            d.qa_run(cmd + ["image"], timeout=1)
+    assert len(calls) == 2
+    name = calls[0][calls[0].index("--name") + 1]
+    assert name.startswith("assistant-qa-") and len(name) >= 40
+    assert calls[1] == ["docker", "container", "rm", "--force", name]

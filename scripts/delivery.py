@@ -266,9 +266,27 @@ def checked_qa(report, manifest):
     require(encode(report) == encode(expected), "incomplete isolated QA")
 
 
+def qa_run(cmd, *, timeout, env=None):
+    # A timed-out docker client can leave a created container behind before it prints an ID.
+    name = "assistant-qa-" + secrets.token_hex(16)
+    try:
+        return subprocess.check_output(
+            [*cmd[:2], "--name", name, *cmd[2:]], text=True, timeout=timeout, env=env
+        )
+    except subprocess.TimeoutExpired:
+        subprocess.run(
+            ["docker", "container", "rm", "--force", name],
+            timeout=45,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        raise
+
+
 def boot_command(cmd, image):
     """Exercise the image's real CMD before running the instrumented checks."""
-    container = subprocess.check_output(
+    container = qa_run(
         cmd
         + [
             "--detach",
@@ -282,8 +300,7 @@ def boot_command(cmd, image):
             image,
         ],
         env={**os.environ, "ASSISTANT_TOKEN": secrets.token_urlsafe(32)},
-        text=True,
-        timeout=45,
+        timeout=90,
     ).strip()
     require(re.fullmatch("[0-9a-f]{64}", container), "expected container ID")
     probe = """
@@ -355,7 +372,7 @@ def run_container(directory, manifest):
         staged.chmod(0o644)
         cmd += ["--volume", f"{staged}:/{target}:ro"]
     cmd += ["--entrypoint", "python", image, "-B", "/qa.py"]
-    log = subprocess.check_output(cmd, text=True, timeout=240)
+    log = qa_run(cmd, timeout=240)
     return {**json.loads(log), "entrypoint": "my-assistant"}
 
 

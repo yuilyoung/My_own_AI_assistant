@@ -8,3 +8,4 @@
 **/__pycache__
 apps/web/public/avatar-local
 apps/web/public/avatar-runtime
+services/gateway/tests
