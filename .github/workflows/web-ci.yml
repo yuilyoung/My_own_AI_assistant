@@ -1,105 +1,148 @@
-name: Web frontend CI
+name: Verified delivery
 on:
   push:
-    paths:
-      - 'apps/web/**'
-      - 'apps/diagnostics/**'
-      - 'services/**'
-      - 'scripts/react_smoke.py'
-      - 'scripts/avatar_studio_smoke.py'
-      - 'scripts/verify_cast_films.py'
-      - 'scripts/portrait_proportions.py'
-      - 'scripts/portrait_joints.js'
-      - 'scripts/*nizima*.mjs'
-      - 'docs/design/*-original.png'
-      - 'docs/design/*-original.webp'
-      - 'scripts/windows_smoke.py'
-      - 'scripts/windows_pet_smoke.py'
-      - 'scripts/package_windows_web.py'
-      - 'scripts/launch.ps1'
-      - 'scripts/start.ps1'
-      - 'Start.cmd'
-      - 'Pet.cmd'
-      - 'windows/web-dist.zip'
-      - 'requirements*.txt'
-      - 'pyproject.toml'
-      - 'Dockerfile'
-      - '.dockerignore'
-      - '.github/workflows/web-ci.yml'
+    branches: [main]
   pull_request:
-    paths:
-      - 'apps/web/**'
-      - 'apps/diagnostics/**'
-      - 'services/**'
-      - 'scripts/react_smoke.py'
-      - 'scripts/avatar_studio_smoke.py'
-      - 'scripts/verify_cast_films.py'
-      - 'scripts/portrait_proportions.py'
-      - 'scripts/portrait_joints.js'
-      - 'scripts/*nizima*.mjs'
-      - 'docs/design/*-original.png'
-      - 'docs/design/*-original.webp'
-      - 'scripts/windows_smoke.py'
-      - 'scripts/windows_pet_smoke.py'
-      - 'scripts/package_windows_web.py'
-      - 'scripts/launch.ps1'
-      - 'scripts/start.ps1'
-      - 'Start.cmd'
-      - 'Pet.cmd'
-      - 'windows/web-dist.zip'
-      - 'requirements*.txt'
-      - 'pyproject.toml'
-      - 'Dockerfile'
-      - '.dockerignore'
-      - '.github/workflows/web-ci.yml'
+
+# Independent PR and push runs. A fork's branch name cannot cancel a main run.
 concurrency:
-  # The pushed head and the PR merge ref can contain different trees.
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
 permissions:
   contents: read
+
 jobs:
-  frontend:
+  linux-311:
+    uses: ./.github/workflows/tests.yml
+    with:
+      runner: ubuntu-latest
+      python: '3.11'
+      key: linux-311
+
+  linux-313:
+    uses: ./.github/workflows/tests.yml
+    with:
+      runner: ubuntu-latest
+      python: '3.13'
+      key: linux-313
+
+  windows-311:
+    uses: ./.github/workflows/tests.yml
+    with:
+      runner: windows-latest
+      python: '3.11'
+      key: windows-311
+
+  windows-313:
+    uses: ./.github/workflows/tests.yml
+    with:
+      runner: windows-latest
+      python: '3.13'
+      key: windows-313
+
+  quality:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
+    steps:
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - id: deps
+        run: python -m pip install -r requirements-dev.txt
+      - id: workflow_lint
+        name: Validate Actions syntax and expressions
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck= -pyflakes=
+      - id: lint
+        run: python -m ruff check services workers scripts
+      - id: format
+        run: python -m ruff format --check services workers scripts
+      - id: wheel
+        run: python -m pip wheel --no-deps --wheel-dir dist .
+      - id: wheel_upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gateway-wheel-${{ github.run_attempt }}
+          path: dist/*.whl
+          if-no-files-found: error
+          retention-days: 7
+      - id: stamp
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python scripts/delivery.py stamp --job quality
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
     defaults:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
-      - name: Install locked dependencies
+      - id: deps
+        name: Install locked dependencies
         run: npm ci --no-audit --no-fund
-      - name: Formatter
+      - id: format
+        name: Formatter
         run: npm run format:check
-      - name: Lint
+      - id: lint
+        name: Lint
         run: npm run lint
-      - name: Unit and React integration tests
-        run: npm test
-      - name: Typecheck and production build
+      # Isolate the time-sensitive gallery in its own process without relaxing any assertions.
+      - id: gallery
+        name: Gallery integration (dedicated worker)
+        run: npm test -- --maxWorkers=1 src/CastVideoStudio.test.tsx
+      - id: tests
+        name: All remaining unit and React integration tests
+        run: npm test -- --maxWorkers=1 --exclude src/CastVideoStudio.test.tsx
+      - id: build
+        name: Typecheck and production build
         run: npm run build
-      - name: Reject private Cubism exports in public web artifact
+      - id: assets
+        name: Reject private Cubism exports in public web artifact
         run: |
           if [ -e dist/avatar-local ]; then
             echo "Refusing to ship private /avatar-local assets in web-dist or Docker" >&2
             exit 1
           fi
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
-      - name: Compare the Windows web bundle with the production build
+      - id: zip
+        name: Compare the Windows web bundle with the production build
         working-directory: .
         run: python scripts/package_windows_web.py --check
-      - name: Install browser test dependencies
+      - id: browser
+        name: Install browser test dependencies
         working-directory: .
         run: |
           python -m pip install -r requirements-dev.txt playwright==1.64.1
           python -m playwright install --with-deps chromium
-      - name: Verify the timestamps, changing frames and Korean recordings of the cast films
+      - id: films
+        name: Verify the timestamps, changing frames and Korean recordings of the cast films
         working-directory: .
         run: |
           if ! command -v ffmpeg >/dev/null; then
@@ -107,113 +150,235 @@ jobs:
             sudo apt-get install -y ffmpeg
           fi
           python scripts/verify_cast_films.py
-      - name: Production browser smoke with synthetic voice providers
+      - id: smoke
+        name: Production browser smoke with synthetic voice providers
         working-directory: .
+        env:
+          SMOKE_REPORT_PATH: ${{ runner.temp }}/browser-report.json
         run: python scripts/react_smoke.py
-      - name: Build deployable Docker image including shared voice modules
-        working-directory: .
-        run: docker build --tag assistant-ci .
-      - name: Verify the public Docker web files, API and Host guard
-        working-directory: .
-        run: |
-          docker run --rm --volume "$PWD/windows/web-dist.zip:/verified-web.zip:ro" --entrypoint python assistant-ci -c '
-          from zipfile import ZipFile
-          from fastapi.testclient import TestClient
-          from gateway.api import create_app
-          from gateway.config import Settings
-
-          settings = Settings(token="x" * 64, host="0.0.0.0", public_origin="https://assistant.example")
-          app = create_app(settings)
-          with TestClient(app, base_url=settings.public_origin) as client:
-              with ZipFile("/verified-web.zip") as verified:
-                  for name in verified.namelist():
-                      route = "/" if name == "index.html" else "/" + name
-                      response = client.get(route)
-                      assert response.status_code == 200 and response.content == verified.read(name), route
-                      if name.endswith(".mp4"):
-                          part = client.get(route, headers={"Range": "bytes=0-31"})
-                          assert part.status_code == 206 and part.content == response.content[:32], route
-              assert client.get("/api/status").status_code == 401
-              client.headers["Authorization"] = "Bearer " + settings.token
-              assert client.get("/api/status").json()["deployment"] == "cloud"
-          with TestClient(
-              app, base_url="http://localhost:8765", client=("203.0.113.10", 50000)
-          ) as remote:
-              assert remote.get("/").status_code == 400
-          print("Packaged Docker API smoke passed")
-          '
-      - name: Upload static build artifact
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - id: web_report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: web-dist
+          name: browser-report-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/browser-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - id: static_upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: web-dist-${{ github.run_attempt }}
           path: apps/web/dist/
           if-no-files-found: error
+          retention-days: 7
+      - id: package
+        name: Build the release image once and record immutable identities
+        working-directory: .
+        run: python scripts/delivery.py package
+      - id: image_upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: assistant-image-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bundle/
+          if-no-files-found: error
+          archive: true
+          retention-days: 3
+      - id: stamp
+        working-directory: .
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python scripts/delivery.py stamp --job frontend
 
   avatar-studio:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
-      - name: Unpack the shipped web application
+      - id: unpack
+        name: Unpack the shipped web application
         run: python -m zipfile -e windows/web-dist.zip apps/web/dist
-      - name: Install Gateway and Chromium
+      - id: deps
+        name: Install Gateway and Chromium
         run: |
           python -m pip install -r requirements.txt playwright==1.64.1
           python -m playwright install --with-deps chromium
-      - name: Exercise six film previews, optional 3D models and Korean samples on desktop and mobile
+      - id: studio
+        name: Exercise six film previews, optional 3D models and Korean samples on desktop and mobile
         run: python scripts/avatar_studio_smoke.py
+      - id: stamp
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python scripts/delivery.py stamp --job avatar-studio
 
   windows-production-smoke:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
-      - name: Install and start the Windows app without Node.js
+      - id: launcher
+        name: Install and start the Windows app without Node.js
         run: python scripts/windows_smoke.py --launcher
-      - name: Unpack the shipped web build for the browser test
+      - id: unpack
+        name: Unpack the shipped web build for the browser test
         run: python -m zipfile -e windows/web-dist.zip apps/web/dist
-      - name: Reject private Cubism exports in Windows web build
+      - id: assets
+        name: Reject private Cubism exports in Windows web build
         run: |
           if (Test-Path "apps/web/dist/avatar-local") {
             throw "Private /avatar-local assets must not be bundled in the static build"
           }
-      - name: Install Gateway dependencies
+      - id: deps
+        name: Install Gateway dependencies
         run: python -m pip install -r requirements.txt
-      - name: Check Windows local readiness CLI (demo, no inference)
+      - id: readiness
+        name: Check Windows local readiness CLI (demo, no inference)
         run: |
           $env:PYTHONPATH = "services"
           python -m gateway.readiness_cli --provider demo --json
-      - name: Exercise the native desktop pet and local demo conversation
+      - id: pet
+        name: Exercise the native desktop pet and local demo conversation
         env:
           PET_SCREENSHOT_PATH: ${{ runner.temp }}/windows-pet.png
         run: |
           .\.venv\Scripts\python.exe -m pip install -r requirements-pet.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\.venv\Scripts\python.exe scripts/windows_pet_smoke.py --launcher
-      - name: Preserve the native desktop pet capture
+      - id: pet_capture
+        name: Preserve the native desktop pet capture
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: windows-pet
+          name: windows-pet-${{ github.run_attempt }}
           path: ${{ runner.temp }}/windows-pet.png
-          if-no-files-found: warn
-      - name: Install Chromium for Windows synthetic voice E2E
+          if-no-files-found: error
+          retention-days: 7
+      - id: browser
+        name: Install Chromium for Windows synthetic voice E2E
         run: |
           python -m pip install playwright==1.64.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m playwright install chromium
-      - name: Exercise React microphone, transcript review and audio playback in Windows Chromium
+      - id: smoke
+        name: Exercise React microphone, transcript review and audio playback in Windows Chromium
         env:
           SMOKE_REPORT_PATH: ${{ runner.temp }}/windows-voice-smoke.json
         run: python scripts/react_smoke.py
-      - name: Preserve Windows synthetic browser evidence
+      - id: voice_report
+        name: Preserve Windows synthetic browser evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: windows-synthetic-voice-report
+          name: windows-synthetic-voice-report-${{ github.run_attempt }}
           path: ${{ runner.temp }}/windows-voice-smoke.json
-          if-no-files-found: warn
+          if-no-files-found: error
+          retention-days: 7
+      - id: stamp
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python scripts/delivery.py stamp --job windows-production-smoke
+
+  staging-qa:
+    name: Rehearse the exact image offline
+    needs: [linux-311, linux-313, windows-311, windows-313, quality, frontend, avatar-studio, windows-production-smoke]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
+      attestation: ${{ steps.rehearse.outputs.attestation }}
+    steps:
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - id: verify
+        name: Require all eight success records before resolving an artifact
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python scripts/delivery.py verify
+      - id: download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.verify.outputs.artifact_id }}
+          path: ${{ runner.temp }}/raw-artifact
+          skip-decompress: true
+          digest-mismatch: error
+      - id: rehearse
+        name: Validate artifact and image hashes, boot, run a turn and rehearse recovery
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python scripts/delivery.py rehearse
+      - id: qa_report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          archive: false
+          path: ${{ runner.temp }}/isolated-qa-${{ github.run_attempt }}.json
+          if-no-files-found: error
+          retention-days: 14
+      - id: stamp
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+        run: python scripts/delivery.py stamp --job staging-qa
+
+  release-gate:
+    name: Verified release gate
+    if: always()
+    needs: [linux-311, linux-313, windows-311, windows-313, quality, frontend, avatar-studio, windows-production-smoke, staging-qa]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      production_enabled: ${{ steps.decision.outputs.production_enabled }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - id: decision
+        name: Reject missing, skipped, cancelled, mixed-run or mismatched evidence
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python scripts/delivery.py gate
+      - name: Save the decision and evidence index
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verification-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/verification.json
+          if-no-files-found: error
+          retention-days: 14
+
+  # No protected production environment or immutable registry promotion has been verified.
+  # Never auto-create an unprotected environment. See docs/verified-delivery.md.
+  production:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'yuilyoung/My_own_AI_assistant' &&
+      needs.release-gate.result == 'success' &&
+      needs.release-gate.outputs.production_enabled == 'true'
+    needs: [release-gate]
+    permissions: {}
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1

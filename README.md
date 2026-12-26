@@ -242,6 +242,8 @@ node --test apps/diagnostics/tests/*.test.mjs
 
 ## CI와 산출물
 
+[검증된 빌드와 승인 절차](docs/verified-delivery.md)에 따라 PR과 main에서 8개 필수 작업을 실행한 뒤 같은 이미지로 격리 QA를 합니다. 작업별 산출물 이름 끝에는 실행 차수가 붙습니다. PR은 검토용이며 main도 자동 배포되지 않도록 새 배포 작업을 비활성화했습니다. 기존 Render의 별도 자동 배포는 이 파일로 중지할 수 없어 운영 전환 전에 담당자가 차단해야 합니다.
+
 - Python: Ruff formatter/lint, Windows·Linux × Python 3.11·3.13 테스트, 필수 소프트웨어 시험 8개 자동 채점(`python scripts/check_acceptance.py`), Gateway wheel 빌드. CI의 각 OS/Python 조합은 테스트가 실패해도 점수·필수 사례 이름·결과를 `acceptance-<OS>-py<version>` JSON artifact로 보존합니다(보고서 생성 전에 중단되면 파일 없음으로 표시). 이 점수는 하드웨어 인수 결과가 아닙니다.
 - Web: `npm ci`, Prettier, ESLint, TypeScript, Vitest/React 통합 테스트, Vite 운영 빌드.
 - 운영 브라우저: Chromium의 합성 마이크 → AudioWorklet → WAV 업로드 → 합성 STT → 사용자 검토·전송 → 합성 TTS/RMS 재생, 모드 전환과 기억 격리.
