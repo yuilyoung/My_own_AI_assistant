@@ -105,6 +105,27 @@ begin
     end;
 end $$;
 
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","is_anonymous":"false"}', true);
+do $$
+declare
+    deleted integer;
+begin
+    if (select count(*) from public.assistant_memory_backups) <> 0 then
+        raise exception 'string false was accepted as a permanent account claim';
+    end if;
+    begin
+        insert into public.assistant_memory_backups (memory_id, text)
+        values ('22222222-2222-4222-8222-222222222222', 'type-confused copy');
+        raise exception 'string false claim was accepted for insert';
+    exception when insufficient_privilege then null;
+    end;
+    delete from public.assistant_memory_backups;
+    get diagnostics deleted = row_count;
+    if deleted <> 0 then
+        raise exception 'string false claim was accepted for delete';
+    end if;
+end $$;
+
 reset role;
 delete from auth.users where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 set local role authenticated;

@@ -420,3 +420,140 @@ def test_local_listing_preserves_other_memories_when_a_row_cannot_be_displayed(
     assert visible["id"] in out and visible["text"] in out
     assert hidden["id"] not in out and "unsafe" not in out
     assert "Skipped 1 local memory" in out
+
+
+class RecordedBody(httpx.SyncByteStream):
+    def __init__(self, *chunks):
+        self.chunks = chunks
+        self.reads = 0
+        self.closed = False
+
+    def __iter__(self):
+        for chunk in self.chunks:
+            self.reads += 1
+            yield chunk
+
+    def close(self):
+        self.closed = True
+
+
+def test_cloud_list_withholds_unsafe_text_but_keeps_both_memory_ids(monkeypatch, capsys):
+    unsafe_id, safe_id = str(uuid4()), str(uuid4())
+
+    def provider(request):
+        if request.url.path == "/auth/v1/user":
+            return identify(request)
+        return httpx.Response(
+            200,
+            json=[
+                {"memory_id": unsafe_id, "text": "unsafe\n\x1b[2J content"},
+                {"memory_id": safe_id, "text": "삭제 가능한 백업"},
+            ],
+        )
+
+    result, requests, _, error = run(
+        monkeypatch, ["list-cloud"], answers=["CONNECT"], token=user_token(), respond=provider
+    )
+    assert result == 0 and not error
+    assert len(requests) == 2
+    output = capsys.readouterr().out
+    assert f"{unsafe_id} [text withheld]" in output
+    assert f"{safe_id} 삭제 가능한 백업" in output
+    assert "unsafe" not in output and "\x1b" not in output
+
+
+def test_provider_error_status_is_checked_without_reading_body(monkeypatch):
+    body = RecordedBody(b"must not be read")
+    result, requests, _, error = run(
+        monkeypatch,
+        ["list-cloud"],
+        answers=["CONNECT"],
+        token=user_token(),
+        respond=lambda _: httpx.Response(401, stream=body),
+    )
+    assert result == 2 and len(requests) == 1 and "HTTP 401" in error
+    assert body.closed and body.reads == 0
+
+
+def test_successful_post_does_not_read_unused_body(monkeypatch, local_memories):
+    data, ids = local_memories
+    body = RecordedBody(b"not part of the backup API contract")
+
+    def provider(request):
+        assert request.headers["Accept-Encoding"] == "identity"
+        if request.url.path == "/auth/v1/user":
+            return identify(request)
+        return httpx.Response(201, stream=body)
+
+    result, requests, _, error = run(
+        monkeypatch,
+        ["backup", "--data-dir", data, ids["local_private"]],
+        answers=["CONNECT", "BACKUP"],
+        token=user_token(),
+        respond=provider,
+    )
+    assert result == 0 and len(requests) == 2 and not error
+    assert body.closed and body.reads == 0
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [{"Content-Encoding": "gzip"}, {"Content-Encoding": "br"}, {"Content-Length": "524289"}],
+)
+def test_rejects_unexpected_encoding_or_oversize_header_without_reading_body(headers, monkeypatch):
+    body = RecordedBody(b"must not be decoded or read")
+    result, requests, _, error = run(
+        monkeypatch,
+        ["list-cloud"],
+        answers=["CONNECT"],
+        token=user_token(),
+        respond=lambda _: httpx.Response(200, stream=body, headers=headers),
+    )
+    assert result == 2 and len(requests) == 1 and "Supabase" in error
+    assert body.closed and body.reads == 0
+
+
+def test_rejects_json_beyond_limit_even_without_content_length(monkeypatch):
+    body = RecordedBody(b"x" * 524288, b"y", b"must not read after hitting the limit")
+    result, requests, _, error = run(
+        monkeypatch,
+        ["list-cloud"],
+        answers=["CONNECT"],
+        token=user_token(),
+        respond=lambda _: httpx.Response(200, stream=body),
+    )
+    assert result == 2 and len(requests) == 1 and "too large" in error
+    assert body.closed and body.reads == 2
+
+
+def test_accepts_identity_json_at_exact_limit(monkeypatch):
+    user = json.dumps({"id": OWNER, "is_anonymous": False}).encode()
+    body = RecordedBody(user, b" " * (524288 - len(user)))
+
+    def provider(request):
+        if request.url.path == "/auth/v1/user":
+            return httpx.Response(
+                200,
+                stream=body,
+                headers={"Content-Encoding": "identity", "Content-Length": "524288"},
+            )
+        return httpx.Response(200, json=[])
+
+    result, requests, _, error = run(
+        monkeypatch, ["list-cloud"], answers=["CONNECT"], token=user_token(), respond=provider
+    )
+    assert result == 0 and len(requests) == 2 and not error
+    assert body.closed and body.reads == 2
+
+
+def test_cyclic_sqlite_symlink_fails_with_safe_diagnostic(tmp_path, monkeypatch, capsys):
+    file = tmp_path / "local_private" / "state.sqlite3"
+    file.parent.mkdir()
+    try:
+        file.symlink_to(file.name)
+    except OSError:
+        pytest.skip("Creating file symlinks requires Windows privileges on some hosts")
+    result, requests, prompts, error = run(monkeypatch, ["list-local", "--data-dir", tmp_path])
+    assert result == 2 and not requests and not prompts
+    assert "resolve the private local database path" in error
+    assert str(tmp_path) not in error and not capsys.readouterr().out

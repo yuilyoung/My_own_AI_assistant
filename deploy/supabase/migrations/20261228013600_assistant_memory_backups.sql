@@ -22,21 +22,21 @@ create policy "list own assistant backups"
     on public.assistant_memory_backups for select to authenticated
     using (
         owner_id = (select auth.uid())
-        and ((select auth.jwt()) ->> 'is_anonymous') = 'false'
+        and ((select auth.jwt()) -> 'is_anonymous') = 'false'::jsonb
     );
 
 create policy "create own assistant backups"
     on public.assistant_memory_backups for insert to authenticated
     with check (
         owner_id = (select auth.uid())
-        and ((select auth.jwt()) ->> 'is_anonymous') = 'false'
+        and ((select auth.jwt()) -> 'is_anonymous') = 'false'::jsonb
     );
 
 create policy "remove own assistant backups"
     on public.assistant_memory_backups for delete to authenticated
     using (
         owner_id = (select auth.uid())
-        and ((select auth.jwt()) ->> 'is_anonymous') = 'false'
+        and ((select auth.jwt()) -> 'is_anonymous') = 'false'::jsonb
     );
 
 commit;

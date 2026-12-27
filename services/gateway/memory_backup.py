@@ -19,6 +19,7 @@ from uuid import UUID
 import httpx
 
 _TABLE_PATH = "/rest/v1/assistant_memory_backups"
+_MAX_JSON_BYTES = 512 * 1024
 
 
 class BackupError(Exception):
@@ -65,13 +66,16 @@ def _uuid(value: object) -> str:
     return parsed
 
 
-def _memory(memory_id: object, text: object) -> Memory:
-    memory_id = _uuid(memory_id)
+def _memory_text(text: object) -> str:
     if not isinstance(text, str) or not text.strip() or len(text) > 500:
         raise BackupError("Memory text must contain 1 to 500 characters.")
     if any(unicodedata.category(char) in {"Cc", "Cf", "Cs", "Zl", "Zp"} for char in text):
         raise BackupError("Memory contains control, formatting or line separator characters.")
-    return Memory(memory_id, text)
+    return text
+
+
+def _memory(memory_id: object, text: object) -> Memory:
+    return Memory(_uuid(memory_id), _memory_text(text))
 
 
 def _read_local(data_dir: Path, memory_id: str | None = None) -> tuple[list[Memory], int]:
@@ -79,6 +83,9 @@ def _read_local(data_dir: Path, memory_id: str | None = None) -> tuple[list[Memo
         root = data_dir.resolve(strict=True)
         expected = root / "local_private" / "state.sqlite3"
         path = expected.resolve(strict=True)
+    except (OSError, RuntimeError):
+        raise BackupError("Cannot resolve the private local database path.") from None
+    try:
         if path != expected or not path.is_file():
             raise BackupError("Expected an ordinary local_private/state.sqlite3 file.")
         with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
@@ -138,27 +145,61 @@ class SupabaseBackup:
         self.client = client
         self.owner_id: str | None = None
 
-    def _request(self, method: str, path: str, *, expected: tuple[int, ...], **kwargs):
+    def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        expected: tuple[int, ...],
+        read_json: bool = False,
+        headers: dict[str, str] | None = None,
+        **kwargs,
+    ):
+        request_headers = httpx.Headers(headers)
+        request_headers["Accept-Encoding"] = "identity"
         try:
-            response = self.client.request(method, path, **kwargs)
+            with self.client.stream(method, path, headers=request_headers, **kwargs) as response:
+                if response.status_code not in expected:
+                    raise BackupError(
+                        f"Supabase did not accept this request (HTTP {response.status_code}). "
+                        "The local memory was not changed."
+                    )
+                if (
+                    response.headers.get("content-encoding", "identity").strip().lower()
+                    != "identity"
+                ):
+                    raise BackupError("Supabase returned an unsupported content encoding.")
+                if read_json:
+                    return self._bounded_json(response)
         except httpx.HTTPError:
             raise BackupError("Cannot reach Supabase. The local memory was not changed.") from None
-        if response.status_code not in expected:
-            raise BackupError(
-                f"Supabase did not accept this request (HTTP {response.status_code}). "
-                "The local memory was not changed."
-            )
-        return response
 
     @staticmethod
-    def _json(response: httpx.Response):
+    def _bounded_json(response: httpx.Response):
+        content_length = response.headers.get("content-length")
+        if content_length is not None:
+            try:
+                size = int(content_length)
+            except ValueError:
+                raise BackupError("Supabase returned an invalid content length.") from None
+            if size > _MAX_JSON_BYTES:
+                raise BackupError("Supabase returned a JSON response that is too large.")
+            if size < 0:
+                raise BackupError("Supabase returned an invalid content length.")
+        body = bytearray()
+        # Only identity encoding reaches here. iter_bytes also works for responses
+        # that the injected transport has already loaded.
+        for chunk in response.iter_bytes():
+            if len(body) + len(chunk) > _MAX_JSON_BYTES:
+                raise BackupError("Supabase returned a JSON response that is too large.")
+            body.extend(chunk)
         try:
-            return response.json()
+            return json.loads(body)
         except (ValueError, RecursionError):
             raise BackupError("Supabase returned an unexpected response.") from None
 
     def confirm_identity(self, subject: str) -> str:
-        user = self._json(self._request("GET", "/auth/v1/user", expected=(200,)))
+        user = self._request("GET", "/auth/v1/user", expected=(200,), read_json=True)
         if (
             not isinstance(user, dict)
             or user.get("id") != subject
@@ -185,39 +226,45 @@ class SupabaseBackup:
         )
 
     def list(self, offset: int) -> list[Memory]:
-        result = self._json(
-            self._request(
-                "GET",
-                _TABLE_PATH,
-                expected=(200,),
-                params={
-                    **self._owner_filter(),
-                    "select": "memory_id,text",
-                    "order": "created_at.desc,memory_id.asc",
-                    "limit": "50",
-                    "offset": str(offset),
-                },
-            )
+        result = self._request(
+            "GET",
+            _TABLE_PATH,
+            expected=(200,),
+            read_json=True,
+            params={
+                **self._owner_filter(),
+                "select": "memory_id,text",
+                "order": "created_at.desc,memory_id.asc",
+                "limit": "50",
+                "offset": str(offset),
+            },
         )
         if not isinstance(result, list) or len(result) > 50:
             raise BackupError("Supabase returned an unexpected backup list.")
         if any(not isinstance(row, dict) or row.keys() != {"memory_id", "text"} for row in result):
             raise BackupError("Supabase returned an unexpected backup record.")
-        return [_memory(row["memory_id"], row["text"]) for row in result]
+        memories = []
+        for row in result:
+            memory_id = _uuid(row["memory_id"])
+            try:
+                text = _memory_text(row["text"])
+            except BackupError:
+                text = "[text withheld]"
+            memories.append(Memory(memory_id, text))
+        return memories
 
     def delete(self, memory_id: str) -> bool:
-        result = self._json(
-            self._request(
-                "DELETE",
-                _TABLE_PATH,
-                expected=(200,),
-                params={
-                    **self._owner_filter(),
-                    "memory_id": "eq." + memory_id,
-                    "select": "memory_id",
-                },
-                headers={"Prefer": "return=representation"},
-            )
+        result = self._request(
+            "DELETE",
+            _TABLE_PATH,
+            expected=(200,),
+            read_json=True,
+            params={
+                **self._owner_filter(),
+                "memory_id": "eq." + memory_id,
+                "select": "memory_id",
+            },
+            headers={"Prefer": "return=representation"},
         )
         if result not in ([], [{"memory_id": memory_id}]):
             raise BackupError("Supabase could not confirm the deletion result.")

@@ -66,8 +66,8 @@ $env:ASSISTANT_SUPABASE_PUBLISHABLE_KEY = '<해당 프로젝트의 publishable �
 ```
 
 1. 같은 프로젝트의 기존 Auth 로그인에서 발행한 본인의 **비익명 사용자 액세스 토큰**을, 명령의 숨김 입력에만 넣습니다. 이 후보는 Auth 가입·로그인 화면을 추가하지 않습니다. 사용 가능한 테스트 Auth 세션이 없으면 Cloud 동작을 시작하지 않습니다. 프로젝트 서비스 키, 갱신 토큰, Gateway 토큰은 이 입력에 쓰지 않습니다.
-2. CLI는 먼저 목적지와 선택한 내용을 표시합니다. `CONNECT` 확인 뒤 Supabase Auth가 검증한 계정 ID를 보여주고, `BACKUP` 확인 뒤 ID와 텍스트만 보냅니다. 사용자 아이디는 데이터베이스에서 `auth.uid()`로 정합니다. 문자열 제어 문자를 포함하여 안전하게 표시할 수 없는 텍스트는 복사되지 않습니다.
-3. 동일 사용자·기억 ID의 재시도는 기존 복사본을 유지합니다. 목록은 사용자별 50건 단위입니다. 로컬에서 지운 기억의 클라우드 사본은 `delete-cloud`로 별도 삭제합니다. 클라우드 삭제는 로컬 기억에 영향을 주지 않습니다. Auth 계정 삭제 시 관계형 테이블은 연쇄 삭제합니다. 공급자의 백업·로그 보관은 별도 정책입니다.
+2. CLI는 먼저 목적지와 선택한 내용을 표시합니다. `CONNECT` 확인 뒤 Supabase Auth가 검증한 계정 ID를 보여주고, `BACKUP` 확인 뒤 ID와 텍스트만 보냅니다. 사용자 아이디는 데이터베이스에서 `auth.uid()`로 정합니다. 안전하게 표시할 수 없는 로컬 텍스트는 복사하지 않습니다. 이미 서버에 이런 텍스트가 있다면 목록에 그 ID와 표시 생략 안내를 남겨 삭제할 수 있게 합니다.
+3. 동일 사용자·기억 ID의 재시도는 기존 복사본을 유지합니다. 목록은 사용자별 50건 단위입니다. 로컬에서 지운 기억의 클라우드 사본은 `delete-cloud`로 별도 삭제합니다. 클라우드 삭제는 로컬 기억에 영향을 주지 않습니다. Auth 계정 삭제 시 관계형 테이블은 연쇄 삭제합니다. 로그, 서비스 관리자 접근 및 공급자의 백업·삭제 보관은 별도 정책입니다. 선택한 텍스트는 앱에서 별도로 암호화하지 않고 HTTPS로 Supabase에 전달합니다.
 4. 외부 전송 목적, 저장 위치와 기간, 삭제 방법을 서비스 고지에 반영하세요. 출시 초기에는 민감한 정보의 백업을 허용할 법적 근거, 상업 플랜 비용, 권한 분리와 사고 대응을 실제로 검토해야 합니다. [Supabase 일반 요금](https://supabase.com/docs/guides/platform/billing-on-supabase) · [API 키와 시크릿](https://supabase.com/docs/guides/getting-started/api-keys) · [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) · [브랜치 비용](https://supabase.com/docs/guides/platform/manage-your-usage/branching)
 
 ## 발행 전 점검표
@@ -80,3 +80,13 @@ $env:ASSISTANT_SUPABASE_PUBLISHABLE_KEY = '<해당 프로젝트의 publishable �
 ## 유료 서비스에 앞서 확인할 사항
 
 초기 공개 체험 범위는 작은 설치 입구와 기존 제품의 고정 데모로 한정할 수 있습니다. Windows 사용자는 자신의 장치 모델을 구성해 계속 쓸 수 있습니다. 이용권 판매를 시작하려면 상업 플랜, 비용 상한, 사용자별 인증과 허용 기능, 결제 성공·취소·만료·환불, 개인 데이터 삭제와 연락 창구를 시험해야 합니다. 기존 로컬 이용권 발급 흐름과 Supabase의 기억 백업 계정은 서로 다른 기능입니다. 이번 설정은 결제, 이용권 발급 자동화, 운영 데이터 가져오기 기능을 연결하지 않습니다.
+
+## Supabase 정책을 로컬로 확인하기
+
+`deploy/supabase/tests/pglite_auth_fixture.sql`은 비어 있는 테스트 데이터베이스에 합성 Auth 역할과 함수를 만듭니다. PGlite 0.6.4에서 이 fixture, 마이그레이션, `deploy/supabase/tests/assistant_memory_backup_roles.sql` 순서로 실행합니다. fixture는 호스팅된 데이터베이스에 적용하지 않습니다. 브라우저에서 만든 합성 기억을 로컬 CLI로 조회하는 검사와 Python MockTransport 검사도 별도로 실행합니다.
+
+```sh
+python -m pytest -q services/gateway/tests/test_memory_backup.py services/gateway/tests/test_cloud_launcher.py
+```
+
+이 검사는 PostgreSQL 정책과 클라이언트의 요청 경계를 확인합니다. 실제 Supabase Auth의 토큰 발급, 프로젝트의 PostgREST 설정과 권한, 호스팅 프리뷰는 소유자가 승인한 비운영 환경에서 검증합니다.
