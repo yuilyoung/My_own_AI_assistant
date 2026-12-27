@@ -1,6 +1,6 @@
 # AI 비서 빌드 검증과 운영 승인
 
-최종 확인 지점은 `Verified release gate`다. [주 워크플로](../.github/workflows/web-ci.yml)와 [엔진 검사](../.github/workflows/tests.yml)를 함께 적용한다. 이 변경은 운영 자격 증명이나 배포 권한을 요구하지 않는다. **현재 운영 작업은 비활성이다. 기존 Render 서비스의 자동 배포는 별도 설정이므로 이 변경만으로 멈추지 않는다.**
+최종 확인 지점은 `Verified release gate`다. [워크플로](../.github/workflows/web-ci.yml)의 엔진 검사 네 개는 기존 보호 규칙과 같은 표시 이름으로 실행한다. 네 작업은 공통 YAML 단계와 각 실행 환경의 독립 증거를 사용한다. 이 변경은 운영 자격 증명이나 배포 권한을 요구하지 않는다. **현재 운영 작업은 비활성이다. 기존 Render 서비스의 자동 배포는 별도 설정이므로 이 변경만으로 멈추지 않는다.**
 
 ## 어떤 실행을 신뢰하는가
 
@@ -42,9 +42,9 @@ python scripts/delivery.py review --packet "$PACKET" --sha "$SHA" \
 
 ## 운영 전환 순서
 
-1. **원격 반영 전** 일용님의 별도 승인을 받아 [기존 Render 서비스](https://dashboard.render.com/web/srv-dbndkiff3r2c738c5arg)의 Auto-Deploy를 Off로 전환한다. 진행 중 배포와 유료 미리보기, 연결된 별도 자동화를 확인한다. After CI Checks Pass는 건너뛴 작업이나 승인 요구를 대신하지 못한다. 연결 브랜치 `deploy/render-web`에는 직접 푸시하지 않는다.
+1. **원격 반영 전** [기존 Render 서비스](https://dashboard.render.com/web/srv-dbndkiff3r2c738c5arg)의 Auto-Deploy가 Off인지 확인한다. 진행 중 배포, 미리보기, 저장소 웹훅과 외부 배포 자동화를 점검한다. After CI Checks Pass는 건너뛴 작업이나 승인 요구를 대신하지 못한다. 연결 브랜치 `deploy/render-web`에는 직접 푸시하지 않는다.
 2. `main`과 `deploy/render-web`의 음성 입력·취소·전사·지연 관련 차이를 검토한 전용 PR로 정리한다. 서비스 후보 및 별도 실사 작업은 따로 검토하고 통합 후 ZIP을 다시 빌드해 전체 검증한다. 승인 대상 ref는 최종적으로 main 하나로 고정한다.
-3. 양쪽 브랜치에 직접 푸시·강제 푸시·우회를 차단한다. 리뷰와 최신 커밋 재승인, GitHub Actions 출처의 필수 `Verified release gate`, 워크플로·검증 코드·Dockerfile 변경의 독립 검토를 요구한다. 중복된 검사 이름을 없애고 실제 실패 PR의 병합 차단까지 검증한다. PR 미리보기의 비용과 워크플로 쓰기 권한이 확인된 뒤에만 초안을 연다.
+3. 양쪽 브랜치에 직접 푸시·강제 푸시·우회를 차단한다. 리뷰와 최신 커밋 재승인, GitHub Actions 출처의 필수 `Verified release gate`, 워크플로·검증 코드·Dockerfile 변경의 독립 검토를 요구한다. 현재 필수 검사 8개 이름을 유지한다. 초안 PR에서 같은 이름과 발행 앱이 확인된 뒤 최종 gate의 필수 등록과 실패 시 병합 차단을 검증한다. PR 미리보기의 비용과 워크플로 쓰기 권한이 확인된 뒤에만 초안을 연다.
 4. 요금제와 권한이 허용하면 관리자가 미리 `production` 환경을 만들고 허용 브랜치를 main으로 명시한다. 일용님의 실제 GitHub 계정 한 명만 필수 승인자로 지정하고 자기 승인 및 관리자 우회를 금지한다. 다른 권한자가 실행해야 한다. 별도 실행자가 없거나 보호를 확인할 수 없으면 운영 단계를 계속 잠근다. 처음부터 환경 이름만 참조하면 보호 없이 환경이 생성될 수 있다.
 5. 현재 Git 기반 Render 빌드는 같은 SHA라도 새 이미지를 만든다. 기존 사설 레지스트리·접근 범위·비용과 Render의 digest 고정 승격 지원이 확인되기 전에는 이미지 푸시와 자동 승격을 사용하지 않는다. 추후 승인된 별도 변경에서만 검증한 tar를 재빌드 없이 비공개 저장소에 등록하고 registry digest 및 이미지 ID를 대조한다. 해당 digest의 QA와 일용님의 승인을 받은 후 운영 재검증 작업에서 최신 main, 실행, 만료, 환경 규칙, 대상 서비스 ID와 digest를 다시 확인한다. 일치하지 않으면 중단한다. 이 변경에는 운영 API 호출이 없다.
 6. 승인자는 저장소·SHA·run·attempt·QA·이미지 ID·artifact digest·registry digest·직전 정상 배포와 복구 허용 범위를 한 기록으로 확인한다. 보호 환경이 없으면 접근을 제한한 수동 변경 기록과 별도 실행자 검토를 사용하고, 동일 이미지 검증이 불가능하면 승격하지 않는다. 소스 재빌드 방식 전환은 별도 승인과 새 QA가 필요하다.

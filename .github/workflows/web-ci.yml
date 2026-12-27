@@ -14,32 +14,91 @@ permissions:
 
 jobs:
   linux-311:
-    uses: ./.github/workflows/tests.yml
-    with:
-      runner: ubuntu-latest
-      python: '3.11'
-      key: linux-311
+    name: test (ubuntu-latest, 3.11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ENGINE_RUNNER: ubuntu-latest
+      ENGINE_PYTHON_VERSION: '3.11'
+      DELIVERY_JOB_KEY: linux-311
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
+    steps: &engine-acceptance
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ env.ENGINE_PYTHON_VERSION }}
+      - id: node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+      - id: deps
+        run: python -m pip install -r requirements-dev.txt
+      - id: suites
+        name: Run Python and Node suites and score software checks
+        env:
+          ACCEPTANCE_REPORT_PATH: ${{ runner.temp }}/acceptance-report.json
+        run: python scripts/check_acceptance.py
+      - id: validate
+        name: Require every acceptance group for delivery
+        env:
+          ACCEPTANCE_REPORT_PATH: ${{ runner.temp }}/acceptance-report.json
+        run: python scripts/delivery.py acceptance
+      - id: report
+        name: Preserve the structured report even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: acceptance-${{ env.ENGINE_RUNNER }}-py${{ env.ENGINE_PYTHON_VERSION }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/acceptance-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - id: stamp
+        shell: bash
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          CHECK_KEY: ${{ env.DELIVERY_JOB_KEY }}
+        run: python scripts/delivery.py stamp --job "$CHECK_KEY"
 
   linux-313:
-    uses: ./.github/workflows/tests.yml
-    with:
-      runner: ubuntu-latest
-      python: '3.13'
-      key: linux-313
+    name: test (ubuntu-latest, 3.13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ENGINE_RUNNER: ubuntu-latest
+      ENGINE_PYTHON_VERSION: '3.13'
+      DELIVERY_JOB_KEY: linux-313
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
+    steps: *engine-acceptance
 
   windows-311:
-    uses: ./.github/workflows/tests.yml
-    with:
-      runner: windows-latest
-      python: '3.11'
-      key: windows-311
+    name: test (windows-latest, 3.11)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      ENGINE_RUNNER: windows-latest
+      ENGINE_PYTHON_VERSION: '3.11'
+      DELIVERY_JOB_KEY: windows-311
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
+    steps: *engine-acceptance
 
   windows-313:
-    uses: ./.github/workflows/tests.yml
-    with:
-      runner: windows-latest
-      python: '3.13'
-      key: windows-313
+    name: test (windows-latest, 3.13)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      ENGINE_RUNNER: windows-latest
+      ENGINE_PYTHON_VERSION: '3.13'
+      DELIVERY_JOB_KEY: windows-313
+    outputs:
+      proof: ${{ steps.stamp.outputs.proof }}
+    steps: *engine-acceptance
 
   quality:
     runs-on: ubuntu-latest

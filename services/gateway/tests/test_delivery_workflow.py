@@ -23,28 +23,45 @@ def load(name):
     return yaml.load((WORKFLOWS / name).read_text(encoding="utf8"), Loader=yaml.BaseLoader)
 
 
-def test_single_graph_includes_every_branch_and_no_partial_matrix():
+def test_single_graph_preserves_the_required_check_names():
     ci = load("web-ci.yml")
     assert set(ci["on"]) == {"pull_request", "push"}
     assert ci["on"]["push"] == {"branches": ["main"]}
     assert not ci["on"]["pull_request"]
-    assert set(load("tests.yml")["on"]) == {"workflow_call"}
     jobs = ci["jobs"]
     assert set(jobs) == EXPECTED | {"staging-qa", "release-gate", "production"}
     for platform, runner in [("linux", "ubuntu-latest"), ("windows", "windows-latest")]:
         for version in ("3.11", "3.13"):
             key = f"{platform}-{version.replace('.', '')}"
-            assert jobs[key]["uses"] == "./.github/workflows/tests.yml"
-            assert jobs[key]["with"] == {"runner": runner, "python": version, "key": key}
+            job = jobs[key]
+            assert job["name"] == f"test ({runner}, {version})"
+            assert job["runs-on"] == runner
+            assert job["env"] == {
+                "ENGINE_RUNNER": runner,
+                "ENGINE_PYTHON_VERSION": version,
+                "DELIVERY_JOB_KEY": key,
+            }
+            assert "uses" not in job
+    assert {jobs[key].get("name", key) for key in EXPECTED} == {
+        "test (ubuntu-latest, 3.11)",
+        "test (ubuntu-latest, 3.13)",
+        "test (windows-latest, 3.11)",
+        "test (windows-latest, 3.13)",
+        "quality",
+        "frontend",
+        "avatar-studio",
+        "windows-production-smoke",
+    }
+    assert not (WORKFLOWS / "tests.yml").exists()
     assert set(jobs["staging-qa"]["needs"]) == EXPECTED
     assert set(jobs["release-gate"]["needs"]) == EXPECTED | {"staging-qa"}
     assert jobs["release-gate"]["if"] == "always()"
 
 
 def test_no_ambient_credentials_mutable_actions_or_silent_uploads():
-    for name in ("tests.yml", "web-ci.yml"):
-        workflow = load(name)
-        text = (WORKFLOWS / name).read_text(encoding="utf8")
+    for path in WORKFLOWS.glob("*.yml"):
+        workflow = load(path.name)
+        text = path.read_text(encoding="utf8")
         for term in (
             "secrets.",
             "secrets:",
@@ -102,7 +119,7 @@ def test_production_disabled_without_external_protection():
 
 
 def test_engine_stamp_shell_and_release_dependencies_match():
-    steps = load("tests.yml")["jobs"]["test"]["steps"]
+    steps = load("web-ci.yml")["jobs"]["windows-311"]["steps"]
     stamp = next(s for s in steps if s.get("id") == "stamp")
     assert stamp["shell"] == "bash" and '"$CHECK_KEY"' in stamp["run"]
     dockerfile = (ROOT / "Dockerfile").read_text()
@@ -114,9 +131,8 @@ def test_yaml_covers_every_evidence_step_and_archives_qa_verbatim():
     from scripts import delivery
 
     jobs = load("web-ci.yml")["jobs"]
-    engines = load("tests.yml")["jobs"]["test"]
     for job in delivery.STEPS:
-        graph = engines if job in delivery.ENGINES else jobs[job]
+        graph = jobs[job]
         records = {s["id"]: s for s in graph["steps"]}
         assert set(records) == set(delivery.STEPS[job].split()) | set(delivery.UPLOADS[job]) | {
             "stamp"
