@@ -288,8 +288,6 @@ def _read_user_token() -> str:
 
 
 def _cloud(args, project: SupabaseProject, memory: Memory | None, *, transport=None) -> int:
-    if not all(stream.isatty() for stream in (sys.stdin, sys.stdout, sys.stderr)):
-        raise BackupError("Cloud backup commands require an interactive terminal.")
     print(f"Supabase destination: {project.origin}")
     if memory is not None:
         print(f"Selected private assistant memory: {memory.memory_id}")
@@ -361,11 +359,14 @@ def main(argv: list[str] | None = None, *, transport=None) -> int:
             raise BackupError("Offset must be between 0 and 10000.")
         if hasattr(args, "memory_id"):
             args.memory_id = _uuid(args.memory_id)
+        project = SupabaseProject.from_env()
+        if not all(stream.isatty() for stream in (sys.stdin, sys.stdout, sys.stderr)):
+            raise BackupError("Cloud backup commands require an interactive terminal.")
         memory = None
         if args.command == "backup":
             selected, _ = _read_local(args.data_dir, args.memory_id)
             (memory,) = selected
-        return _cloud(args, SupabaseProject.from_env(), memory, transport=transport)
+        return _cloud(args, project, memory, transport=transport)
     except (EOFError, KeyboardInterrupt):
         print("Interrupted. A request already sent may have completed.", file=sys.stderr)
         return 1

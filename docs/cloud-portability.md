@@ -65,7 +65,7 @@ $env:ASSISTANT_SUPABASE_PUBLISHABLE_KEY = '<해당 프로젝트의 publishable �
 & $assistantPython -m gateway.memory_backup delete-cloud '<삭제할 복사본 UUID>'
 ```
 
-1. 같은 프로젝트의 기존 Auth 로그인에서 발행한 본인의 **비익명 사용자 액세스 토큰**을, 명령의 숨김 입력에만 넣습니다. 이 후보는 Auth 가입·로그인 화면을 추가하지 않습니다. 사용 가능한 테스트 Auth 세션이 없으면 Cloud 동작을 시작하지 않습니다. 프로젝트 서비스 키, 갱신 토큰, Gateway 토큰은 이 입력에 쓰지 않습니다.
+1. 클라우드 명령은 프로젝트 설정과 대화형 터미널을 확인한 뒤 선택한 로컬 기억을 읽습니다. 설정이 없거나 출력을 파일로 보내면 명령을 중단합니다. 오프라인에서도 `list-local`을 실행할 수 있습니다. 같은 프로젝트의 기존 Auth 로그인에서 발행한 본인의 **비익명 사용자 액세스 토큰**은 명령의 숨김 입력에만 넣습니다. 이 후보는 Auth 가입·로그인 화면을 추가하지 않습니다. 프로젝트 서비스 키, 갱신 토큰, Gateway 토큰은 이 입력에 쓰지 않습니다.
 2. CLI는 먼저 목적지와 선택한 내용을 표시합니다. `CONNECT` 확인 뒤 Supabase Auth가 검증한 계정 ID를 보여주고, `BACKUP` 확인 뒤 ID와 텍스트만 보냅니다. 사용자 아이디는 데이터베이스에서 `auth.uid()`로 정합니다. 안전하게 표시할 수 없는 로컬 텍스트는 복사하지 않습니다. 이미 서버에 이런 텍스트가 있다면 목록에 그 ID와 표시 생략 안내를 남겨 삭제할 수 있게 합니다.
 3. 동일 사용자·기억 ID의 재시도는 기존 복사본을 유지합니다. 목록은 사용자별 50건 단위입니다. 로컬에서 지운 기억의 클라우드 사본은 `delete-cloud`로 별도 삭제합니다. 클라우드 삭제는 로컬 기억에 영향을 주지 않습니다. Auth 계정 삭제 시 관계형 테이블은 연쇄 삭제합니다. 로그, 서비스 관리자 접근 및 공급자의 백업·삭제 보관은 별도 정책입니다. 선택한 텍스트는 앱에서 별도로 암호화하지 않고 HTTPS로 Supabase에 전달합니다.
 4. 외부 전송 목적, 저장 위치와 기간, 삭제 방법을 서비스 고지에 반영하세요. 출시 초기에는 민감한 정보의 백업을 허용할 법적 근거, 상업 플랜 비용, 권한 분리와 사고 대응을 실제로 검토해야 합니다. [Supabase 일반 요금](https://supabase.com/docs/guides/platform/billing-on-supabase) · [API 키와 시크릿](https://supabase.com/docs/guides/getting-started/api-keys) · [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) · [브랜치 비용](https://supabase.com/docs/guides/platform/manage-your-usage/branching)

@@ -264,6 +264,31 @@ def test_cloud_operations_require_interactive_stdin_and_stderr(monkeypatch):
 
 
 @pytest.mark.parametrize(
+    ("unset", "tty_stdout", "diagnostic"),
+    [
+        ("ASSISTANT_SUPABASE_PROJECT_REF", True, "ASSISTANT_SUPABASE_PROJECT_REF"),
+        ("ASSISTANT_SUPABASE_PUBLISHABLE_KEY", True, "ASSISTANT_SUPABASE_PUBLISHABLE_KEY"),
+        (None, False, "interactive terminal"),
+    ],
+)
+def test_backup_checks_setup_before_reading_private_memory(
+    monkeypatch, tmp_path, unset, tty_stdout, diagnostic
+):
+    if unset is not None:
+        monkeypatch.delenv(unset)
+
+    def read_local(*_):
+        pytest.fail("A failed backup prerequisite must not open private SQLite.")
+
+    monkeypatch.setattr(cli, "_read_local", read_local)
+    result, requests, prompts, error = run(
+        monkeypatch, ["backup", "--data-dir", tmp_path, OWNER], tty_stdout=tty_stdout
+    )
+    assert result == 2 and not requests and not prompts
+    assert diagnostic in error
+
+
+@pytest.mark.parametrize(
     "status,identity",
     [
         (401, {"detail": REMOTE_MESSAGE}),
