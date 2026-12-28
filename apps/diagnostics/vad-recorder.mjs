@@ -10,7 +10,7 @@ export class VadMicrophoneRecorder extends MicrophoneRecorder {
     super.cancel();
   }
 
-  async start(onComplete = () => {}, onFailure = () => {}) {
+  async start(onComplete = () => {}, onFailure = () => {}, onSpeechStart = () => {}) {
     this.cancel();
     const generation = this.generation;
     const capture = {chunks: [], frames: 0, done: false};
@@ -53,6 +53,7 @@ export class VadMicrophoneRecorder extends MicrophoneRecorder {
         if (data?.type === 'speech-start' && !capture.started) {
           capture.started = true;
           watchdog(32_000, '발화 종료 감지 시간이 초과되었습니다.');
+          try { onSpeechStart(); } catch { fail('발화 시작 처리에 실패했습니다.'); }
           return;
         }
         if (data?.type === 'utterance' && capture.started &&

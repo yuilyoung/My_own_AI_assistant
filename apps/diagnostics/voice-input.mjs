@@ -1,7 +1,7 @@
 // Session-bound workflow. A transcript goes to the composer, never directly to a tool/LLM.
 export class VoiceInput {
-  constructor({recorder, request, onResult = () => {}, onState = () => {}, onError = () => {}, interval = 250}) {
-    Object.assign(this, {recorder, request, onResult, onState, onError, interval});
+  constructor({recorder, request, onResult = () => {}, onState = () => {}, onError = () => {}, onSpeechStart = () => {}, interval = 250}) {
+    Object.assign(this, {recorder, request, onResult, onState, onError, onSpeechStart, interval});
     this.epoch = 0; this.kind = 'idle'; this.active = null; this.controller = null;
   }
   state(kind) { this.kind = kind; this.onState(kind); }
@@ -27,6 +27,8 @@ export class VoiceInput {
         if (this.epoch !== epoch) return;
         this.cancel();
         this.onError(error);
+      }, () => {
+        if (this.epoch === epoch && ['opening', 'recording'].includes(this.kind)) this.onSpeechStart(sid);
       });
       if (this.epoch === epoch) this.state('recording');
     } catch (error) {
