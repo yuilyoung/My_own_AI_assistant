@@ -5,7 +5,7 @@ import {
   act,
   cleanup,
   render,
-  screen,
+  fireEvent,
   waitFor,
   within,
 } from "@testing-library/react";
@@ -22,6 +22,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Complete fixture entry in one event. The cases still use user-event
+// submit clicks and keep their original async assertions.
+function setTextFixture(control: HTMLElement, value: string) {
+  fireEvent.change(control, { target: { value } });
+}
+
 it("keeps mode changes out of a pending connection and cancels it on disconnect", async () => {
   let resolveStatus!: (value: Response) => void;
   const fetchStatus = vi.fn(
@@ -32,13 +38,13 @@ it("keeps mode changes out of a pending connection and cancels it on disconnect"
   );
   vi.stubGlobal("fetch", fetchStatus);
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "pending-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  expect(screen.queryByRole("button", { name: "가상 소개팅" })).toBeNull();
-  expect(screen.queryByLabelText("LLM 서비스")).toBeNull();
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "pending-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  expect(view.queryByRole("button", { name: "가상 소개팅" })).toBeNull();
+  expect(view.queryByLabelText("LLM 서비스")).toBeNull();
   const signal = fetchStatus.mock.calls[0][1].signal;
-  await user.click(screen.getByRole("button", { name: /토큰 다시 입력/ }));
+  await user.click(view.getByRole("button", { name: /토큰 다시 입력/ }));
   expect(signal?.aborted).toBe(true);
   resolveStatus(
     Response.json({
@@ -48,7 +54,7 @@ it("keeps mode changes out of a pending connection and cancels it on disconnect"
       model: null,
     }),
   );
-  await screen.findByLabelText("연결 토큰");
+  await view.findByLabelText("연결 토큰");
   expect(fetchStatus).toHaveBeenCalledTimes(1);
 });
 
@@ -67,14 +73,14 @@ it("recovers from a temporary status failure without retyping the token", async 
     .mockResolvedValueOnce(new Response(null, { status: 503 }));
   vi.stubGlobal("fetch", fetchApi);
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "retry-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  expect((await screen.findByRole("alert")).textContent).toContain("503");
-  expect(screen.queryByLabelText("메시지")).toBeNull();
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "retry-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  expect((await view.findByRole("alert")).textContent).toContain("503");
+  expect(view.queryByLabelText("메시지")).toBeNull();
   expect(fetchApi).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole("button", { name: "다시 연결" }));
-  await screen.findByText("대화 준비됨");
+  await user.click(view.getByRole("button", { name: "다시 연결" }));
+  await view.findByText("대화 준비됨");
   expect(
     fetchApi.mock.calls
       .map(([url]) => url)
@@ -112,12 +118,12 @@ it("retries session creation only for the selected provider and mode", async () 
     }),
   );
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "test-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  await screen.findByText("대화 연결 대기");
-  await user.click(screen.getByRole("button", { name: "대화 연결 다시 시도" }));
-  await screen.findByText("대화 준비됨");
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "test-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  await view.findByText("대화 연결 대기");
+  await user.click(view.getByRole("button", { name: "대화 연결 다시 시도" }));
+  await view.findByText("대화 준비됨");
   expect(sessions).toHaveLength(2);
   expect(sessions[0]).toMatchObject({
     mode: "assistant",
@@ -157,16 +163,14 @@ it("rechecks an unavailable default from the open tab after configuration change
     }),
   );
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "test-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  await screen.findByText("CLOUD_MODEL 설정 필요");
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "test-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  await view.findByText("CLOUD_MODEL 설정 필요");
   expect(sessions).toEqual([]);
   configured = true;
-  await user.click(
-    screen.getByRole("button", { name: "서비스 설정 다시 확인" }),
-  );
-  await screen.findByText("대화 준비됨");
+  await user.click(view.getByRole("button", { name: "서비스 설정 다시 확인" }));
+  await view.findByText("대화 준비됨");
   expect(sessions).toEqual(["cloud"]);
 });
 
@@ -204,21 +208,20 @@ it.each([
       }),
     );
     const user = userEvent.setup();
-    render(<App />);
-    await user.type(screen.getByLabelText("연결 토큰"), "test-token");
-    await user.click(screen.getByRole("button", { name: "연결" }));
-    await screen.findByText("대화 준비됨");
-    const field = screen.getByLabelText(label, {
+    const view = within(render(<App />).container);
+    setTextFixture(view.getByLabelText("연결 토큰"), "test-token");
+    await user.click(view.getByRole("button", { name: "연결" }));
+    await view.findByText("대화 준비됨");
+    const field = view.getByLabelText(label, {
       exact: true,
     }) as HTMLInputElement;
-    await user.type(field, "saved draft");
-    await user.click(screen.getByRole("button", { name: action }));
-    await user.clear(field);
-    await user.type(field, "new draft");
+    setTextFixture(field, "saved draft");
+    await user.click(view.getByRole("button", { name: action }));
+    setTextFixture(field, "new draft");
     await act(async () => {
       release();
     });
-    await screen.findByText("saved draft");
+    await view.findByText("saved draft");
     expect(field.value).toBe("new draft");
   },
 );
@@ -261,19 +264,19 @@ it("shows a saved memory and clears its draft when a turn starts during the save
     return Response.json([]);
   });
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "test-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  await screen.findByText("대화 준비됨");
-  const draft = screen.getByLabelText("기억할 내용") as HTMLInputElement;
-  await user.type(draft, "A saved memory");
-  await user.click(screen.getByRole("button", { name: "기억 저장" }));
-  await user.type(screen.getByLabelText("메시지"), "Hello");
-  await user.click(screen.getByRole("button", { name: "전송" }));
-  await screen.findByText("Reply");
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "test-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  await view.findByText("대화 준비됨");
+  const draft = view.getByLabelText("기억할 내용") as HTMLInputElement;
+  setTextFixture(draft, "A saved memory");
+  await user.click(view.getByRole("button", { name: "기억 저장" }));
+  setTextFixture(view.getByLabelText("메시지"), "Hello");
+  await user.click(view.getByRole("button", { name: "전송" }));
+  await view.findByText("Reply");
   await act(async () => finishSave());
   expect(draft.value).toBe("");
-  expect(screen.getByText("A saved memory")).toBeTruthy();
+  expect(view.getByText("A saved memory")).toBeTruthy();
 });
 
 it("keeps the chat error visible while a failed storage list is reloaded", async () => {
@@ -299,23 +302,23 @@ it("keeps the chat error visible while a failed storage list is reloaded", async
     return Response.json([]);
   });
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "test-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  await screen.findByText("대화 준비됨");
-  await user.type(screen.getByLabelText("메시지"), "Hello");
-  await user.click(screen.getByRole("button", { name: "전송" }));
-  await screen.findByText(/HTTP 502/);
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "test-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  await view.findByText("대화 준비됨");
+  setTextFixture(view.getByLabelText("메시지"), "Hello");
+  await user.click(view.getByRole("button", { name: "전송" }));
+  await view.findByText(/HTTP 502/);
   await act(async () => finishRead(new Response(null, { status: 503 })));
-  expect(screen.queryByText(/HTTP 502/)).toBeTruthy();
-  const storage = within(screen.getByRole("region", { name: "기억과 메모" }));
+  expect(view.queryByText(/HTTP 502/)).toBeTruthy();
+  const storage = within(view.getByRole("region", { name: "기억과 메모" }));
   expect(storage.getByText(/HTTP 503/)).toBeTruthy();
   await user.click(
     storage.getByRole("button", { name: "저장 목록 다시 불러오기" }),
   );
-  await screen.findByText("Recovered memory");
-  expect(screen.queryByText(/HTTP 503/)).toBeNull();
-  expect(screen.getByText(/HTTP 502/)).toBeTruthy();
+  await view.findByText("Recovered memory");
+  expect(view.queryByText(/HTTP 503/)).toBeNull();
+  expect(view.getByText(/HTTP 502/)).toBeTruthy();
 });
 
 it("connects, labels demo, sends reviewed text and clears it on mode change", async () => {
@@ -341,45 +344,45 @@ it("connects, labels demo, sends reviewed text and clears it on mode change", as
     }),
   );
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "a".repeat(32));
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  expect(await screen.findByText(/DEMO · 고정 응답/)).toBeTruthy();
-  expect(screen.getByRole("img", { name: /기본 아바타/ })).toBeTruthy();
-  await user.selectOptions(screen.getByLabelText("아바타 종류"), "hana");
-  await user.selectOptions(screen.getByLabelText("아바타 종류"), "live2d");
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "a".repeat(32));
+  await user.click(view.getByRole("button", { name: "연결" }));
+  expect(await view.findByText(/DEMO · 고정 응답/)).toBeTruthy();
+  expect(view.getByRole("img", { name: /기본 아바타/ })).toBeTruthy();
+  await user.selectOptions(view.getByLabelText("아바타 종류"), "hana");
+  await user.selectOptions(view.getByLabelText("아바타 종류"), "live2d");
   expect(
-    (screen.getByRole("button", { name: "마이크로 입력" }) as HTMLButtonElement)
+    (view.getByRole("button", { name: "마이크로 입력" }) as HTMLButtonElement)
       .disabled,
   ).toBe(true);
-  await user.type(screen.getByLabelText("메시지"), "확인한 메시지");
+  setTextFixture(view.getByLabelText("메시지"), "확인한 메시지");
   expect(requests.filter((p) => p.endsWith("/turns"))).toHaveLength(0);
-  await user.click(screen.getByRole("button", { name: "전송" }));
-  expect(await screen.findByText("테스트 답변")).toBeTruthy();
-  await user.type(
-    screen.getByLabelText("로컬 모델 export 경로 점검"),
+  await user.click(view.getByRole("button", { name: "전송" }));
+  expect(await view.findByText("테스트 답변")).toBeTruthy();
+  setTextFixture(
+    view.getByLabelText("로컬 모델 export 경로 점검"),
     "/avatar-local/Haru/Haru.model3.json",
   );
-  await user.type(screen.getByLabelText("메시지"), "이전 모드 초안");
-  await user.click(screen.getByRole("button", { name: "가상 소개팅" }));
+  setTextFixture(view.getByLabelText("메시지"), "이전 모드 초안");
+  await user.click(view.getByRole("button", { name: "가상 소개팅" }));
   await waitFor(() =>
-    expect((screen.getByLabelText("메시지") as HTMLTextAreaElement).value).toBe(
+    expect((view.getByLabelText("메시지") as HTMLTextAreaElement).value).toBe(
       "",
     ),
   );
-  expect(screen.getByRole("img", { name: "서린 3D 캐릭터" })).toBeTruthy();
-  expect(screen.queryByRole("option", { name: /하나/ })).toBeNull();
-  expect(screen.queryByRole("option", { name: /도윤/ })).toBeNull();
-  await user.selectOptions(screen.getByLabelText("캐릭터 표현"), "");
-  await user.selectOptions(screen.getByLabelText("아바타 종류"), "live2d");
+  expect(view.getByRole("img", { name: "서린 3D 캐릭터" })).toBeTruthy();
+  expect(view.queryByRole("option", { name: /하나/ })).toBeNull();
+  expect(view.queryByRole("option", { name: /도윤/ })).toBeNull();
+  await user.selectOptions(view.getByLabelText("캐릭터 표현"), "");
+  await user.selectOptions(view.getByLabelText("아바타 종류"), "live2d");
   expect(
-    (screen.getByLabelText("로컬 모델 export 경로 점검") as HTMLInputElement)
+    (view.getByLabelText("로컬 모델 export 경로 점검") as HTMLInputElement)
       .value,
   ).toBe("");
-  expect(screen.queryByText("테스트 답변")).toBeNull();
-  expect(screen.queryByLabelText("비서 메모")).toBeNull();
-  await user.click(screen.getByRole("button", { name: "개인 비서" }));
-  expect(await screen.findByRole("img", { name: /하나/ })).toBeTruthy();
+  expect(view.queryByText("테스트 답변")).toBeNull();
+  expect(view.queryByLabelText("비서 메모")).toBeNull();
+  await user.click(view.getByRole("button", { name: "개인 비서" }));
+  expect(await view.findByRole("img", { name: /하나/ })).toBeTruthy();
 });
 
 it("shows local and cloud choices, clears prior messages, and labels cloud transmission", async () => {
@@ -431,37 +434,33 @@ it("shows local and cloud choices, clears prior messages, and labels cloud trans
     }),
   );
   const user = userEvent.setup();
-  render(<App />);
+  const view = within(render(<App />).container);
+  expect(view.getByText(/대화 기록, 저장한 기억, AI 요청을 보호/)).toBeTruthy();
   expect(
-    screen.getByText(/대화 기록, 저장한 기억, AI 요청을 보호/),
+    view.getByRole("heading", { name: /Windows.*Claude 구독/ }),
   ).toBeTruthy();
   expect(
-    screen.getByRole("heading", { name: /Windows.*Claude 구독/ }),
+    view.getByRole("heading", { name: /공개 사이트.*서버 API/ }),
   ).toBeTruthy();
+  setTextFixture(view.getByLabelText("연결 토큰"), "a".repeat(32));
+  await user.click(view.getByRole("button", { name: "연결" }));
+  expect(await view.findByLabelText("LLM 서비스")).toBeTruthy();
   expect(
-    screen.getByRole("heading", { name: /공개 사이트.*서버 API/ }),
-  ).toBeTruthy();
-  await user.type(screen.getByLabelText("연결 토큰"), "a".repeat(32));
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  expect(await screen.findByLabelText("LLM 서비스")).toBeTruthy();
-  expect(
-    (screen.getByRole("option", { name: /로컬 Ollama/ }) as HTMLOptionElement)
+    (view.getByRole("option", { name: /로컬 Ollama/ }) as HTMLOptionElement)
       .disabled,
   ).toBe(true);
-  await user.type(screen.getByLabelText("메시지"), "private draft");
-  await user.selectOptions(screen.getByLabelText("LLM 서비스"), "cloud");
+  setTextFixture(view.getByLabelText("메시지"), "private draft");
+  await user.selectOptions(view.getByLabelText("LLM 서비스"), "cloud");
   await waitFor(() =>
     expect(sessions).toContainEqual(
       expect.objectContaining({ mode: "assistant", service: "cloud" }),
     ),
   );
-  expect((screen.getByLabelText("메시지") as HTMLTextAreaElement).value).toBe(
-    "",
-  );
-  expect(screen.getByText(/CLOUD · configured-model/)).toBeTruthy();
-  expect(screen.getByText(/클라우드 제공자에게 전송/)).toBeTruthy();
-  expect(screen.getByText(/연결한 서버에 저장/)).toBeTruthy();
-  expect(screen.getByRole("img", { name: /기본 아바타/ })).toBeTruthy();
+  expect((view.getByLabelText("메시지") as HTMLTextAreaElement).value).toBe("");
+  expect(view.getByText(/CLOUD · configured-model/)).toBeTruthy();
+  expect(view.getByText(/클라우드 제공자에게 전송/)).toBeTruthy();
+  expect(view.getByText(/연결한 서버에 저장/)).toBeTruthy();
+  expect(view.getByRole("img", { name: /기본 아바타/ })).toBeTruthy();
 });
 
 it("previews the full cast without API access and keeps the chosen voice when pairing", async () => {
@@ -485,9 +484,9 @@ it("previews the full cast without API access and keeps the chosen voice when pa
   });
   vi.stubGlobal("fetch", fetchApi);
   const user = userEvent.setup();
-  render(<App />);
+  const view = within(render(<App />).container);
 
-  const cast = within(screen.getByRole("group", { name: "2D 캐릭터 선택" }));
+  const cast = within(view.getByRole("group", { name: "2D 캐릭터 선택" }));
   expect(cast.getAllByRole("button")).toHaveLength(3);
   for (const [name, role] of [
     ["이솔", "대학생"],
@@ -500,25 +499,25 @@ it("previews the full cast without API access and keeps the chosen voice when pa
     expect(within(member).getByAltText("").getAttribute("src")).toBeTruthy();
     await user.click(member);
     expect(cast.getAllByRole("button", { pressed: true })).toEqual([member]);
-    expect(screen.getByRole("img", { name: new RegExp(name) })).toBeTruthy();
+    expect(view.getByRole("img", { name: new RegExp(name) })).toBeTruthy();
   }
-  expect(screen.getByRole("log", { name: "샘플 대화" })).toBeTruthy();
+  expect(view.getByRole("log", { name: "샘플 대화" })).toBeTruthy();
   expect(fetchApi).not.toHaveBeenCalled();
 
-  await user.type(screen.getByLabelText("연결 토큰"), "test-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  await screen.findByText("대화 준비됨");
-  expect(screen.queryByRole("log", { name: "샘플 대화" })).toBeNull();
+  setTextFixture(view.getByLabelText("연결 토큰"), "test-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  await view.findByText("대화 준비됨");
+  expect(view.queryByRole("log", { name: "샘플 대화" })).toBeNull();
   expect(
-    within(screen.getByRole("log", { name: "대화 내용" })).queryAllByRole(
+    within(view.getByRole("log", { name: "대화 내용" })).queryAllByRole(
       "article",
     ),
   ).toHaveLength(0);
-  expect(
-    (screen.getByLabelText("아바타 종류") as HTMLSelectElement).value,
-  ).toBe("hana");
-  await user.type(screen.getByLabelText("메시지"), "첫 메시지");
-  await user.click(screen.getByRole("button", { name: "전송" }));
+  expect((view.getByLabelText("아바타 종류") as HTMLSelectElement).value).toBe(
+    "hana",
+  );
+  setTextFixture(view.getByLabelText("메시지"), "첫 메시지");
+  await user.click(view.getByRole("button", { name: "전송" }));
   await waitFor(() =>
     expect(turns).toEqual([{ text: "첫 메시지", voice: "hana" }]),
   );
@@ -557,18 +556,18 @@ it("uses the configured Claude subscription and identifies its response errors",
     }),
   );
   const user = userEvent.setup();
-  render(<App />);
-  await user.type(screen.getByLabelText("연결 토큰"), "test-token");
-  await user.click(screen.getByRole("button", { name: "연결" }));
-  await screen.findByText("대화 준비됨");
-  expect(screen.getByRole("option", { name: "Claude 구독" })).toBeTruthy();
+  const view = within(render(<App />).container);
+  setTextFixture(view.getByLabelText("연결 토큰"), "test-token");
+  await user.click(view.getByRole("button", { name: "연결" }));
+  await view.findByText("대화 준비됨");
+  expect(view.getByRole("option", { name: "Claude 구독" })).toBeTruthy();
   expect(sessions).toEqual([expect.objectContaining({ service: "claude" })]);
-  expect(screen.getByText(/CLAUDE · sonnet/)).toBeTruthy();
-  expect(screen.getByText(/Anthropic으로 전송됩니다/)).toBeTruthy();
+  expect(view.getByText(/CLAUDE · sonnet/)).toBeTruthy();
+  expect(view.getByText(/Anthropic으로 전송됩니다/)).toBeTruthy();
 
-  await user.type(screen.getByLabelText("메시지"), "구독 응답 확인");
-  await user.click(screen.getByRole("button", { name: "전송" }));
-  expect((await screen.findByRole("alert")).textContent).toMatch(
+  setTextFixture(view.getByLabelText("메시지"), "구독 응답 확인");
+  await user.click(view.getByRole("button", { name: "전송" }));
+  expect((await view.findByRole("alert")).textContent).toMatch(
     /Claude Code 로그인/,
   );
 });

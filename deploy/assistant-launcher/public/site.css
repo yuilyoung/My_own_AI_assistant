@@ -1,0 +1,144 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, "Malgun Gothic", sans-serif;
+  color: #e7edee;
+  background: #101a1c;
+  font-size: 100%;
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 78% 22%, #213a3b 0%, #101a1c 60%);
+}
+
+.page {
+  width: min(100% - 2.5rem, 56rem);
+  margin-inline: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-block: 2.4rem;
+  font-size: 1rem;
+  font-weight: 660;
+  letter-spacing: 0.01em;
+}
+
+.brand-mark {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 0.18rem solid #b2e4c2;
+  border-radius: 0.24rem 50% 50%;
+  transform: rotate(-35deg);
+}
+
+.hero {
+  max-width: 44rem;
+  padding-block: clamp(3rem, 11vw, 8rem) clamp(3rem, 8vw, 6rem);
+}
+
+.platform {
+  color: #b2e4c2;
+  font-weight: 650;
+  margin: 0 0 0.9rem;
+}
+
+h1,
+h2 {
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(2.7rem, 8vw, 5rem);
+  letter-spacing: -0.052em;
+  margin: 0 0 1.25rem;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.intro,
+.help p {
+  color: #bdcecf;
+  margin: 0;
+  max-width: 36rem;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.intro {
+  font-size: 1.125rem;
+}
+
+code {
+  color: #e9f2ee;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+  margin-block-start: 2rem;
+}
+
+.actions a {
+  font-weight: 700;
+  min-height: 44px;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.85rem 1.2rem;
+  border-radius: 0.6rem;
+  color: #10211b;
+  background: #b2e4c2;
+  text-decoration: none;
+}
+
+.primary:hover {
+  background: #c9f4d5;
+}
+
+.secondary {
+  color: #d8e7e5;
+  display: inline-flex;
+  align-items: center;
+  text-underline-offset: 0.28rem;
+}
+
+.secondary:hover {
+  color: #b2e4c2;
+}
+
+.actions a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0.32rem;
+}
+
+.help {
+  border-block-start: 1px solid #3f585a;
+  padding-block: 1.75rem 2.4rem;
+}
+
+.help h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.45rem;
+}
+
+@media (max-width: 25rem) {
+  .page {
+    width: calc(100% - 2rem);
+  }
+  .brand {
+    padding-block: 1.65rem;
+  }
+}

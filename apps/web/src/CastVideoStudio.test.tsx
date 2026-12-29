@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import {
   act,
   cleanup,
@@ -67,6 +67,12 @@ vi.mock("./SubscriberPanel", () => ({
     <button onClick={onSpeechStart}>회원 음성</button>
   ),
 }));
+
+beforeAll(async () => {
+  // Load the same module App uses before measuring behavior of its controls.
+  // Browser smoke still exercises the initial lazy-load boundary.
+  await import("./CastStudio3D");
+});
 
 beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
@@ -233,7 +239,9 @@ it("opens the adult's silent footage in a paired date and limits the selector to
   const paintedHana = "하나 17세 고등학생";
   await user.click(screen.getByRole("button", { name: paintedHana }));
   expect(document.querySelector("video")).toBeNull();
-  await user.type(screen.getByLabelText("연결 토큰"), "demo-token");
+  fireEvent.change(screen.getByLabelText("연결 토큰"), {
+    target: { value: "demo-token" },
+  });
   await user.click(screen.getByRole("button", { name: "연결" }));
   await user.click(await screen.findByRole("button", { name: "가상 소개팅" }));
   await waitFor(() =>
@@ -244,7 +252,9 @@ it("opens the adult's silent footage in a paired date and limits the selector to
     within(select).queryByRole("option", { name: /하나|도윤/ }),
   ).toBeNull();
   const former = currentVideo();
-  await user.type(screen.getByLabelText("메시지"), "오늘 어땠어요?");
+  fireEvent.change(screen.getByLabelText("메시지"), {
+    target: { value: "오늘 어땠어요?" },
+  });
   await user.click(screen.getByRole("button", { name: "전송" }));
   await screen.findByText("오늘의 대답");
   expect(currentVideo()).toBe(former);

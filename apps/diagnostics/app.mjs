@@ -8,15 +8,18 @@ const $=id=>document.getElementById(id);
 const gate=new TurnGate();
 const player=new Player(value=>{$('level').style.width=(value*100)+'%';});
 let token='',session=null,mode='assistant',active=null,controller=null,connected=false,sttEnabled=false;
+let replyText='연결 필요',replyBusy=false;
 const manualRecorder=new MicrophoneRecorder(),vadRecorder=new VadMicrophoneRecorder();
 const voice=new VoiceInput({
  recorder:manualRecorder,request,
  onResult:text=>{$('message').value=text;$('voice-hint').textContent='인식 결과를 확인·수정한 뒤 전송하세요.';},
- onState:kind=>{
-  const automatic=voice.recorder===vadRecorder;
-  const labels={idle:'대기',opening:'마이크 권한 확인 중',recording:automatic?'발화 감지 중 · 자동 종료':'녹음 중 · 최대 30초',transcribing:'음성 인식 중'};
-  $('microphone').textContent=kind==='recording'&&!automatic?'녹음 완료':'마이크로 입력';
-  state(labels[kind],kind!=='idle');
+ onState:()=>renderState(),
+ onSpeechStart:sid=>{
+  if(session?.id!==sid||voice.recorder!==vadRecorder)return;
+  if(replyBusy){
+   stopReply();
+   $('voice-hint').textContent='새 발화를 감지해 이전 답변을 중단했습니다. 계속 말씀하세요.';
+  }
  },onError:showError,
 });
 const params=new URLSearchParams(location.hash.slice(1));
@@ -33,15 +36,27 @@ async function request(path,options={}){
  }
  return response.status===204?null:response.json();
 }
-function state(text,busy=false){$('state').textContent=text;$('stop').disabled=!busy;$('send').disabled=busy||!connected;$('message').disabled=!connected;$('microphone').disabled=!connected||!session||!sttEnabled||['opening','transcribing'].includes(voice.kind)||(voice.kind==='recording'&&voice.recorder===vadRecorder);$('auto-microphone').disabled=!connected||!session||!sttEnabled||voice.kind!=='idle';}
+function state(text,busy=false){replyText=text;replyBusy=busy;renderState();}
+function renderState(){
+ const kind=voice.kind,automatic=voice.recorder===vadRecorder,capturing=kind!=='idle';
+ const labels={opening:'마이크 권한 확인 중',recording:automatic?'발화 감지 중 · 자동 종료':'녹음 중 · 최대 30초',transcribing:'음성 인식 중'};
+ $('state').textContent=capturing?(replyBusy?replyText+' · '+labels[kind]:labels[kind]):replyText;
+ $('stop').disabled=!(replyBusy||capturing);
+ $('send').disabled=replyBusy||capturing||!connected||!session;
+ $('message').disabled=!connected;
+ $('microphone').textContent=kind==='recording'&&!automatic?'녹음 완료':'마이크로 입력';
+ $('microphone').disabled=!connected||!session||!sttEnabled||['opening','transcribing'].includes(kind)||(kind==='recording'&&automatic);
+ $('auto-microphone').disabled=!connected||!session||!sttEnabled||capturing;
+}
 function message(text,kind){
  $('messages').querySelector('.empty')?.remove();
  const bubble=document.createElement('div');bubble.className='bubble '+kind;
  const label=document.createElement('small');label.textContent=kind==='user'?'나':(mode==='assistant'?'개인 비서':'가상 캐릭터');
  const body=document.createElement('span');body.textContent=text;bubble.append(label,body);$('messages').append(bubble);$('messages').scrollTop=$('messages').scrollHeight;
 }
-function stop(){
- voice.cancel();
+function stop(){voice.cancel();stopReply();}
+// Barge-in cancels only the old reply, not the microphone that detected it.
+function stopReply(){
  const marker=gate.next();controller?.abort();controller=null;player.stop();
  const old=active;active=null;
  if(old)request(`/sessions/${old.sid}/turns/${old.tid}`,{method:'DELETE'}).catch(error=>{if(gate.accepts(marker))showError(error);});
@@ -76,7 +91,7 @@ async function connect(event){
  }catch(error){connected=false;$('pairing').hidden=false;showError(error);state('연결 실패');}
 }
 async function send(event){
- event.preventDefault();const text=$('message').value.trim();if(!text||!session)return;
+ event.preventDefault();const text=$('message').value.trim();if(!text||!session||replyBusy||voice.kind!=='idle')return;
  showError('');stop();
  const run=gate.next(),sid=session.id;controller=new AbortController();const signal=controller.signal;
  const current=()=>gate.accepts(run)&&session?.id===sid;
@@ -84,7 +99,9 @@ async function send(event){
  try{
   // Resume in the user gesture before an asynchronous TTS response arrives.
   try{await player.unlock();}catch{}
-  const turn=await request(`/sessions/${sid}/turns`,{method:'POST',body:JSON.stringify({text}),signal});
+  if(!current())return;
+  // Keep creation readable after interruption so a late turn ID can be deleted.
+  const turn=await request(`/sessions/${sid}/turns`,{method:'POST',body:JSON.stringify({text})});
   if(!current()) {request(`/sessions/${sid}/turns/${turn.id}`,{method:'DELETE'}).catch(()=>{});return;}
   active={sid,tid:turn.id};let index=0;
   while(current()){
@@ -139,8 +156,8 @@ $('microphone').onclick=async()=>{
 $('auto-microphone').onclick=async()=>{
  if(!session||!sttEnabled||voice.kind!=='idle')return;
  try{
-  showError('');stop();voice.recorder=vadRecorder;
-  $('voice-hint').textContent='한 번 말하면 무음에서 자동 종료합니다. 인식 결과는 확인 후 직접 전송하세요.';
+  showError('');voice.recorder=vadRecorder;
+  $('voice-hint').textContent='발화가 감지되면 재생 중인 답변을 중단합니다. 인식 결과는 확인 후 직접 전송하세요.';
   await voice.start(session.id);
  }catch(error){showError(error);}
 };
