@@ -218,7 +218,7 @@ def seal_candidate(src, directory):
     output("manifest_sha256", fingerprint(manifest))
 
 
-def unpack(folder, reference, src, web, dest):
+def unpack(folder, reference, src, web, dest=None):
     # The download action must return exactly the original, still compressed artifact.
     files = list(folder.iterdir())
     require(
@@ -234,15 +234,25 @@ def unpack(folder, reference, src, web, dest):
         for member in bundle.infolist():
             limit = 16384 if member.filename == "manifest.json" else 2 * 1024**3
             require(0 < member.file_size <= limit, "invalid bundle member size")
-            with bundle.open(member) as reader, (dest / member.filename).open("xb") as writer:
-                shutil.copyfileobj(reader, writer)
-    manifest = json.loads((dest / "manifest.json").read_text(encoding="utf8"))
+        manifest_bytes = bundle.read("manifest.json")
+        with bundle.open("image.tar") as reader:
+            if dest is None:
+                # Review only needs the content hash. Rehearsal also needs a Docker load file.
+                archive_sha256 = hashlib.file_digest(reader, "sha256").hexdigest()
+            else:
+                archive = dest / "image.tar"
+                with archive.open("xb") as writer:
+                    shutil.copyfileobj(reader, writer)
+                archive_sha256 = sha256(archive)
+                with (dest / "manifest.json").open("xb") as writer:
+                    writer.write(manifest_bytes)
+    manifest = json.loads(manifest_bytes.decode("utf8"))
     expected = {
         "schema": 1,
         "source": src,
         "image_id": manifest["image_id"],
         "tag": image_tag(src),
-        "archive_sha256": sha256(dest / "image.tar"),
+        "archive_sha256": archive_sha256,
         **web_info(web),
     }
     require(
@@ -449,8 +459,7 @@ def verify_packet(src, decision, qa, folder, expected_digest, web):
     require(sha256(qa) == qa_ref["digest"], "wrong QA download")
     att = decision["attestation"]
     require(att["image_upload"]["digest"] == expected_digest, "untrusted image digest")
-    with tempfile.TemporaryDirectory() as temp:
-        manifest = unpack(folder, att["image_upload"], src, web, Path(temp))
+    manifest = unpack(folder, att["image_upload"], src, web)
     require(encode(manifest) == encode(att["manifest"]), "wrong manifest download")
     return manifest
 

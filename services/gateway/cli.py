@@ -1,7 +1,6 @@
 import argparse
 import os
 import secrets
-import time
 import webbrowser
 from dataclasses import replace
 from threading import Thread
@@ -12,14 +11,36 @@ from .api import create_app
 from .config import Settings
 
 
-def open_browser_when_ready(server: uvicorn.Server, url: str) -> None:
-    for _ in range(200):
-        if server.should_exit:
+class GatewayServer(uvicorn.Server):
+    def __init__(self, settings: Settings, *, open_browser: bool):
+        super().__init__(
+            uvicorn.Config(
+                create_app(settings), host=settings.host, port=settings.port, access_log=False
+            )
+        )
+        self.settings = settings
+        self.open_browser = open_browser
+
+    async def startup(self, sockets=None):
+        await super().startup(sockets=sockets)
+        if not self.started:
             return
-        if server.started:
-            webbrowser.open(url)
-            return
-        time.sleep(0.1)
+
+        settings = self.settings
+        local_url = f"http://127.0.0.1:{settings.port}/"
+        if settings.public_origin:
+            print(f"Public URL: {settings.public_origin}")
+            print("Pair privately with /#token=<ASSISTANT_TOKEN>; token omitted from logs.")
+        else:
+            print("Local only. Keep this pairing URL private:")
+            print(f"{local_url}#token={settings.token}")
+        print(
+            f"LLM={settings.llm}; TTS={settings.tts}; STT={settings.stt} "
+            "(opt-in; transcript review before sending).",
+            flush=True,
+        )
+        if self.open_browser and not settings.public_origin:
+            Thread(target=webbrowser.open, args=(local_url,), daemon=True).start()
 
 
 def main(argv: list[str] | None = None):
@@ -39,27 +60,7 @@ def main(argv: list[str] | None = None):
         except FileExistsError:
             pass
         settings = replace(settings, token=token_path.read_text(encoding="utf-8").strip())
-    if settings.public_origin:
-        print(f"Public URL: {settings.public_origin}")
-        print("Pair privately with /#token=<ASSISTANT_TOKEN>; token omitted from logs.")
-    else:
-        print("Local only. Keep this pairing URL private:")
-        print(f"http://127.0.0.1:{settings.port}/#token={settings.token}")
-    print(
-        f"LLM={settings.llm}; TTS={settings.tts}; STT={settings.stt} (opt-in; transcript review before sending)."
-    )
-    server = uvicorn.Server(
-        uvicorn.Config(
-            create_app(settings), host=settings.host, port=settings.port, access_log=False
-        )
-    )
-    if args.open_browser and not settings.public_origin:
-        Thread(
-            target=open_browser_when_ready,
-            args=(server, f"http://127.0.0.1:{settings.port}/"),
-            daemon=True,
-        ).start()
-    server.run()
+    GatewayServer(settings, open_browser=args.open_browser).run()
 
 
 if __name__ == "__main__":

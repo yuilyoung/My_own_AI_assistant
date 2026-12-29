@@ -233,6 +233,8 @@ class Engine:
             self._discard_cancelled_turn(t)
         except Exception:
             if self._active(t):
+                self._discard_output(t)
+                t.warning = None
                 t.status = "error"
                 t.error = "LLM_UNAVAILABLE_OR_INVALID_REPLY"
 
@@ -242,13 +244,16 @@ class Engine:
             raise KeyError(tid)
         return t.view()
 
-    def _discard_cancelled_turn(self, t: Turn):
-        t.status = "cancelled"
+    def _discard_output(self, t: Turn):
         t.timing_ms = None
         t.segments.clear()
         for aid, (owner, turn, _, _) in list(self.audio.items()):
             if owner == t.session_id and turn == t.id:
                 del self.audio[aid]
+
+    def _discard_cancelled_turn(self, t: Turn):
+        t.status = "cancelled"
+        self._discard_output(t)
         if self.current.get(t.session_id) == t.id:
             self.current.pop(t.session_id)
 

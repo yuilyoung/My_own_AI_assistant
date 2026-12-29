@@ -220,13 +220,15 @@ def test_exactly_one_numeric_artifact_id_required(invalid):
 @pytest.mark.parametrize(
     "defect", ["ok", "digest", "extra", "missing", "sha", "image", "multiple", "manifest"]
 )
-def test_raw_archive_and_payload_hashes_are_independent(tmp_path, defect):
+@pytest.mark.parametrize("extract", [True, False])
+def test_raw_archive_and_payload_hashes_are_independent(tmp_path, defect, extract):
     web = tmp_path / "web.zip"
     src, _, att = fixtures(web)
     folder = tmp_path / "raw"
-    dest = tmp_path / "unpacked"
+    dest = tmp_path / "unpacked" if extract else None
     folder.mkdir()
-    dest.mkdir()
+    if dest is not None:
+        dest.mkdir()
     bundle = folder / "artifact"
     manifest = att["manifest"]
     if defect == "sha":
@@ -306,7 +308,7 @@ def test_checkout_output_must_match_source():
 @pytest.mark.parametrize(
     "defect", ["none", "pr", "run", "approved", "qa", "image", "digest", "stale"]
 )
-def test_review_packet_needs_trusted_main_identity_and_actual_bytes(tmp_path, defect):
+def test_review_packet_needs_trusted_main_identity_and_actual_bytes(tmp_path, defect, monkeypatch):
     web = tmp_path / "web.zip"
     src, needs, att = fixtures(web, pr=defect == "pr")
     folder = tmp_path / "download"
@@ -342,6 +344,11 @@ def test_review_packet_needs_trusted_main_identity_and_actual_bytes(tmp_path, de
         decision["proofs"]["frontend"]["source"]["run_id"] = "90"
     trusted = {**source(), "run_id": "34" if defect == "run" else "123"}
     if defect == "none":
+
+        def forbid_extraction():
+            pytest.fail("Review must verify the downloaded image without extracting it.")
+
+        monkeypatch.setattr(d.tempfile, "TemporaryDirectory", forbid_extraction)
         assert (
             d.verify_packet(trusted, decision, qa, folder, expected_digest, web) == att["manifest"]
         )

@@ -225,6 +225,10 @@ async def test_engine_synthesizes_before_llm_finishes_and_only_saves_complete_re
             assert store.history(sid) == []
         else:
             assert final["status"] == "error"
+            assert final["error"] == "LLM_UNAVAILABLE_OR_INVALID_REPLY"
+            assert final["segments"] == []
+            with pytest.raises(KeyError):
+                engine.get_audio(sid, aid)
             assert store.history(sid) == []
         assert store.history(other) == []
     finally:

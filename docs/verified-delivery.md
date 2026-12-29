@@ -38,7 +38,7 @@ python scripts/delivery.py review --packet "$PACKET" --sha "$SHA" \
   --run-id "$RUN_ID" --attempt "$ATTEMPT" --image-digest "$IMAGE_ARTIFACT_DIGEST"
 ```
 
-검증기는 네트워크 및 Docker 없이 증거 파일의 내부 일치성과 입력값을 대조한다. GitHub에 문의해 발행자를 인증하는 기능은 없다. 성공해도 `manual-approval-required`, `production_enabled=false`다. 수동 실행 버튼이나 환경변수로 승인을 대신할 수 없다.
+검증기는 네트워크 및 Docker 없이 증거 파일의 내부 일치성과 입력값을 대조한다. 검토에서는 ZIP 내부의 이미지 해시를 스트리밍으로 계산하므로 이미지 tar를 디스크에 다시 쓰지 않는다. 격리 QA에서 Docker에 로드할 때만 tar를 푼다. 검토용 실행 ID·SHA·digest는 GitHub에서 별도로 확인한다. 성공해도 `manual-approval-required`, `production_enabled=false`다. 수동 실행 버튼이나 환경변수로 승인을 대신할 수 없다.
 
 ## 운영 전환 순서
 
